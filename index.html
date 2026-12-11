@@ -54,6 +54,7 @@ h1,h2,h3{font-family:var(--display);margin:0;text-wrap:balance}
 #toast span{display:block;font-size:13px;color:var(--ink);margin-top:2px}
 @keyframes toastIn{from{opacity:0;transform:translate(-50%,-10px)}to{opacity:1;transform:translate(-50%,0)}}
 #hudRank{color:var(--light)}
+#hudTest b{font-weight:600}#hudTest .up{color:var(--sonar)}#hudTest .down{color:var(--neg)}
 #logTop{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:10px 0}
 #logTop div{border:1px solid var(--line);border-radius:8px;padding:8px 10px;background:var(--raise)}
 #logTop b{display:block;font:700 16px var(--display);color:var(--sonar)}
@@ -77,13 +78,16 @@ h1,h2,h3{font-family:var(--display);margin:0;text-wrap:balance}
 .setRow button[aria-pressed="true"]{border-color:var(--sonar);color:var(--sonar)}
 #steerRow{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
 #steerRow button{padding:6px 8px}
-body:not(.open2) #steerRow,body:not(.open2) #netTabs,body:not(.open2) #dirRow{display:none!important}
+body:not(.open2) #steerRow,body:not(.open2) #netTabs,body:not(.open2) #dirRow,body:not(.open2) .k-judged{display:none!important}
 #testGrid{display:grid;grid-template-columns:repeat(5,1fr);gap:6px;margin:12px 0}
 #testGrid div{border:1px solid var(--line);border-radius:6px;padding:5px 7px;font-size:12px;line-height:1.3}
 #testGrid div b{display:block;font:600 12px var(--display)}
 #testGrid .ok{border-color:rgba(69,224,196,.55)}#testGrid .ok span{color:var(--sonar)}
 #testGrid .no{border-color:rgba(255,125,110,.5)}#testGrid .no span{color:var(--neg)}
 #testVerdict{font-size:14px;margin:6px 0 12px}
+#testGrid div em{display:block;font-style:normal;font-size:11px;color:var(--muted)}#testGrid div em.up{color:var(--sonar)}#testGrid div em.down{color:var(--neg)}
+#testGrid.pick div{cursor:pointer}#testGrid.pick div:hover,#testGrid.pick div:focus-visible{background:rgba(69,224,196,.1);outline:none}
+#testGrid .md{display:inline-block;width:10px;height:10px;border-radius:50%;margin-left:6px;vertical-align:0}.md.m0{background:#b0733c}.md.m1{background:#d0d8dc}.md.m2{background:#ffe27a}
 #labCtl{display:flex;flex-wrap:wrap;gap:8px 22px;align-items:center;font-size:13px;margin:6px 0 2px}
 #labCtl>div{display:flex;align-items:center;gap:7px}
 #labCtl span,#labCtl label{color:var(--muted)}
@@ -101,7 +105,13 @@ body:not(.open2) #steerRow,body:not(.open2) #netTabs,body:not(.open2) #dirRow{di
 #labTable button{padding:3px 10px;font-size:11.5px}
 #labTable .no{color:var(--neg)}
 #labTable tr.kept td{background:rgba(69,224,196,.1)}
-#guideDlg .card{width:min(720px,100%)}
+#guideDlg .card,#bpDlg .card{width:min(720px,100%)}
+#cloudRow>div{flex:1}.cloudIn{display:flex;gap:6px;margin-top:6px}.cloudIn input{flex:1;min-width:0}.cloudBtns{display:flex;gap:6px;margin-top:6px;flex-wrap:wrap}.cloudBtns button{min-width:0;padding:5px 10px;font-size:12px}#cloudCtl[hidden],.cloudBtns[hidden]{display:none}
+#cloudNote b{color:var(--sonar)}#cloudNote.warn{color:var(--light)}
+#bpDlg h3{font:600 14px var(--display);color:var(--sonar);margin:16px 0 4px;text-transform:uppercase;letter-spacing:.06em}
+#bpDlg p,#bpDlg li{font-size:13.5px;line-height:1.5}#bpDlg ul,#bpDlg ol{margin:4px 0;padding-left:20px}
+#bpDlg .eg{border-left:3px solid var(--sonar);padding:4px 0 4px 12px;margin:8px 0;color:var(--ink)}
+#bpLive table{border-collapse:collapse;width:100%;font-size:12.5px;margin:6px 0}#bpLive th,#bpLive td{text-align:left;padding:3px 8px;border-bottom:1px solid var(--line)}#bpLive td.num{text-align:right}
 #guideDlg h3{font:600 14px var(--display);color:var(--sonar);margin:16px 0 4px;text-transform:uppercase;letter-spacing:.06em}
 #guideDlg p,#guideDlg li{font-size:13.5px;line-height:1.5}
 #guideDlg ul{margin:4px 0;padding-left:20px}
@@ -180,11 +190,58 @@ kbd{display:inline-block;min-width:16px;padding:0 4px;line-height:14px;text-alig
 #foundCard{position:absolute;left:50%;bottom:176px;transform:translateX(-50%);width:min(430px,calc(100% - 24px));background:rgba(6,23,28,.94);border:1px solid var(--sonar);border-radius:10px;padding:12px 14px;display:none}
 #foundCard h3{color:var(--sonar);font-size:17px}
 #foundCard p{margin:6px 0 10px;font-size:13px}
+#foundCard .row{flex-wrap:wrap;row-gap:12px}
+/* a side challenge in progress: what it asks for and how many lessons are left */
+#chalBar{position:absolute;left:12px;top:168px;width:254px;background:rgba(6,23,28,.93);border:1px solid var(--light);border-radius:8px;padding:8px 10px;font-size:12px;line-height:1.4}
+#chalBar[hidden]{display:none}
+#chalBar .tag{font:600 10.5px var(--display);letter-spacing:.09em;text-transform:uppercase;color:var(--light)}
+#chalBar b{font:600 14px var(--display)}
+#chalBar #chalGoal{color:var(--muted)}
+#chalBar #chalUsed{font:600 12.5px var(--display);margin-top:3px}
+#chalBar .row{margin-top:7px;flex-wrap:wrap}
+#chalBar button{padding:4px 8px;font-size:11.5px}
+body.chal #mapBox{top:330px}
+body.chal #f-next{display:none}
+body.sl #weightsBox{display:flex!important}
+/* routes: every dive and every AI try in a cavern, seen from above and from the side */
+#routeMap{display:block;width:100%;height:270px;background:#041216;border:1px solid var(--line);border-radius:8px;margin-top:8px}
+#routeInfo{min-height:2.7em;margin-top:8px;font-size:13.5px}
+#routeInfo b.win{color:var(--light)}#routeInfo b.you{color:var(--sonar)}
+#routeList{display:grid;grid-template-columns:auto 1fr auto auto;gap:4px 10px;align-items:center;font-size:12.5px;margin-top:8px;max-height:176px;overflow:auto;padding-right:4px}
+#routeList .nm{font:600 13px var(--display)}
+#routeList .nm small{font:400 12px var(--body);color:var(--muted);margin-left:6px}
+#routeList button{padding:3px 9px;font-size:11.5px}
+#routeList button[aria-pressed="true"]{border-color:var(--sonar);color:var(--sonar)}
+.rchip{display:inline-block;width:11px;height:11px;border-radius:50%}
+#routeCave{background:var(--abyss);color:var(--ink);border:1px solid var(--line);border-radius:6px;padding:6px 8px;font:500 13px var(--body)}
+/* challenges */
+#chalList h3{font:600 13px var(--display);color:var(--sonar);margin:14px 0 2px;text-transform:uppercase;letter-spacing:.06em}
+#chalList .ch{display:grid;grid-template-columns:1fr auto;gap:2px 14px;align-items:center;border:1px solid var(--line);border-radius:8px;padding:8px 11px;margin-top:7px;background:var(--raise)}
+#chalList .ch.on{border-color:var(--light)}
+#chalList .ch b{font:600 14px var(--display)}
+#chalList .ch .st{color:var(--light);letter-spacing:.1em;margin-left:8px;font-size:13px}
+#chalList .ch p{margin:0;font-size:12.5px;color:var(--ink);max-width:none}
+#chalList .ch small{display:block;font-size:12px;color:var(--muted)}
+#chalList .ch button{grid-row:1 / span 3;grid-column:2;padding:6px 12px;font-size:12px}
+#specList{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin:8px 0}
+#specList div{border:1px solid var(--line);border-radius:6px;padding:6px 10px;font-size:12px;color:var(--muted);line-height:1.35}
+#specList div b{display:block;font:600 13px var(--display);color:var(--ink)}
+#specList div.got{border-color:rgba(255,226,122,.6)}
+#specList div.got b{color:var(--light)}
+#specList div em{font-style:normal;color:var(--light);letter-spacing:.1em}
+.gearRow{margin:7px 0 0}
+.gearRow>span{display:block;font-size:12px;color:var(--muted);margin-bottom:4px}
+.gearRow div{display:grid;grid-template-columns:1fr 1fr 1fr;gap:5px}
+.gearRow button{padding:5px 6px;font-size:11.5px;text-transform:none;letter-spacing:.01em;text-align:left;line-height:1.2}
+.gearRow button.on{border-color:var(--sonar);box-shadow:0 0 0 1px var(--sonar)}
+.gearRow button small{display:block;font:500 10px var(--body);color:var(--muted)}
+#foundRemind{color:var(--light);font-weight:600}
 </style>
 <main id="stage">
   <canvas id="view" aria-label="Third-person view of the submarine in the cavern"></canvas>
-  <div id="hud"><div id="hudInfo"><div id="hudLevel"></div><div>Moves <b id="hudMoves" class="num">0</b> · Facing <b id="hudFace">north</b></div><div>Depth <b id="hudDepth" class="num">240 m</b></div><div id="hudRank"></div></div></div>
+  <div id="hud"><div id="hudInfo"><div id="hudLevel"></div><div>Moves <b id="hudMoves" class="num">0</b> · Facing <b id="hudFace">north</b></div><div>Depth <b id="hudDepth" class="num">240 m</b></div><div id="hudRank"></div><div id="hudTest" hidden></div></div></div>
   <div id="mapBox" hidden><canvas id="map3d" aria-label="A 3D map of the parts of the cavern the sub has been through. Drag to turn it."></canvas><div class="cap">Drag to turn · double click to reset · N points north · only what the sub has been next to is shown</div></div>
+  <div id="chalBar" hidden><div class="tag" id="chalKind"></div><b id="chalName"></b><div id="chalGoal"></div><div id="chalUsed" role="status"></div><div class="row"><button class="primary" id="chalCheck" type="button" data-k="7">Check</button><button id="chalAgain" type="button">Start over</button><button id="chalQuit" type="button">Back to my AI</button></div></div>
   <div id="menu"><button id="menuBtn" type="button" data-k="Esc">Menu</button></div>
   <div id="decision">
     <div class="tag">AI's call this turn · locked until your next move</div>
@@ -197,7 +254,8 @@ kbd{display:inline-block;min-width:16px;padding:0 4px;line-height:14px;text-alig
   <div id="foundCard" role="status">
     <h3 id="foundTitle">Beacon found</h3>
     <p id="foundText"></p>
-    <div class="row"><button class="primary" id="f-next" type="button" data-k="N">Next cavern</button><button id="f-replay" type="button" data-k="B">Dive this cavern again</button></div>
+    <p id="foundRemind" hidden></p>
+    <div class="row"><button class="primary" id="f-next" type="button" data-k="N">Next cavern</button><button id="f-replay" type="button" data-k="B">Dive this cavern again</button><button id="f-try" type="button" data-k="7">Let the AI try</button></div>
   </div>
   <div id="controls">
     <div class="group">
@@ -251,7 +309,11 @@ body:not(.adv) #teachNote{min-height:0}
 body:not(.adv) #teachNote:empty{display:none}
 body:not(.adv) .legend{font-size:10.5px}
 #neuronSel{background:var(--abyss);color:var(--ink);border:1px solid var(--line);border-radius:6px;padding:3px 6px;font:600 11.5px var(--display)}
-#chart{width:100%;height:104px;display:block;background:var(--abyss);border:1px solid var(--line);border-radius:8px;cursor:pointer}
+#chart{width:100%;height:104px;display:block;background:var(--abyss);border:1px solid var(--line);border-radius:8px;cursor:crosshair;touch-action:none}
+#lineBtns{display:inline-flex;gap:8px}
+#lineBtns button{text-transform:none;letter-spacing:.02em}
+#lineBtns button:not(:disabled){border-color:var(--light);color:var(--light)}
+.k-line{width:13px;height:0;border-top:2px solid var(--light)}
 .legend{display:flex;gap:12px;flex-wrap:wrap;font-size:11px;color:var(--muted)}
 .legend i{display:inline-block;vertical-align:middle;margin-right:4px}
 .k-said{width:8px;height:8px;border-radius:50%;background:var(--ink)}
@@ -313,9 +375,9 @@ body:not(.adv) .legend{font-size:10.5px}
     </div>
     <div class="note" id="teachNote"></div>
   </div>
-  <h2 id="chartTitle">What the AI said each turn</h2>
+  <h2 id="chartTitle"><span>What the AI said each turn</span><span id="lineBtns"><button id="lineTeach" type="button" data-k="3" disabled title="Teach every turn on your line once">Teach line</button><button id="lineClear" type="button" data-k="4" disabled title="Rub your line out">Clear</button></span></h2>
   <canvas id="chart" aria-label="Chart of predicted moves left for each turn of this dive"></canvas>
-  <div class="legend"><span><i class="k-said"></i>AI said then</span><span><i class="k-now"></i>Weights now say</span></div>
+  <div class="legend"><span><i class="k-said"></i>AI said then</span><span><i class="k-now"></i>Weights now say</span><span><i class="k-line"></i>Your line: drag on the chart</span><span class="k-judged"><b style="color:var(--sonar)">▲</b><b style="color:var(--neg)">▼</b> judged: reinforced / not</span></div>
   <div id="weightsBox" class="advOnly">
     <h2>Weights into <select id="neuronSel" aria-label="Choose a neuron"></select> <span><button id="resetBtn" type="button">Reset all</button></span></h2>
     <p class="note" style="margin:0">Click a neuron in the diagram to choose it. Each slider is one link coming into that neuron. Changing a steering weight by hand starts its lesson list afresh.</p>
@@ -338,7 +400,7 @@ body:not(.adv) .legend{font-size:10.5px}
 .sig{display:grid;grid-template-columns:auto 1fr;gap:4px 10px;font-size:13px;margin:10px 0}
 .sig b{font-family:var(--display)}
 .field{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin:10px 0}
-input[type=text],textarea{background:var(--abyss);color:var(--ink);border:1px solid var(--line);border-radius:6px;padding:7px 9px;font:13px var(--body)}
+input[type=text],input[type=password],textarea{background:var(--abyss);color:var(--ink);border:1px solid var(--line);border-radius:6px;padding:7px 9px;font:13px var(--body)}
 textarea{width:100%;font-family:ui-monospace,Menlo,Consolas,monospace;font-size:12px;resize:vertical}
 .note{font-size:12.5px;color:var(--muted)}
 .keys{line-height:2}
@@ -354,7 +416,7 @@ textarea{width:100%;font-family:ui-monospace,Menlo,Consolas,monospace;font-size:
       <li><b>Watch the AI.</b> Its <b>distance net</b> reads four signals and says how many moves are left to the beacon. A fixed rule then picks a move from how that answer has been changing. That move lights up, and you can ignore it.</li>
       <li><b>Train it.</b> Each move toward the beacon should lower the distance answer by 1. Press <b>Back</b> to rewind, type what it should have said, and press <b>Teach</b>. Each press moves the answer part of the way.</li>
       <li><b>Take the tests.</b> Open <b>Tests and diagnostics</b> in the menu. The first test unlocks a second network that learns to steer; a harder one unlocks the evolution lab.</li>
-      <li><b>Race and dress up.</b> <b>Race a bot</b> sends your AI alone through a very large cavern against a bot. Each win unlocks a new shape for your sub in <b>Skins</b> and a tougher bot. Medals, achievements and engine upgrades are kept in the <b>Logbook</b>.</li>
+      <li><b>Race and dress up.</b> <b>Race a bot</b> sends your AI alone through three very large caverns against a bot. Each win unlocks a new shape for your sub in <b>Skins</b> and a tougher bot. Your AI's medals (won in test runs), achievements and engine upgrades are kept in the <b>Logbook</b>.</li>
       <li><b>Compete.</b> <b>Export / import AI</b> sends your AI to drive alone through new caverns. The teacher runs it from <b>Menu → Host a competition</b>. Most beacons wins. Ties go to the fewest moves per beacon, then the smallest distance prediction error.</li>
     </ol>
     <div class="sig">
@@ -364,15 +426,19 @@ textarea{width:100%;font-family:ui-monospace,Menlo,Consolas,monospace;font-size:
       <b style="color:#c79bff">Salinity</b><span>How salty the water is around the sub.</span>
     </div>
     <p class="note">Readings wobble a little, and not every signal is equally useful.</p>
-    <p class="note keys keysOnly"><b>Keys.</b> Every button shows its key in a small cap. Move <kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd><kbd>Space</kbd> · undo a move <kbd>U</kbd> · rewind <kbd>Q</kbd><kbd>E</kbd><kbd>R</kbd> · number box <kbd>T</kbd> then <kbd>Enter</kbd> · undo a lesson <kbd>Z</kbd> · recenter <kbd>C</kbd> · restart cavern <kbd>B</kbd> · next cavern <kbd>N</kbd> · menu <kbd>Esc</kbd> · cavern list <kbd>L</kbd> · networks <kbd>1</kbd><kbd>2</kbd> · race a bot <kbd>O</kbd> · skins <kbd>K</kbd> · logbook <kbd>8</kbd> · tests <kbd>I</kbd> · steering guide <kbd>9</kbd> · evolution lab <kbd>0</kbd> · host a competition <kbd>Y</kbd> · settings <kbd>P</kbd> · this page <kbd>H</kbd> · export <kbd>X</kbd> · close <kbd>Esc</kbd></p>
+    <p class="note keys keysOnly"><b>Keys.</b> Every button shows its key in a small cap. Move <kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd><kbd>Space</kbd> · undo a move <kbd>U</kbd> · rewind <kbd>Q</kbd><kbd>E</kbd><kbd>R</kbd> · number box <kbd>T</kbd> then <kbd>Enter</kbd> · undo a lesson <kbd>Z</kbd> · teach your line <kbd>3</kbd> · clear it <kbd>4</kbd> · routes <kbd>5</kbd> · challenges <kbd>6</kbd> · let the AI try <kbd>7</kbd> · recenter <kbd>C</kbd> · restart cavern <kbd>B</kbd> · next cavern <kbd>N</kbd> · menu <kbd>Esc</kbd> · cavern list <kbd>L</kbd> · networks <kbd>1</kbd><kbd>2</kbd> · race a bot <kbd>O</kbd> · skins <kbd>K</kbd> · logbook <kbd>8</kbd> · how Teach works <kbd>/</kbd> · tests <kbd>I</kbd> · steering guide <kbd>9</kbd> · evolution lab <kbd>0</kbd> · host a competition <kbd>Y</kbd> · settings <kbd>P</kbd> · this page <kbd>H</kbd> · export <kbd>X</kbd> · close <kbd>Esc</kbd></p>
     <p class="note" id="carryNote" hidden></p>
     <h2>Tips and tricks</h2>
     <ul>
       <li>On your first dive, steer yourself to the beacon. Use the moves you took as your first training examples.</li>
       <li>At the beacon, enter <b>0</b> and press <b>Teach</b>.</li>
       <li>Press <b>Back</b> once and teach <b>1</b>, then go back again and teach <b>2</b>. Keep counting back to the first turn.</li>
+      <li>Quicker: drag across the chart from the first turn down to <b>0</b> at the beacon, and press <b>Teach line</b>. Hold <b>Shift</b> while you drag for a straight line.</li>
+      <li>After a few lessons, press <b>Let the AI try</b> to watch its first route and then its new one. <b>Routes</b> in the menu keeps every route taken in each cavern, with a label.</li>
+      <li><b>Challenges</b> in the menu are optional side missions: a borrowed AI, a small budget of lessons, and a prize for your sub.</li>
       <li>As the AI improves, try following its suggested moves to the beacon. You can take over at any time.</li>
       <li>Once its predictions are useful, try TD learning. If the AI says <b>4</b> moves remain after a step, teach the previous turn <b>5</b> (1 step + 4 remaining).</li>
+      <li>Curious how one press of Teach decides which of 337 weights to change? <button type="button" id="bpOpen" style="padding:2px 10px;font-size:12px">How Teach works</button> (key <kbd>/</kbd>) explains backpropagation without calculus.</li>
     </ul>
     <div class="field"><label for="botName">Name your AI</label><input type="text" id="botName" maxlength="24" placeholder="e.g. Nautilus"><button class="primary" id="startBtn" type="button">Start the dive</button><button id="tourBtn" type="button">Take the tour</button></div>
     <p class="note" id="loadNote"></p>
@@ -402,8 +468,8 @@ textarea{width:100%;font-family:ui-monospace,Menlo,Consolas,monospace;font-size:
 </div>
 
 <style>
-#skinDlg{background:transparent;justify-content:flex-end;align-items:flex-start;pointer-events:none;padding:150px 16px 16px}
-#skinDlg .card{pointer-events:auto;width:min(330px,100%);padding:14px 16px;box-shadow:0 8px 28px rgba(0,0,0,.55)}
+#skinDlg{background:transparent;justify-content:flex-end;align-items:flex-start;pointer-events:none;padding:64px 16px 16px}
+#skinDlg .card{pointer-events:auto;width:min(340px,100%);max-height:calc(100vh - 80px);overflow-y:auto;padding:12px 16px;box-shadow:0 8px 28px rgba(0,0,0,.55)}
 #skinList{display:grid;grid-template-columns:1fr 1fr;gap:7px;margin:8px 0 10px}
 #skinList button{padding:7px 8px;font-size:12px;text-transform:none;letter-spacing:.01em;text-align:left;line-height:1.25}
 #skinList button.on{border-color:var(--sonar);box-shadow:0 0 0 1px var(--sonar)}
@@ -421,6 +487,7 @@ textarea{width:100%;font-family:ui-monospace,Menlo,Consolas,monospace;font-size:
 #ladder button{padding:4px 12px;font-size:12px}
 #raceMap{display:block;width:100%;height:250px;background:#041216;border:1px solid var(--line);border-radius:8px;margin-top:8px}
 #raceInfo{min-height:2.6em;margin-top:8px;font-size:13.5px;color:var(--ink)}
+#labLog{margin:8px 0 0;max-height:170px;overflow:auto}#labLog p{margin:0 0 4px}#labLog table{border-collapse:collapse;width:100%;font-size:12px}#labLog th,#labLog td{text-align:left;padding:2px 8px;border-bottom:1px solid var(--line)}#labLog tr.kept td{color:var(--sonar)}
 #raceInfo b.you{color:var(--sonar)}#raceInfo b.bot{color:#ff9d4d}#raceInfo b.win{color:var(--light)}
 </style>
 <div class="dlg" id="menuDlg" role="dialog" aria-labelledby="menuTitle">
@@ -431,8 +498,11 @@ textarea{width:100%;font-family:ui-monospace,Menlo,Consolas,monospace;font-size:
       <button id="m-test" type="button" data-k="I"><b>Tests and diagnostics</b><small id="m-test-note">Pass the test to unlock the steering net</small></button>
       <button id="m-guide" type="button" data-k="9"><b>Steering guide</b><small id="m-guide-note">Locked: pass the test first</small></button>
       <button id="m-lab" type="button" data-k="0"><b>Evolution lab</b><small id="m-lab-note">Locked: pass the harder test first</small></button>
+      <button id="m-bp" type="button" data-k="/"><b>How Teach works</b><small>Gradient descent and backpropagation, without calculus</small></button>
       <button id="m-log" type="button" data-k="8"><b>Logbook</b><small>Your rank, engine, medals, best times and achievements</small></button>
-      <button id="m-race" type="button" data-k="O"><b>Race a bot</b><small>Your AI against a bot in a very large cavern</small></button>
+      <button id="m-routes" type="button" data-k="5"><b>Routes</b><small>Every route taken in each cavern, and the AI's own tries</small></button>
+      <button id="m-chal" type="button" data-k="6"><b>Challenges</b><small id="m-chal-note">Side missions with prizes for your sub</small></button>
+      <button id="m-race" type="button" data-k="O"><b>Race a bot</b><small>Your AI against a bot over three very large caverns</small></button>
       <button id="m-skins" type="button" data-k="K"><b>Skins</b><small>The shape and colours of your sub</small></button>
       <button id="m-export" type="button" data-k="X"><b>Export / import AI</b><small>Send it to the competition, or load a code</small></button>
       <button id="m-restart" type="button" data-k="B"><b>Restart cavern</b><small>Start this cavern again. Your AI keeps what it learned</small></button>
@@ -440,6 +510,7 @@ textarea{width:100%;font-family:ui-monospace,Menlo,Consolas,monospace;font-size:
       <div class="cell" id="caveWrap" data-k="L"><b>Cavern</b><select id="caveSel" aria-label="Choose a cavern"></select></div>
       <button id="m-host" type="button" data-k="Y"><b>Host a competition</b><small>For the teacher: opens the class scoreboard, which collects everyone's AIs with a room code and races them</small></button>
     </div>
+    <p class="note" id="menuChal" hidden style="margin:0 0 10px;color:var(--light)">A challenge is running with a borrowed AI. Tests, races, the lab, export and the cavern list wait until you go back to your own AI.</p>
     <div class="field" style="margin-bottom:0"><button id="menuClose" type="button" data-k="Esc">Back to the dive</button></div>
   </div>
 </div>
@@ -447,10 +518,12 @@ textarea{width:100%;font-family:ui-monospace,Menlo,Consolas,monospace;font-size:
   <div class="card" style="width:min(720px,100%)">
     <h2 id="logTitle">Logbook</h2>
     <div id="logTop"></div>
-    <p class="note" style="margin:0">Medals, one per cavern: bronze for reaching the beacon, silver for a tidy route, gold for one close to the shortest. Dive a cavern again to improve its medal.</p>
+    <p class="note" style="margin:0">Your AI's medals, one per cavern, won in test runs when it drives alone: bronze for reaching the beacon, silver for a tidy route, gold for one close to the shortest. Teach it and run the test again to improve them.</p>
     <div id="medalRow"></div>
-    <p class="note" style="margin:8px 0 0">Achievements. Six of them upgrade the engine, which makes the sub quicker everywhere: in your own driving, in the tests and in bot races.</p>
+    <p class="note" style="margin:8px 0 0">Achievements. Five of them upgrade the engine, which makes the sub quicker everywhere: in your own driving, in the tests and in bot races.</p>
     <div id="achList"></div>
+    <p class="note" style="margin:8px 0 0">Special achievements, from <b>Challenges</b> in the menu. They are extras: each one unlocks a prize for your sub in <b>Skins</b>, and none of them counts toward your rank or your engine.</p>
+    <div id="specList"></div>
     <div class="field" style="margin-bottom:0"><button id="logClose" type="button" data-k="Esc">Close</button></div>
   </div>
 </div>
@@ -463,7 +536,15 @@ textarea{width:100%;font-family:ui-monospace,Menlo,Consolas,monospace;font-size:
     <div class="setRow"><div><b>Smooth motion</b><span>Gliding and turning animations. Off makes every move and rewind nearly instant.</span></div><button id="setMotion" type="button" aria-pressed="true">On</button></div>
     <div class="setRow"><div><b>Access code</b><span id="codeNote">For teachers. The right word unlocks every stage, skin and engine without the tests.</span></div><input type="text" id="codeBox" maxlength="20" autocomplete="off" aria-label="Access code" style="width:96px"><button id="codeBtn" type="button" style="min-width:0">Enter</button></div>
     <div class="setRow"><div><b>Guided tour</b><span>Walks through every control on the screen again.</span></div><button id="setTour" type="button">Start</button></div>
-    <div class="setRow"><div><b>Erase saved progress</b><span>Your AI, test result, skins and settings in this browser go back to the beginning. Export your AI first if you want to keep it.</span></div><button id="setErase" type="button">Erase</button></div>
+    <div class="setRow" id="cloudRow"><div><b>Cloud save</b><span id="cloudNote">Checking…</span>
+      <div id="cloudCtl" hidden>
+        <div class="cloudIn"><input type="text" id="cloudName" maxlength="60" autocomplete="username" placeholder="Name (or email)" aria-label="Cloud save name or email"><input type="password" id="cloudPass" maxlength="72" autocomplete="current-password" placeholder="Password (8 or more)" aria-label="Cloud save password"></div>
+        <div class="cloudBtns"><button id="cloudLogin" type="button">Log in</button><button id="cloudSignup" type="button">Make an account</button></div>
+      </div>
+      <div class="cloudBtns" id="cloudOut" hidden><button id="cloudLogout" type="button">Log out</button></div>
+      <div class="cloudBtns" id="cloudPick" hidden><button id="cloudUseCloud" type="button">Use the cloud progress</button><button id="cloudUseHere" type="button">Keep this device's progress</button></div>
+    </div></div>
+    <div class="setRow"><div><b>Erase saved progress</b><span>Your AI, test result, skins and settings in this browser go back to the beginning. Export your AI first if you want to keep it. If you are logged in to a cloud save, you are logged out first and the cloud copy is kept.</span></div><button id="setErase" type="button">Erase</button></div>
     <div class="field" style="margin:12px 0 0"><button id="setClose" type="button" data-k="Esc">Close</button></div>
   </div>
 </div>
@@ -497,7 +578,7 @@ textarea{width:100%;font-family:ui-monospace,Menlo,Consolas,monospace;font-size:
     <div class="field" style="margin:0"><button class="primary" id="labGo" type="button">Make the copies and run them</button><button id="labSkip" type="button" hidden>Skip to the results</button><span class="note" id="labStatus" role="status"></span></div>
     <canvas id="labMap" aria-label="The cavern seen from above, with your AI and its perturbed copies driving it as ghosts"></canvas>
     <div id="labTableWrap"><table id="labTable"></table></div>
-    <p class="note" id="labLog" style="margin:8px 0 0"></p>
+    <div class="note" id="labLog"></div>
     <div class="field" style="margin:10px 0 0"><button id="labClose" type="button" data-k="Esc">Close</button></div>
   </div>
 </div>
@@ -538,21 +619,69 @@ textarea{width:100%;font-family:ui-monospace,Menlo,Consolas,monospace;font-size:
     <div class="field" style="margin-bottom:0"><button class="primary" id="guideClose" type="button" data-k="Esc">Back to the dive</button><button id="guideTest" type="button">Tests and diagnostics</button></div>
   </div>
 </div>
+<div class="dlg" id="bpDlg" role="dialog" aria-labelledby="bpTitle">
+  <div class="card">
+    <h2 id="bpTitle">How Teach works: backpropagation</h2>
+    <p>When you press <b>Teach</b>, the distance net's answer moves toward your number. But the net has 337 weights, and you only told it one number. How does it know which weights to change, and by how much? That is what this page is about. No calculus needed.</p>
+    <h3>1. The nudge test</h3>
+    <p>Pick one weight. Make it a tiny bit bigger, and watch the answer. If the answer jumps a lot, that weight matters a lot right now. If the answer does not move, changing that weight is pointless. How far the answer moves for each bit of nudge is that weight's <b>blame</b>. Blame can be negative: then making the weight bigger makes the answer smaller.</p>
+    <h3>2. Gradient descent: small steps downhill</h3>
+    <p>Say the AI answered 9 and you typed 7. The answer is 2 too high. So every weight takes a small step in the direction that lowers the answer, and weights with more blame take bigger steps. A weight with no blame stays put. This is <b>gradient descent</b>: the list of every weight's blame is called the <b>gradient</b>.</p>
+    <p>It is a lot like your sub. It cannot see the beacon, but it can tell which way the answer drops, and it takes one careful step that way. The steps are small on purpose: a big step can overshoot and spoil the answers on other turns. The <b>Number lesson step</b> under Advanced controls is the size of that step, called the <b>learning rate</b>. It is why one Teach moves the answer only part of the way.</p>
+    <h3>3. Backpropagation: all the blame in one backward pass</h3>
+    <p>Running the nudge test 337 times would be slow. Backpropagation finds every weight's blame at once, by passing blame backward from the answer, one layer at a time. It needs only three rules:</p>
+    <ol>
+      <li><b>The answer has a blame of 1.</b> Changing the answer by 1 changes the answer by 1.</li>
+      <li><b>A link's blame</b> = the signal that flowed into it × the blame of the neuron it leads to.</li>
+      <li><b>A neuron's blame</b> = add up, over each link leaving it, that link's weight × the blame of the neuron it leads to. But if the neuron was off this turn (its total was 0 or less, so it passed nothing on), its blame is 0.</li>
+    </ol>
+    <p>That is the yellow wave you see running backward through the diagram after Teach: the blame travelling from the answer back to the inputs.</p>
+    <p class="eg">A tiny net: an input of 0.5, a link of weight 2 into neuron A, and a link of weight 3 from A to the answer. A gets 0.5 × 2 = 1.0, and the answer is 1.0 × 3 = 3.<br>Backward: the answer's blame is 1. The link from A to the answer: its signal was 1.0, so its blame is 1.0 × 1 = 1. Neuron A: its link out has weight 3, so A's blame is 3 × 1 = 3. The link into A: its signal was 0.5, so its blame is 0.5 × 3 = 1.5.<br>Check with the nudge test: make that first weight 2.1 instead of 2. A becomes 1.05 and the answer 3.15. It moved 0.15 for a nudge of 0.1, which is 1.5 per unit. Backpropagation was right, without any nudging.</p>
+    <h3>Try it on your AI</h3>
+    <p class="note" style="margin:0">The turn you are looking at in the dive, with the six links that carry the most blame right now. Backpropagation's blame and a real nudge test agree. Nothing here changes your AI.</p>
+    <div id="bpLive"></div>
+    <h3>Where this fits</h3>
+    <p>TD learning gives the <b>target</b>: what the answer should have been. Backpropagation and gradient descent are the <b>how</b>: which weights to move to get closer to it. Almost every neural network, including very large ones, learns this way.</p>
+    <div class="field" style="margin-bottom:0"><button class="primary" id="bpClose" type="button" data-k="Esc">Back to the dive</button></div>
+  </div>
+</div>
 <div class="dlg" id="skinDlg" role="dialog" aria-labelledby="skinTitle">
   <div class="card">
     <h2 id="skinTitle">Skin editor</h2>
-    <p class="note" style="margin:0">Pick a shape, then colour it. New shapes are won by beating bots in <b>Race a bot</b>. Drag the view to look at your sub.</p>
+    <p class="note" style="margin:0">Pick a shape, then colour it. New shapes are won by beating bots in <b>Race a bot</b>. Toppers, trails and finishes are prizes from <b>Challenges</b>. Drag the view to look at your sub.</p>
     <div id="skinList"></div>
     <div class="swRow" data-part="hull"><span>Hull</span></div>
     <div class="swRow" data-part="trim"><span>Trim</span></div>
     <div class="swRow" data-part="glow"><span>Lights</span></div>
+    <div class="gearRow" data-gear="top"><span>Topper</span><div></div></div>
+    <div class="gearRow" data-gear="trail"><span>Bubble trail</span><div></div></div>
+    <div class="gearRow" data-gear="finish"><span>Finish</span><div></div></div>
     <div class="field" style="margin-bottom:0"><button id="skinReset" type="button">This shape's own colours</button><button id="skinClose" type="button" data-k="Esc">Close</button></div>
+  </div>
+</div>
+<div class="dlg" id="routeDlg" role="dialog" aria-labelledby="routeTitle">
+  <div class="card widecard">
+    <h2 id="routeTitle">Routes</h2>
+    <p class="note" style="margin:0" id="routeIntro">Every route taken in a cavern is kept here with a label: your own dives, and the tries your AI makes on its own. The map shows only water that one of these routes has been through.</p>
+    <div class="field" style="margin:10px 0 0"><label for="routeCave">Cavern</label><select id="routeCave" aria-label="Choose a cavern"></select><button class="primary" id="routeTry" type="button" data-k="7">Let the AI try this cavern</button><button id="routeSkip" type="button" hidden>Skip to the end</button></div>
+    <canvas id="routeMap" aria-label="The routes taken in this cavern, seen from above on the left and from the side on the right"></canvas>
+    <div id="routeInfo" role="status"></div>
+    <div id="routeList"></div>
+    <div class="field" style="margin:10px 0 0"><button id="routeQuit" type="button" hidden>Back to my AI</button><button id="routeClose" type="button" data-k="Esc">Close</button></div>
+  </div>
+</div>
+<div class="dlg" id="chalDlg" role="dialog" aria-labelledby="chalTitle">
+  <div class="card" style="width:min(720px,100%)">
+    <h2 id="chalTitle">Challenges</h2>
+    <p class="note" style="margin:0">Optional side missions. Each one lends you a different AI for a while, and your own AI waits untouched until you come back. You get a small budget: every number lesson uses one, and so does every weight you change by hand. Undo gives it back. Checking is free, so check as often as you like. Finishing wins a prize for your sub, and using fewer lessons wins more stars.</p>
+    <div id="chalList"></div>
+    <div class="field" style="margin:12px 0 0"><button id="chalLeave" type="button" hidden>Back to my AI</button><button id="chalClose" type="button" data-k="Esc">Close</button></div>
   </div>
 </div>
 <div class="dlg" id="raceDlg" role="dialog" aria-labelledby="raceTitle">
   <div class="card">
     <h2 id="raceTitle">Race a bot</h2>
-    <p class="note" style="margin:0">Your AI drives on its own through a very large cavern made fresh for the race, and a bot drives the same cavern. Whoever reaches the beacon first wins, so a better engine helps as well as a better AI. Beat a bot to unlock a skin and the next bot, which is better. Every race uses a new cavern, so train more and try again.</p>
+    <p class="note" style="margin:0">Your AI drives on its own through three very large caverns made fresh for the race, and a bot drives the same three. The times are added up, and the lower total wins, so a better engine helps as well as a better AI. A cavern not finished counts its full time limit. Beat a bot to unlock a skin and the next bot, which is better. Every race uses new caverns, so train more and try again.</p>
     <div id="ladder"></div>
     <canvas id="raceMap" aria-label="The race cavern seen from above, with your AI and the bot"></canvas>
     <div id="raceInfo" role="status"></div>
@@ -1290,6 +1419,391 @@ const Arena = (() => {
   return { make, BOTS, runBot, runAI, runWith, capFor, rng, refs, behaviourGap, perturb, gauntlet, OUT_LIMIT, FLIP_LIMIT };
 })();
 if (typeof module !== 'undefined') module.exports = Arena;
+/* ===== Side challenges (no DOM): lesson-budget puzzles and "Fix this AI" missions =====
+   Each one lends the student a different AI for a while: either a fresh one or one with a planted flaw. The student has
+   a small budget of lessons to reach a goal with it. None of this is part of the main progression. */
+const Challenges = (() => {
+  const C = typeof Core !== 'undefined' ? Core : require('./core.js');
+  const LV = typeof LEVELS !== 'undefined' ? LEVELS : require('./levels.js');
+  const { O1, O2, OB, NH } = C;
+  // A well-taught distance net (number lessons on all 20 caverns, done by a script). The flawed AIs are made from it.
+  const GOOD = Array.from(new Float32Array(Uint8Array.from(atob('2lN+P8lFUrpPLBc8ENQqvn5lobuJO1k/F5DbPRh2dr34LbY9VToevO2HZT+yELq8crJ3PsvTFj76yw8/VRIGPpNsWT+9st06YEcZv0wHHr455iK/pBCluxQtej9FFYO9HQMAPtn9ZT86TmG+Qw8qPU52Zj8qjQy/WzBNPUtRFj4jqSY9ZOkNvxQ/aT9SdSy+2k7kPu5GGD7mp7U+Do1wvXj4JT9+E4A+PXnRPVvJNz0m74S++px7Pq38Qz9IRQE+BcuWPvNFGT9rD2s9dX4lvgq2JT+yY02+JIaBPscXaL3d+SA9X8d7Pjm8Qz/2ZN08YDQBPu9pIb62vGI/lvy/PVBxfz9esfY9H4+KOw9fRjrT16G7c6znO7l3DLpy2YG7Yd/ZO9ptNDoO3R67YTZtO3xKSDm7erm5REBiOw2jUjssZBG7xgSAP38g/j1fVFA601ufu5Yz2zt1HES693Jnu/Zp0jtguRU6Pysbu+NwZjsQDfS4Zo2rueGaVjvpI1Q7K12OvHsM4ToAcYQ/q+IBPhnaI73OmGU92zC3uwP08LzfSF89RyO1O1D9nbzYoPA8+bS/uCZjBLuUM+Q875ffPHiAHLsbUEI5VXuXO34bgD/Bs+o9E4P4OzhZVbpDCoS7kGfxO+6fNjpidi+7FLN/O/DyObhPjqK5ghFyO0y1bDuvnRe6pe77OeqSwjr9fao59ph/P6/M+j27aY84Qz7Curq+DTuoB8Q5WkUvuqHfqDr0H745R4a4uEi8qTqIyYo6os2Huxea/jcB0xs8j8IBO1vpKbyk6IE/p/LxPfz/6LvHgHY8/OjcOiT2obuVwP47LZg+uXXBirhXEvU7Gr35O3NXNLvTteM5GHm3O25lmDrG69G7xv4TPIHLfz9F/us95+kNPKQhdzraVUW7HaWcO9DN1zj6lqu5kN6UOxTljztN4Vq5prGAOX8FOTrJIYY4nmY2uqMTpTpXXiE4VMp/P/8m+D2ITVU5pKfEuRVYDjr5qYI56N6Xt524HTpJsOU5++CKu3DEirhcuPQ7wVyiOpuCFLxKzEo8a/bNuoTi17ugjYE/95v3PcfJmLvqVs87ek7suW2FKroFfMA77y7BO2KvtbpYgbo4GpgcO9o/vjkgLEC7oraFO4og77m5ThW7PY5+O70JgD9yovI9xwgGO03wabhVaoe5rc/5OuzJ8DqQil26cdVUOZrK2jqEMZM5GzH+utyfOTtm22S5YVfSumBtLTsPMZM54MB/P9yq+D0rBt84SgUSufr/sjpm3aM6I920u917jDl3dC48xdsFO67US7xEXI08hKb+urFBE7yXNoo84lfOOnqWx7tAJ4E/HzH1PRItMLqU+Qo8MxsKPInZA7sXKHM58uZwO9viMjo4A5C7QRPIO9FGHbqKNFq7mXu9OxgbCTpWag27lh9QO+3+fz9qE/U9NJVCO0DFOzu5PJS6wz/UODuuADul44k5ta8du57MXjtQ1Le5kCf/ujzrUztHB4I5H/2nukhN2jqpIMi2s/F/P2X4+D0m7cE6loOuu4rccDlR+CQ8tpb0OidjQrzVqIY8n5n1uheVDbyAX4M8JY68Os6NwLtZwQs8ufCZuQ7UN7p9BoE/UwQDPnwt2z3PiKY6vXTUPH9ypjuE4fS8ZbwrPUxoibsBXbS8DRwnPRJihztsqGy8iqizPKEBf7jKTcW6vXuqPMubgj9sCa+/Oratv3ZLRcHl6c+/rw6pvrrFXcDS0+q/Glhavul8PcBTDlW/ILvzviWxdsD8S5q/dQo3v1fUasDrxxPBQLk7Qg=='), ch => ch.charCodeAt(0)).buffer));
+  const START = {
+    fresh: () => C.INIT_W.slice(),
+    // every answer about 15 moves too high: only the baseline is wrong
+    pess: () => { const w = GOOD.slice(); w[OB] = Math.min(60, w[OB] + 15); return w; },
+    // the same answer everywhere: the last layer has been wiped
+    flat: () => { const w = GOOD.slice(); for (let k = 0; k < NH; k++) w[O2 + k] = 0; w[OB] = 12; return w; },
+    // two first-layer neurons with the most say listen hard to the fourth input
+    salt: () => {
+      const w = GOOD.slice(), say = [];
+      for (let j = 0; j < NH; j++) w[j * 4 + 3] = 0;      // nothing else in it listens to that input, so the two planted links are the whole fault
+      for (let j = 0; j < NH; j++) { let s = 0; for (let k = 0; k < NH; k++) s += Math.abs(w[O1 + k * NH + j] * w[O2 + k]); say.push([s, j]); }
+      say.sort((a, b) => b[0] - a[0]); w[say[0][1] * 4 + 3] = 2; w[say[1][1] * 4 + 3] = -2; return w;
+    },
+    // the answer rises as the beacon gets closer: the last layer is turned over
+    flip: () => { const w = GOOD.slice(); for (let k = 0; k < NH; k++) w[O2 + k] *= -1; w[OB] = 0; return w; },
+  };
+  const LIST = [
+    { id: 'b1', group: 'budget', title: 'Five lessons', cave: 0, start: 'fresh', budget: 5, par: [2, 3], goal: { kind: 'reach' }, prize: 'trail:gold',
+      brief: 'A fresh AI cannot find the beacon in Cavern 1. Get it there on its own.' },
+    { id: 'b2', group: 'budget', title: 'Shortcut', cave: 5, start: 'fresh', budget: 5, par: [3, 4], goal: { kind: 'reach', moves: 27 }, prize: 'top:party',
+      brief: 'A fresh AI wanders for 39 moves in Cavern 6. Get it to the beacon in 27 moves or fewer.' },
+    { id: 'b3', group: 'budget', title: 'Lost in the dark', cave: 11, start: 'fresh', budget: 10, par: [4, 7], goal: { kind: 'reach' }, prize: 'finish:polished',
+      brief: 'A fresh AI runs out of time in Cavern 12. Get it to the beacon on its own.' },
+    { id: 'b4', group: 'budget', title: 'The long haul', cave: 19, start: 'fresh', budget: 8, par: [2, 4], goal: { kind: 'reach' }, prize: 'top:crown',
+      brief: 'Cavern 20 is the longest of all, and a fresh AI never gets there. Get it to the beacon on its own.' },
+    { id: 'm1', group: 'fix', title: 'The pessimist', cave: 2, start: 'pess', budget: 8, par: [5, 7], goal: { kind: 'miss', max: 1.5 }, prize: 'top:duck',
+      brief: 'This AI steers well, but every answer it gives is far too high. Bring its answers back in line with the real number of moves left.' },
+    { id: 'm2', group: 'fix', title: 'The flatliner', cave: 9, start: 'flat', budget: 8, par: [3, 5], goal: { kind: 'reach' }, prize: 'trail:pink',
+      brief: 'This AI gives the same answer wherever it is, so it cannot tell which way is closer. Teach it enough to reach the beacon on its own.' },
+    { id: 'm3', group: 'fix', title: 'The jitters', cave: 2, start: 'salt', sliders: true, budget: 6, par: [2, 4], goal: { kind: 'steady', max: 0.6 }, prize: 'finish:neon',
+      brief: 'This AI\'s answers jump up and down from one turn to the next, and it gets lost. Something it listens to is leading it astray. Find out what, and fix it. The weight sliders are switched on for this mission: click a neuron in the diagram to see the links coming into it.' },
+    { id: 'm4', group: 'fix', title: 'Upside down', cave: 2, start: 'flip', budget: 12, par: [8, 10], goal: { kind: 'miss', max: 2.5 }, prize: 'top:flag',
+      brief: 'This AI has it backwards: its answer goes up as the sub gets closer to the beacon. Turn it the right way round.' },
+  ];
+  const MASTER = { id: 'all', title: 'Master teacher', prize: 'trail:rainbow', brief: 'Earn three stars on every challenge and every mission.' };
+  const cache = {};
+  const level = i => cache[i] || (cache[i] = C.buildLevel(LV.practice[i]));
+  // The shortest route through a cavern, turn by turn: the reference points the answers are measured on.
+  function reference(L) {
+    if (L.ref) return L.ref;
+    let pose = { p: L.start.p.slice(), f: L.start.f.slice(), u: L.start.u.slice() }; const ref = [{ p: pose.p, x: L.signals(pose.p, 0) }];
+    while (L.steps(pose.p) > 0) {
+      let best = null, bv = 1e9;
+      for (const m of C.MOVES) { if (C.blocked(L, pose, m)) continue; const v = L.steps(C.applyMove(pose, m).p); if (v < bv) { bv = v; best = m; } }
+      pose = C.applyMove(pose, best); ref.push({ p: pose.p, x: L.signals(pose.p, ref.length) });
+    }
+    return (L.ref = ref);
+  }
+  // How far off the answers are, on average, along the shortest route.
+  const miss = (w, L) => { const r = reference(L); return r.reduce((a, e) => a + Math.abs(C.forward(w, e.x).y - L.steps(e.p)), 0) / r.length; };
+  // How far the answer moves when nothing changes but the fourth input.
+  const swing = (w, L) => { const r = reference(L); return r.reduce((a, e) => a + Math.abs(C.forward(w, [e.x[0], e.x[1], e.x[2], 0.4]).y - C.forward(w, [e.x[0], e.x[1], e.x[2], -0.4]).y), 0) / r.length; };
+  // The AI on its own, steered by the fixed rule.
+  const drive = (w, L) => C.runBot(L, x => C.forward(w, x).y, C.capFor(L), { s: C.INIT_S });
+  const startW = def => START[def.start]().map(Math.fround);
+  function check(def, w) {
+    const L = level(def.cave), run = drive(w, L), g = def.goal, out = { run, found: run.found, moves: run.moves, miss: miss(w, L), swing: swing(w, L) };
+    out.ok = g.kind === 'reach' ? run.found && (!g.moves || run.moves <= g.moves) : g.kind === 'miss' ? out.miss <= g.max : out.swing <= g.max && run.found;
+    return out;
+  }
+  const goalText = def => { const g = def.goal, cave = LV.practice[def.cave].name;
+    return g.kind === 'reach' ? (g.moves ? `The AI reaches the beacon in ${cave} on its own in ${g.moves} moves or fewer.` : `The AI reaches the beacon in ${cave} on its own.`)
+      : g.kind === 'miss' ? `Along the shortest route through ${cave}, its answers are off by ${g.max} moves or less on average.`
+        : `With every other reading held still, its answers stay steady (within ${g.max} of a move), and it reaches the beacon in ${cave} on its own.`; };
+  const stars = (def, used) => used <= def.par[0] ? 3 : used <= def.par[1] ? 2 : 1;
+  return { LIST, MASTER, GOOD, level, reference, miss, swing, drive, startW, check, goalText, stars };
+})();
+if (typeof module !== 'undefined') module.exports = Challenges;
+</script>
+<script>
+/* Deep Signal cloud saves (Supabase). Standalone: nothing in the game calls this yet.
+
+   Needs the Supabase library on the page first:
+     <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.0/dist/umd/supabase.js"><\/script>
+     <script src="deepsignal-cloud.js"><\/script>
+
+   Then:
+     DeepSignalCloud.init({ url: 'https://YOUR-PROJECT.supabase.co', key: 'YOUR-PUBLISHABLE-OR-ANON-KEY' });
+     await DeepSignalCloud.signUp('mia_7', 'a long password');    // or logIn(...)
+     await DeepSignalCloud.pushLocal();                            // copy this browser's progress up
+     await DeepSignalCloud.pullToLocal();                          // copy the cloud progress down
+
+   Players sign in with a username (no email needed) or with a real email address.
+   A username is turned into a stand-in address (name@<usernameDomain>) because Supabase
+   accounts are keyed by email. No mail is ever sent to it as long as "Confirm email" is off
+   (see SETUP.md), and password reset is refused for username accounts.
+
+   Every function returns a Promise and never throws: the result is { ok: true, ... }
+   or { ok: false, error: 'message a player can read', code }. */
+(function (root) {
+  'use strict';
+
+  const GAME_KEY = 'deepsignal.v8';           // where the game keeps its progress in localStorage
+  const NAME_RE = /^[a-z0-9_-]{3,20}$/;
+  const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+
+  let sb = null;                  // the Supabase client
+  let cfg = null;
+  let rev = null;                 // rev of the cloud save this device last loaded or wrote; null = none known
+  let timer = null, pending = null, inflight = null;
+  const listeners = new Set();
+
+  // ---------- storage that survives a sandboxed frame (where localStorage throws) ----------
+  const memory = {};
+  const safeStore = {
+    getItem(k) { try { return localStorage.getItem(k); } catch (e) { return k in memory ? memory[k] : null; } },
+    setItem(k, v) { try { localStorage.setItem(k, v); } catch (e) { memory[k] = String(v); } },
+    removeItem(k) { try { localStorage.removeItem(k); } catch (e) { /* storage unavailable */ } delete memory[k]; }
+  };
+
+  // ---------- helpers ----------
+  const fail = (error, code) => ({ ok: false, error, code: code || 'error' });
+
+  function friendly(err) {
+    const msg = String((err && (err.message || err.error_description)) || err || '');
+    const code = (err && (err.code || err.error_code)) || '';
+    if (/invalid login credentials/i.test(msg)) return fail('Wrong name or password.', 'bad_login');
+    if (/already registered|already exists|user_already_exists/i.test(msg + code)) return fail('That name is taken. Try another, or log in.', 'taken');
+    if (/password/i.test(msg) && /(least|short|weak)/i.test(msg)) return fail('That password is too short or too easy to guess.', 'weak_password');
+    if (/email not confirmed/i.test(msg)) return fail('This account is waiting for email confirmation. Turn off "Confirm email" in Supabase (see SETUP.md).', 'unconfirmed');
+    if (/rate limit|too many/i.test(msg) || code === 'over_request_rate_limit') return fail('Too many tries from this network. Wait a few minutes.', 'rate_limit');
+    if (/fetch|network|load failed|timeout/i.test(msg)) return fail('Could not reach the save server. Check the internet connection.', 'offline');
+    if (/JWT|not authenticated|session/i.test(msg)) return fail('You are not logged in.', 'signed_out');
+    return fail(msg || 'Something went wrong.', code || 'error');
+  }
+
+  function need() {
+    if (!sb) return fail('Cloud saves are not set up (init was not called).', 'no_init');
+    return null;
+  }
+
+  // "Mia_7" → "mia_7@players.deepsignal.app"; a real email stays as it is.
+  function toEmail(nameOrEmail) {
+    const s = String(nameOrEmail || '').trim().toLowerCase();
+    if (s.includes('@')) return EMAIL_RE.test(s) ? { email: s, username: null } : null;
+    return NAME_RE.test(s) ? { email: s + '@' + cfg.usernameDomain, username: s } : null;
+  }
+
+  function playerFrom(user) {
+    if (!user) return null;
+    const meta = user.user_metadata || {};
+    const email = user.email || '';
+    const isName = email.endsWith('@' + cfg.usernameDomain);
+    return { id: user.id, name: meta.username || (isName ? email.split('@')[0] : email), email: isName ? null : email };
+  }
+
+  async function currentUser() {
+    const { data } = await sb.auth.getSession();
+    return data && data.session ? data.session.user : null;
+  }
+
+  // ---------- setup ----------
+  /* options:
+       url, key            (required) Project URL and publishable/anon key from Supabase → Project Settings → API
+       usernameDomain      stand-in email domain for username accounts (default 'players.deepsignal.app').
+                           Never change it after players have signed up, or their names stop working.
+       saveDelay           ms to wait after queueSave before writing (default 4000), so rapid saves become one
+       client              an existing Supabase client to use instead of making one (for tests) */
+  function init(options) {
+    const o = options || {};
+    cfg = { usernameDomain: 'players.deepsignal.app', saveDelay: 4000, ...o };
+    if (o.client) sb = o.client;
+    else {
+      const lib = root.supabase;
+      if (!lib || !lib.createClient) throw new Error('Load supabase-js before deepsignal-cloud.js');
+      if (!o.url || !o.key) throw new Error('DeepSignalCloud.init needs url and key');
+      sb = lib.createClient(o.url, o.key, {
+        auth: { persistSession: true, autoRefreshToken: true, detectSessionInUrl: false, storage: safeStore, storageKey: 'deepsignal.cloud.auth' }
+      });
+    }
+    sb.auth.onAuthStateChange((event, session) => {
+      if (event === 'SIGNED_OUT') rev = null;
+      const p = playerFrom(session && session.user);
+      listeners.forEach(fn => { try { fn(p, event); } catch (e) { /* listener error */ } });
+    });
+    return api;
+  }
+
+  /* Called with (player or null, event) whenever someone logs in or out, and once when a saved login is restored. */
+  function onChange(fn) { listeners.add(fn); return () => listeners.delete(fn); }
+
+  // ---------- accounts ----------
+  async function signUp(nameOrEmail, password) {
+    const bad = need(); if (bad) return bad;
+    const who = toEmail(nameOrEmail);
+    if (!who) return fail('Use 3–20 letters, numbers, _ or -, or a full email address.', 'bad_name');
+    if (!password || String(password).length < 8) return fail('Use a password of at least 8 characters.', 'weak_password');
+    try {
+      const { data, error } = await sb.auth.signUp({
+        email: who.email, password,
+        options: { data: who.username ? { username: who.username } : {} }
+      });
+      if (error) return friendly(error);
+      // With "Confirm email" off Supabase logs the player straight in. With it on, there is no session yet.
+      if (!data.session) {
+        // Supabase hides "already taken" by returning a user with no identities.
+        if (data.user && Array.isArray(data.user.identities) && data.user.identities.length === 0) return fail('That name is taken. Try another, or log in.', 'taken');
+        return fail(who.username ? 'Account made, but "Confirm email" is on in Supabase, so username accounts cannot log in. Turn it off (see SETUP.md).' : 'Check your email to confirm the account, then log in.', 'unconfirmed');
+      }
+      rev = null;
+      return { ok: true, player: playerFrom(data.user) };
+    } catch (e) { return friendly(e); }
+  }
+
+  async function logIn(nameOrEmail, password) {
+    const bad = need(); if (bad) return bad;
+    const who = toEmail(nameOrEmail);
+    if (!who) return fail('Wrong name or password.', 'bad_login');
+    try {
+      const { data, error } = await sb.auth.signInWithPassword({ email: who.email, password });
+      if (error) return friendly(error);
+      rev = null;
+      return { ok: true, player: playerFrom(data.user) };
+    } catch (e) { return friendly(e); }
+  }
+
+  /* Sends any queued save first, then logs out. Progress stays in this browser's localStorage;
+     the game decides whether to clear it. */
+  async function logOut() {
+    const bad = need(); if (bad) return bad;
+    await flush();
+    try {
+      const { error } = await sb.auth.signOut();
+      rev = null;
+      return error ? friendly(error) : { ok: true };
+    } catch (e) { return friendly(e); }
+  }
+
+  async function getPlayer() {
+    if (!sb) return null;
+    try { return playerFrom(await currentUser()); } catch (e) { return null; }
+  }
+
+  /* Only for accounts made with a real email address. redirectTo is the page the email link opens. */
+  async function resetPassword(email, redirectTo) {
+    const bad = need(); if (bad) return bad;
+    const who = toEmail(email);
+    if (!who || who.username) return fail('Password reset only works for accounts made with an email address. Ask your teacher to reset a username account.', 'no_email');
+    try {
+      const { error } = await sb.auth.resetPasswordForEmail(who.email, redirectTo ? { redirectTo } : undefined);
+      return error ? friendly(error) : { ok: true };
+    } catch (e) { return friendly(e); }
+  }
+
+  // ---------- saves ----------
+  /* Reads this player's save. Result: { ok, save: null } when they have none yet, or
+     { ok, save: { data, rev, updatedAt } }. */
+  async function loadSave() {
+    const bad = need(); if (bad) return bad;
+    try {
+      const user = await currentUser();
+      if (!user) return fail('You are not logged in.', 'signed_out');
+      const { data, error } = await sb.from('saves').select('data, rev, updated_at').eq('user_id', user.id).maybeSingle();
+      if (error) return friendly(error);
+      rev = data ? data.rev : null;
+      return { ok: true, save: data ? { data: data.data, rev: data.rev, updatedAt: data.updated_at } : null };
+    } catch (e) { return friendly(e); }
+  }
+
+  /* Writes a save now. data is the game's save object (or its JSON text).
+     If another device saved since this one last loaded, nothing is written and the result is
+     { ok: false, code: 'conflict', cloud: { data, rev, updatedAt } } so the game can ask the player
+     which to keep. Pass { force: true } to overwrite anyway. */
+  async function saveNow(data, opts) {
+    const bad = need(); if (bad) return bad;
+    const force = !!(opts && opts.force);
+    let obj = data;
+    if (typeof obj === 'string') { try { obj = JSON.parse(obj); } catch (e) { return fail('The save is not valid JSON.', 'bad_data'); } }
+    if (!obj || typeof obj !== 'object' || Array.isArray(obj)) return fail('The save must be an object.', 'bad_data');
+    try {
+      const user = await currentUser();
+      if (!user) return fail('You are not logged in.', 'signed_out');
+      const row = { user_id: user.id, data: obj, format: GAME_KEY };
+      let res;
+      if (force) {
+        res = await sb.from('saves').upsert(row, { onConflict: 'user_id' }).select('rev, updated_at').maybeSingle();
+      } else if (rev == null) {
+        res = await sb.from('saves').insert(row).select('rev, updated_at').maybeSingle();
+        if (res.error && (res.error.code === '23505' || /duplicate key/i.test(res.error.message))) return conflict(user.id);
+      } else {
+        res = await sb.from('saves').update({ data: obj, format: GAME_KEY }).eq('user_id', user.id).eq('rev', rev).select('rev, updated_at').maybeSingle();
+        if (!res.error && !res.data) return conflict(user.id);
+      }
+      if (res.error) return friendly(res.error);
+      rev = res.data.rev;
+      return { ok: true, rev: res.data.rev, updatedAt: res.data.updated_at };
+    } catch (e) { return friendly(e); }
+  }
+
+  async function conflict(userId) {
+    const { data } = await sb.from('saves').select('data, rev, updated_at').eq('user_id', userId).maybeSingle();
+    return { ok: false, code: 'conflict', error: 'This account was saved from another device since you loaded it.', cloud: data ? { data: data.data, rev: data.rev, updatedAt: data.updated_at } : null };
+  }
+
+  /* For calling from the game's own save(), which runs often: waits saveDelay ms and sends only the latest.
+     onDone(result) is optional and gets the saveNow result. */
+  function queueSave(data, onDone) {
+    pending = { data, onDone };
+    clearTimeout(timer);
+    timer = setTimeout(flush, cfg ? cfg.saveDelay : 4000);
+  }
+
+  /* Sends a queued save straight away (e.g. on logout or when the page is hidden). */
+  async function flush() {
+    clearTimeout(timer); timer = null;
+    if (inflight) await inflight;
+    if (!pending) return { ok: true, nothing: true };
+    const job = pending; pending = null;
+    inflight = saveNow(job.data);
+    const result = await inflight; inflight = null;
+    if (job.onDone) { try { job.onDone(result); } catch (e) { /* callback error */ } }
+    return result;
+  }
+
+  // ---------- the game's own storage ----------
+  /* Copies this browser's progress (localStorage "deepsignal.v8") to the cloud. */
+  async function pushLocal(opts) {
+    const text = safeStore.getItem(GAME_KEY);
+    if (!text) return fail('There is no progress in this browser to upload.', 'no_local');
+    return saveNow(text, opts);
+  }
+
+  /* Copies the cloud save into localStorage "deepsignal.v8". The game reads that key when it starts,
+     so restart it afterwards:  window.__stop(); window.__mount('game');
+     Result has replaced: false when the player has no cloud save yet (local progress is left alone). */
+  async function pullToLocal() {
+    const r = await loadSave();
+    if (!r.ok) return r;
+    if (!r.save) return { ok: true, replaced: false };
+    safeStore.setItem(GAME_KEY, JSON.stringify(r.save.data));
+    return { ok: true, replaced: true, rev: r.save.rev, updatedAt: r.save.updatedAt };
+  }
+
+  /* Removes this player's cloud save (their account stays). */
+  async function deleteSave() {
+    const bad = need(); if (bad) return bad;
+    try {
+      const user = await currentUser();
+      if (!user) return fail('You are not logged in.', 'signed_out');
+      const { error } = await sb.from('saves').delete().eq('user_id', user.id);
+      if (error) return friendly(error);
+      rev = null; pending = null; clearTimeout(timer);
+      return { ok: true };
+    } catch (e) { return friendly(e); }
+  }
+
+  const api = { init, onChange, signUp, logIn, logOut, getPlayer, resetPassword, loadSave, saveNow, queueSave, flush, pushLocal, pullToLocal, deleteSave, GAME_KEY };
+  root.DeepSignalCloud = api;
+  if (typeof module === 'object' && module.exports) module.exports = api;
+})(typeof window !== 'undefined' ? window : globalThis);
+/* ===== Cloud saves: the teacher fills these in once (see SETUP.md in supabase-cloud-saves) =====
+   Project URL: Supabase → Project Settings → Data API. Key: Project Settings → API Keys, the publishable (or legacy
+   anon) key. Both are meant to be public. Never put the secret or service_role key here.
+   While either is empty, the game runs exactly as before and Settings says cloud saves are not switched on. */
+window.DS_CLOUD_CONFIG = window.DS_CLOUD_CONFIG || { url: '', key: '' };
+/* ===== Cloud saves: load the Supabase library only when the game has been given a project, then start the module.
+   The game listens for the "ds-cloud" event. Opened inside a preview frame, other hosts cannot be reached, so the
+   game stays offline there. ===== */
+window.__cloud = { state: 'off', synced: false, conflict: null };
+(function () {
+  const cfg = window.DS_CLOUD_CONFIG || {};
+  let framed = true; try { framed = window.self !== window.top; } catch (e) { framed = true; }
+  const tell = state => { window.__cloud.state = state; try { window.dispatchEvent(new Event('ds-cloud')); } catch (e) { /* old browser */ } };
+  if (!cfg.url || !cfg.key) return tell('off');
+  if (framed) return tell('framed');
+  const hosts = ['https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.120.0/dist/umd/supabase.js', 'https://unpkg.com/@supabase/supabase-js@2.120.0/dist/umd/supabase.js'];
+  window.__cloud.state = 'loading';
+  (function next() {
+    if (window.supabase && window.supabase.createClient) {
+      try { DeepSignalCloud.init({ url: cfg.url, key: cfg.key, client: window.__CLOUD_CLIENT }); tell('ready'); } catch (e) { tell('failed'); }
+      return;
+    }
+    if (!hosts.length) return tell('failed');
+    const s = document.createElement('script'); s.src = hosts.shift(); s.onload = next; s.onerror = next; document.head.appendChild(s);
+  })();
+})();
 </script>
 <script>
 /* One page, two programs. The game shows by default. The class competition (the scoreboard) shows when the address
@@ -1361,6 +1875,10 @@ let autoSpeed = SPEEDS.includes(store.speed) ? store.speed : 1;      // how fast
 let mapOpen = store.map === true;
 let unlocked = store.unlocked === true;      // the test has been passed: the steering net is in use and can be trained
 let keysOn = store.keys !== false, lifeOn = store.life !== false, motionOn = store.motion !== false;      // settings
+let chal = null;      // a side challenge in progress: the student is working on a borrowed AI, and their own waits in chal.real
+const slidersOn = () => advanced || !!(chal && chal.def.sliders);      // one mission switches the weight sliders on by itself
+const steerOpen = () => unlocked && !chal;      // the steering net is in use and can be trained (challenges use the fixed rule)
+const lessonRate = () => chal ? 0.3 : stepRate;      // challenges always use the standard step, so their budgets mean the same for everyone
 const PASS = 1140;      // the test: all 20 caverns inside 19 minutes at engine Mk I (a move takes one second; an unfinished cavern costs its full limit)
 
 /* ---------- rewards: engine upgrades, medals, achievements, best times ---------- */
@@ -1370,10 +1888,10 @@ const ACH = [
   { id: 'first', t: 'First contact', how: 'Reach a beacon' },
   { id: 'teach1', t: 'First lesson', how: 'Teach the distance net one number' },
   { id: 'five', t: 'Cave diver', how: 'Reach the beacon in 5 different caverns', engine: true },
-  { id: 'gold1', t: 'Clean run', how: 'Win a gold medal' },
+  { id: 'gold1', t: 'Clean run', how: 'Your AI wins a gold medal in a test run' },
   { id: 'teach25', t: 'Patient teacher', how: 'Give 25 number lessons' },
   { id: 'ten', t: 'Deep explorer', how: 'Reach the beacon in 10 different caverns' },
-  { id: 'auto', t: 'Autopilot', how: 'Your AI finishes 10 of the 20 caverns alone in a test run' },
+  { id: 'auto', t: 'Autopilot', how: 'Your AI finishes 15 of the 20 caverns alone in a test run' },
   { id: 'bot1', t: 'First win', how: 'Beat a bot in a race' },
   { id: 'test1', t: 'Licensed', how: 'Pass the test', engine: true },
   { id: 'judge1', t: 'The critic speaks', how: 'Judge a move with Reinforce or Don\'t reinforce' },
@@ -1381,7 +1899,7 @@ const ACH = [
   { id: 'pb', t: 'Personal best', how: 'Beat your own best time on the 20 caverns' },
   { id: 'bot3', t: 'Podium', how: 'Beat three bots', engine: true },
   { id: 'judge25', t: 'Tough judge', how: 'Judge 25 moves' },
-  { id: 'gold5', t: 'Gold rush', how: 'Win 5 gold medals' },
+  { id: 'gold5', t: 'Gold rush', how: 'Your AI holds 5 gold medals' },
   { id: 'all', t: 'Cartographer', how: 'Reach the beacon in all 20 caverns' },
   { id: 'test2', t: 'Better than the rule', how: 'Pass the harder test', engine: true },
   { id: 'evo1', t: 'Mutation', how: 'Keep a perturbed copy in the evolution lab' },
@@ -1389,8 +1907,9 @@ const ACH = [
   { id: 'evo5', t: 'Natural selection', how: 'Keep 5 perturbed copies', engine: true },
 ];
 const RANKS = [[0, 'Cadet'], [3, 'Diver'], [7, 'Navigator'], [11, 'Engineer'], [15, 'Captain'], [19, 'Admiral']];
-const prog = { best: {}, medal: {}, ach: {}, lessons: 0, judged: 0, kept: 0, diag: {}, times: {}, teacher: false };
-if (store.prog && typeof store.prog === 'object') for (const k in prog) { const v = store.prog[k]; if (typeof v === typeof prog[k] && v !== null) prog[k] = v; }
+const prog = { best: {}, aiMedal: {}, aiBest: {}, lastTest: null, ach: {}, lessons: 0, judged: 0, kept: 0, diag: {}, times: {}, teacher: false, nudged: false, chal: {} };      // medals belong to the AI: they are won in test runs, not by the student's own driving. chal: stars won in each side challenge
+if (store.prog && typeof store.prog === 'object') for (const k in prog) { const v = store.prog[k]; if (v !== null && v !== undefined && (typeof v === typeof prog[k] || (k === 'lastTest' && typeof v === 'object'))) prog[k] = v; }
+if (prog.lastTest && !(Array.isArray(prog.lastTest.t) && prog.lastTest.t.length === LEVELS.practice.length && prog.lastTest.t.every(Number.isFinite))) prog.lastTest = null;
 const achCount = () => ACH.filter(a => prog.ach[a.id]).length;
 const engineLevel = () => prog.teacher ? ENGINES.length - 1 : Math.min(ENGINES.length - 1, ACH.filter(a => a.engine && prog.ach[a.id]).length);
 const speed = () => ENGINES[engineLevel()];
@@ -1410,19 +1929,26 @@ function award(id) {
   toast('Achievement: ' + a.t, a.engine && engineLevel() > before ? `Engine upgrade to Mk ${ROMAN[engineLevel()]}: your sub is now ${Math.round((speed() - 1) * 100)}% faster than at the start.` : a.how + '.');
   showRank();
 }
-function showRank() { const el = $('hudRank'); if (el) el.textContent = `${rank()} · Engine Mk ${ROMAN[engineLevel()]}`; refreshCaveList(); }
+function showRank() { const el = $('hudRank'); if (el) el.textContent = `${rank()} · Engine Mk ${ROMAN[engineLevel()]}`; refreshCaveList(); showTest(); }
 const MEDAL = ['bronze', 'silver', 'gold'];
 const medalFor = (moves, shortest) => moves <= Math.ceil(shortest * 1.25) ? 2 : moves <= Math.ceil(shortest * 1.75) ? 1 : 0;
-function refreshCaveList() { const sel = $('caveSel'); if (!sel) return; [...sel.options].forEach((o, i) => { const m = prog.medal[i]; o.textContent = LEVELS.practice[i].name + (m === undefined ? '' : ' · ' + MEDAL[m]); }); }
-function onFound() {            // a beacon has been reached: medals, records and the achievements that follow from them
-  const i = S.idx, moves = last(), shortest = S.level.optimal, m = medalFor(moves, shortest), had = prog.medal[i], news = [];
+function refreshCaveList() { const sel = $('caveSel'); if (!sel) return; [...sel.options].forEach((o, i) => { const m = prog.aiMedal[i]; o.textContent = LEVELS.practice[i].name + (m === undefined ? '' : ' · AI ' + MEDAL[m]); }); }
+function onFound() {            // a beacon has been reached by the student: records and the achievements that follow from them (medals are the AI's, won in test runs)
+  const i = S.idx, moves = last(), shortest = S.level.optimal, news = [];
   if (prog.best[i] === undefined || moves < prog.best[i]) { if (prog.best[i] !== undefined) news.push('a new best for this cavern'); prog.best[i] = moves; }
-  if (had === undefined || m > had) { prog.medal[i] = m; news.push(MEDAL[m] + ' medal'); }
   save();
-  const found = Object.keys(prog.best).length, golds = Object.values(prog.medal).filter(v => v === 2).length;
-  award('first'); if (found >= 5) award('five'); if (found >= 10) award('ten'); if (found >= LEVELS.practice.length) award('all'); if (golds >= 1) award('gold1'); if (golds >= 5) award('gold5');
+  const found = Object.keys(prog.best).length;
+  award('first'); if (found >= 5) award('five'); if (found >= 10) award('ten'); if (found >= LEVELS.practice.length) award('all');
   refreshCaveList();
-  return { m, news, shortest, next: m === 2 ? null : m === 1 ? `Gold needs ${Math.ceil(shortest * 1.25)} moves or fewer.` : `Silver needs ${Math.ceil(shortest * 1.75)} moves or fewer.` };
+  return { news, shortest };
+}
+// The AI's medals: every test run gives each cavern the AI finished a medal for its route, and the best one is kept.
+function aiMedals(rows) {
+  const won = [];
+  rows.forEach((r, i) => { if (!r.found) return; const L = LEVELS.practice[i], m = medalFor(r.moves, testLevels[i].optimal); if (prog.aiBest[i] === undefined || r.moves < prog.aiBest[i]) prog.aiBest[i] = r.moves; if (prog.aiMedal[i] === undefined || m > prog.aiMedal[i]) { prog.aiMedal[i] = m; won.push(L.name + ' ' + MEDAL[m]); } });
+  const golds = Object.values(prog.aiMedal).filter(v => v === 2).length;
+  if (golds >= 1) award('gold1'); if (golds >= 5) award('gold5');
+  refreshCaveList(); return won;
 }
 function fillLog() {
   const top = $('logTop'); top.textContent = '';
@@ -1433,16 +1959,19 @@ function fillLog() {
   cell(prog.times.test ? clock(prog.times.test) : '—', 'Best time on the 20 caverns');
   cell((prog.times.dist ? clock(prog.times.dist) : '—') + ' / ' + (prog.times.steer ? clock(prog.times.steer) : '—'), 'Best gauntlet times: distance / steering');
   const row = $('medalRow'); row.textContent = '';
-  LEVELS.practice.forEach((l, i) => { const s = document.createElement('span'), m = prog.medal[i]; s.textContent = i + 1; if (m !== undefined) s.className = 'm' + m; s.title = l.name + (m === undefined ? ': no medal yet' : `: ${MEDAL[m]}, best ${prog.best[i]} moves`); row.appendChild(s); });
+  LEVELS.practice.forEach((l, i) => { const s = document.createElement('span'), m = prog.aiMedal[i]; s.textContent = i + 1; if (m !== undefined) s.className = 'm' + m; s.title = l.name + (m === undefined ? ': no medal yet' : `: ${MEDAL[m]}, the AI's best ${prog.aiBest[i]} moves`); row.appendChild(s); });
   const list = $('achList'); list.textContent = '';
   for (const a of ACH) { const d = document.createElement('div'), b = document.createElement('b'); b.textContent = (prog.ach[a.id] ? '✓ ' : '') + a.t; d.appendChild(b); d.appendChild(document.createTextNode(a.how)); if (a.engine) { const e = document.createElement('em'); e.textContent = ' · engine upgrade'; d.appendChild(e); } if (prog.ach[a.id]) d.className = 'got'; list.appendChild(d); }
+  const spec = $('specList'); spec.textContent = '';
+  for (const c of CHALS) { const won = prog.chal[c.id], d = document.createElement('div'), b = document.createElement('b'); b.textContent = (won ? '✓ ' : '') + c.title; d.appendChild(b); if (won) { const e = document.createElement('em'); e.textContent = starText(won.s) + ' '; d.appendChild(e); } d.appendChild(document.createTextNode('Prize: ' + prizeName(c.prize))); if (won) d.className = 'got'; spec.appendChild(d); }
 }
 const PASS2 = { fewer: 0.05 };      // the harder test: with its own steering net the AI must be at least 5% faster than with the fixed rule
 let unlocked2 = store.unlocked2 === true && store.unlocked === true;      // the harder test has been passed: the evolution lab is open
+const LAB_LOG = 300;      // rounds kept in the lab's log
 const lab = Object.assign({ kind: 'steer', size: 0.5, copies: 9, caves: 3, rounds: 0, log: [] }, store.lab && typeof store.lab === 'object' ? store.lab : {});
-lab.kind = lab.kind === 'dist' ? 'dist' : 'steer'; lab.size = clamp(+lab.size || 0.5, 0.05, 1); lab.copies = clamp(lab.copies | 0, 1, 9); lab.caves = clamp(lab.caves | 0, 1, 3); lab.rounds = lab.rounds | 0; lab.log = Array.isArray(lab.log) ? lab.log.filter(t => typeof t === 'string').slice(-8) : [];
+lab.kind = lab.kind === 'dist' ? 'dist' : 'steer'; lab.size = clamp(+lab.size || 0.5, 0.05, 1); lab.copies = clamp(lab.copies | 0, 1, 9); lab.caves = clamp(lab.caves | 0, 1, 3); lab.rounds = lab.rounds | 0; lab.log = Array.isArray(lab.log) ? lab.log.filter(t => typeof t === 'string' || (t && typeof t === 'object' && Number.isFinite(t.r))).slice(-LAB_LOG) : [];
 // Until the test is passed the AI steers by the fixed rule of earlier versions, which the starting steering weights reproduce exactly.
-const actS = () => unlocked ? myS : Core.INIT_S;
+const actS = () => steerOpen() ? myS : Core.INIT_S;
 function setMotion(on) { motionOn = on; reduce = sysReduce || !on; T_TURN = reduce ? 0.1 : 0.38; T_GO = reduce ? 0.1 : 0.44; }
 setMotion(motionOn);
 let beaten = clamp(store.beaten | 0, 0, Arena.BOTS.length);      // how many of the bots have been beaten, in order
@@ -1450,14 +1979,41 @@ const skin = { shape: 'classic', hull: null, trim: null, glow: null };
 if (store.skin && SKINS[store.skin.shape]) { skin.shape = store.skin.shape; for (const k of ['hull', 'trim', 'glow']) if (isColor(store.skin[k])) skin[k] = store.skin[k]; }
 const skinOpen = id => id === 'classic' || Arena.BOTS.findIndex(b => b.unlocks === id) < beaten;
 if (!skinOpen(skin.shape)) skin.shape = 'classic';
+/* Prizes from the side challenges: things to put on the sub. They change how it looks and nothing else. */
+const GEAR = {
+  top: { none: 'None', party: 'Party hat', crown: 'Crown', duck: 'Rubber duck', flag: 'Pirate flag' },
+  trail: { none: 'Plain', gold: 'Gold', pink: 'Pink', rainbow: 'Rainbow' },
+  finish: { plain: 'Plain', polished: 'Polished', neon: 'Neon glow' },
+};
+const GEAR_OFF = { top: 'none', trail: 'none', finish: 'plain' };
+const CHALS = Challenges.LIST.concat([Challenges.MASTER]);
+const prizeName = p => { const [k, id] = p.split(':'); return GEAR[k][id] + (k === 'trail' ? ' bubble trail' : k === 'finish' ? ' finish' : ''); };
+const gearOpen = (kind, id) => { if (id === GEAR_OFF[kind] || prog.teacher) return true; const d = CHALS.find(q => q.prize === kind + ':' + id); return !!(d && prog.chal[d.id]); };
+for (const k in GEAR_OFF) { const v = store.skin && store.skin[k]; skin[k] = typeof v === 'string' && GEAR[k][v] && gearOpen(k, v) ? v : GEAR_OFF[k]; }
+/* Every route taken in every cavern. A route is kept as its moves, one letter each, because the start is always the same.
+   kind 'you' is a dive (the student at the controls), kind 'ai' is the AI on its own. The newest 40 per cavern are kept,
+   and the first of each kind is never dropped. */
+const MOVE_CH = { straight: 's', left: 'l', right: 'r', up: 'u', down: 'd' }, CH_MOVE = { s: 'straight', l: 'left', r: 'right', u: 'up', d: 'down' };
+const ROUTE_CAP = 40;
+const validRoute = q => q && (q.k === 'you' || q.k === 'ai') && typeof q.m === 'string' && /^[slrud]{0,500}$/.test(q.m) && Number.isInteger(q.n) && q.n > 0;
+const routes = {};
+if (store.routes && typeof store.routes === 'object') for (const key in store.routes) {
+  const i = +key, r = store.routes[key]; if (!Number.isInteger(i) || i < 0 || i >= LEVELS.practice.length || !r || !Array.isArray(r.list)) continue;
+  const list = r.list.filter(validRoute).slice(-ROUTE_CAP).map(q => ({ k: q.k, m: q.m, n: q.n, f: q.f ? 1 : 0, t: +q.t || 0, l: q.l | 0, own: q.own ? 1 : 0 }));
+  routes[i] = { you: Math.max(r.you | 0, ...list.filter(q => q.k === 'you').map(q => q.n), 0), ai: Math.max(r.ai | 0, ...list.filter(q => q.k === 'ai').map(q => q.n), 0), list };
+}
 let erased = false;
-function save() { if (erased) return; try { localStorage.setItem('deepsignal.v8', JSON.stringify({ w: myW, s: myS, base: steerBase, lessons, name: botName, level: practiceIdx, step: stepRate, room, adv: advanced, tour: tourDone, speed: autoSpeed, map: mapOpen, beaten, skin, prog, unlocked, unlocked2, lab: { kind: lab.kind, size: lab.size, copies: lab.copies, caves: lab.caves, rounds: lab.rounds, log: lab.log }, keys: keysOn, life: lifeOn, motion: motionOn })); } catch (e) { /* storage unavailable */ } }
+let savedAt = Number.isFinite(store.t) ? store.t : 0;      // when this progress was last saved, to tell which of two copies is newer
+function save() { if (erased) return; savedAt = Date.now(); const data = { t: savedAt, w: chal ? chal.real.w : myW, s: myS, base: steerBase, lessons, routes, name: botName, level: practiceIdx, step: stepRate, room, adv: advanced, tour: tourDone, speed: autoSpeed, map: mapOpen, beaten, skin, prog, unlocked, unlocked2, lab: { kind: lab.kind, size: lab.size, copies: lab.copies, caves: lab.caves, rounds: lab.rounds, log: lab.log }, keys: keysOn, life: lifeOn, motion: motionOn };
+  try { localStorage.setItem('deepsignal.v8', JSON.stringify(data)); } catch (e) { /* storage unavailable */ }
+  cloudQueue(data);
+}
 
 /* ---------- a dive (session) ---------- */
 let S = null, practiceS = null, busy = false, autoTimer = 0, started = false;
 function newSession(kind, idx, w) {
   const level = getLevel(kind, idx);
-  const s = { kind, idx, level, w, hist: [], view: 0, found: false, auto: false, cap: Core.capFor(level) };
+  const s = { kind, idx, level, w, hist: [], view: 0, found: false, auto: false, cap: Core.capFor(level), chal: !!chal, targets: {} };      // targets: the line the student has drawn on the chart, turn -> moves left
   pushState(s, { p: level.start.p.slice(), f: level.start.f.slice(), u: level.start.u.slice() }, null);
   return s;
 }
@@ -1475,7 +2031,7 @@ function pushState(s, pose, move) {
   s.hist.push(e);
   const k = s.hist.length - 1, st = steerAt(s, k);
   e.pick = st.f.move; e.shares = st.f.p;      // the pick is locked in as well
-  if (!unlocked) { const r = Core.suggest(s.level, pose, trackAt(s, k).memory, k); e.why = r.move === e.pick ? r.why : 'the best of the ways it remembers'; }
+  if (!steerOpen()) { const r = Core.suggest(s.level, pose, trackAt(s, k).memory, k); e.why = r.move === e.pick ? r.why : 'the best of the ways it remembers'; }
   s.view = k;
   s.found = s.level.steps(pose.p) === 0;
 }
@@ -1560,6 +2116,7 @@ function init3D() {
   for (let i = 0; i < 900; i++) { const v = 110 + Math.floor(Math.random() * 110); c.fillStyle = `rgba(${v},${v},${v - 8},${0.25 + Math.random() * 0.4})`; const s = 2 + Math.random() * 9; c.fillRect(Math.random() * 128, Math.random() * 128, s, s * (0.4 + Math.random())); }
   c.strokeStyle = 'rgba(30,30,28,.5)'; for (let i = 0; i < 14; i++) { c.lineWidth = 0.6 + Math.random(); c.beginPath(); let x = Math.random() * 128, y = Math.random() * 128; c.moveTo(x, y); for (let j = 0; j < 5; j++) { x += (Math.random() - 0.5) * 40; y += (Math.random() - 0.5) * 40; c.lineTo(x, y); } c.stroke(); }
   rockMat = new T3.MeshStandardMaterial({ map: new T3.CanvasTexture(tc), roughness: 1, metalness: 0, flatShading: true });
+  applyTrail();
   initLife();
 }
 /* Builds the sub's hull from the chosen shape and colours. Shapes are put together from simple solids. */
@@ -1568,6 +2125,8 @@ function applySkin() {
   const def = SKINS[skin.shape], col = k => new T3.Color(skin[k] || def[k]), shape = skin.shape, gold = shape === 'gold';
   const H = new T3.MeshStandardMaterial({ color: col('hull'), roughness: gold ? 0.22 : 0.45, metalness: gold ? 0.85 : 0.2, fog: false, flatShading: shape === 'stealth' });
   if (gold) { H.emissive = col('hull'); H.emissiveIntensity = 0.14; }
+  if (skin.finish === 'polished') { H.metalness = 0.9; H.roughness = 0.16; H.emissive = col('hull'); H.emissiveIntensity = 0.22; }
+  else if (skin.finish === 'neon') { H.emissive = col('hull'); H.emissiveIntensity = 0.5; }
   const D = new T3.MeshStandardMaterial({ color: col('trim'), roughness: 0.6, fog: false });
   const G = new T3.MeshStandardMaterial({ color: col('glow'), emissive: col('glow'), emissiveIntensity: 0.9, fog: false });
   const add = (geo, mat, pos, scale, rot) => { const m = new T3.Mesh(geo, mat); if (pos) m.position.set(pos[0], pos[1], pos[2]); if (scale) m.scale.set(scale[0], scale[1], scale[2]); if (rot) m.rotation.set(rot[0], rot[1], rot[2]); hull.add(m); return m; };
@@ -1612,10 +2171,21 @@ function applySkin() {
     add(box(0.28, 0.012, 0.09), H, [0, 0, -0.29]); add(box(0.012, 0.24, 0.09), H, [0, 0, -0.29]);
     if (gold) for (const z of [0.14, -0.12]) add(new T3.TorusGeometry(z > 0 ? 0.139 : 0.142, 0.011, 8, 28), D, [0, 0, z]);
   }
+  if (skin.top !== 'none') {            // a prize from the side challenges, sitting on top of the hull
+    const at = { research: [0, 0.2, 0.02], shark: [0, 0.14, 0.13], nuclear: [0, 0.232, 0.08], stealth: [0, 0.072, 0.05] }[shape] || [0, 0.225, 0.04];
+    const M = (c, extra) => new T3.MeshStandardMaterial(Object.assign({ color: c, roughness: 0.5, fog: false, emissive: c, emissiveIntensity: 0.3 }, extra || {}));      // a little glow of their own, so they read in the murk
+    const put = (geo, mat, pos, scale, rot) => add(geo, mat, [at[0] + pos[0], at[1] + pos[1], at[2] + pos[2]], scale, rot);
+    if (skin.top === 'party') { put(cone(0.05, 0.14, 16), M('#ff5fa2'), [0, 0.07, 0]); put(sph(0.017), M('#ffe27a', { emissive: '#ffe27a', emissiveIntensity: 0.6 }), [0, 0.146, 0]); put(new T3.TorusGeometry(0.05, 0.008, 6, 20), M('#6fc3ff'), [0, 0.004, 0], null, [Math.PI / 2, 0, 0]); }
+    else if (skin.top === 'crown') { const au = M('#ffcf3f', { metalness: 0.7, roughness: 0.3, emissive: '#7a5200', emissiveIntensity: 0.5 }); put(cyl(0.058, 0.052, 0.04, 16), au, [0, 0.02, 0]); for (let i = 0; i < 6; i++) { const a = i * Math.PI / 3; put(cone(0.014, 0.045, 6), au, [Math.sin(a) * 0.05, 0.06, Math.cos(a) * 0.05]); } put(sph(0.014), M('#e2483d', { emissive: '#e2483d', emissiveIntensity: 0.5 }), [0, 0.03, 0.058]); }
+    else if (skin.top === 'duck') { const y = M('#ffd83a'); put(sph(1), y, [0, 0.04, -0.01], [0.052, 0.042, 0.065]); put(sph(0.032), y, [0, 0.092, 0.03]); put(cone(0.014, 0.035, 8), M('#ff7a1a'), [0, 0.088, 0.068], null, [Math.PI / 2, 0, 0]); for (const sx of [-1, 1]) put(sph(0.006), M('#11181b'), [sx * 0.014, 0.103, 0.054]); put(cone(0.02, 0.04, 6), y, [0, 0.055, -0.07], [1, 1, 0.5], [-0.9, 0, 0]); }
+    else if (skin.top === 'flag') { put(cyl(0.006, 0.006, 0.24, 6), M('#c9d2d6'), [0, 0.12, 0]); put(box(0.008, 0.075, 0.12), M('#11181b'), [0, 0.2, -0.064]); for (const sx of [-1, 1]) put(sph(0.016), M('#f1f1ea'), [sx * 0.006, 0.205, -0.062]); }
+  }
   prop = new T3.Group(); prop.position.z = propZ;
   for (let i = 0; i < 3; i++) { const b = new T3.Mesh(box(0.018, 0.085, 0.01), D); b.position.y = 0.04; const arm = new T3.Group(); arm.rotation.z = i * Math.PI * 2 / 3; arm.add(b); prop.add(arm); }
   hull.add(prop);
 }
+const TRAILS = { none: 0xeaffff, gold: 0xffd24a, pink: 0xff7ab6, rainbow: 0xffffff };
+function applyTrail() { if (!bubbles) return; const on = skin.trail !== 'none'; bubbles.material.color.setHex(TRAILS[skin.trail] || TRAILS.none); bubbles.material.size = on ? 0.075 : 0.045; bubbles.material.opacity = on ? 0.95 : 0.7; }
 function buildWorld(level) {
   if (world) { scene.remove(world); world.dispose && world.dispose(); }
   const solid = new Map();
@@ -1902,6 +2472,7 @@ function frame(now) {
     else if (bubClock <= 0) { const st = new T3.Vector3((Math.random() - 0.5) * 0.08, (Math.random() - 0.5) * 0.08, -0.42).applyQuaternion(sub.quaternion).add(sub.position); bubPos[i * 3] = st.x; bubPos[i * 3 + 1] = st.y; bubPos[i * 3 + 2] = st.z; bubLife[i] = 1.5; bubClock = moving ? 0.07 : 0.4; }
   }
   bubbles.geometry.attributes.position.needsUpdate = true;
+  if (skin.trail === 'rainbow') bubbles.material.color.setHSL((now * 0.0004) % 1, 0.9, 0.62);
   // beacon glow shows only with a clear line; water looks warmer near it
   const x = S.hist[S.view].x, pulse = 0.65 + 0.35 * Math.sin(now * 0.005);
   glow.material.opacity = clamp(x[1] * 1.6, 0, 1) * 0.4 * pulse; bLight.intensity = 0.35 + 0.3 * pulse;
@@ -2011,7 +2582,7 @@ function drawNet(now) {
   if (u >= 0.9) NET.shownY = o.y;
   node(ox, oy, 25, '#45e0c4', 0.12, bump(0.84, 1.25)); NET.nodes.push({ layer: 3, idx: 0, x: ox, y: oy });
   if (NET.hot === OB) { g.strokeStyle = '#fff'; g.lineWidth = 2; g.beginPath(); g.arc(ox, oy, 28, 0, 7); g.stroke(); }
-  if (advanced) { const s = NET.sel, sx = s.layer === 1 ? x1 : s.layer === 2 ? x2 : ox, sy = s.layer === 3 ? oy : hy(s.idx); g.strokeStyle = '#ffffff'; g.lineWidth = 1.6; g.beginPath(); g.arc(sx, sy, s.layer === 3 ? 29 : 7.5, 0, 7); g.stroke(); }
+  if (slidersOn()) { const s = NET.sel, sx = s.layer === 1 ? x1 : s.layer === 2 ? x2 : ox, sy = s.layer === 3 ? oy : hy(s.idx); g.strokeStyle = '#ffffff'; g.lineWidth = 1.6; g.beginPath(); g.arc(sx, sy, s.layer === 3 ? 29 : 7.5, 0, 7); g.stroke(); }
   g.textAlign = 'center'; g.fillStyle = '#dcefeb'; g.font = '700 16px "Chakra Petch",sans-serif'; g.fillText(fm(u >= 0.9 ? o.y : NET.fromY), ox, oy - 3);
   g.fillStyle = '#86acab'; g.font = '500 8px "Chakra Petch",sans-serif'; g.fillText('moves left', ox, oy + 11);
 }
@@ -2115,7 +2686,10 @@ function buildSliders() {
   $('sliders').querySelectorAll('input').forEach(el => {
     const i = +el.dataset.i;
     el.addEventListener('input', () => {
-      if (glideW) return; if (!dragging) { dragging = true; pushUndo(); }
+      if (glideW) return;
+      if (chal && !steer && !chal.touched.has(i) && chalLeft() < 1) { el.value = S.w[i]; $('teachNote').textContent = 'The budget is used up, so no more weights can be changed. Undo takes the last change back.'; return; }
+      if (!dragging) { dragging = true; pushUndo(); }
+      if (chal && !steer) { chal.touched.add(i); chalShow(); }      // in a challenge, each weight changed by hand uses one of the budget
       if (steer) { myS[i] = Math.fround(+el.value); steerBase = myS.slice(); lessons = []; } else S.w[i] = Math.fround(+el.value);      // a steering weight set by hand becomes the new starting point for lessons
       side.hot = i; onWeights();
     });
@@ -2135,7 +2709,7 @@ function selectNeuron(layer, idx) { (steerMode() ? NETS : NET).sel = { layer, id
 function setAdvanced(on) { advanced = on; document.body.classList.toggle('adv', on); showMap(); $('advBtn').textContent = on ? 'On' : 'Off'; $('advBtn').setAttribute('aria-pressed', on); if (!on && S) { S.auto = false; clearTimeout(autoTimer); } save(); }
 let fireClock = 0, dragging = false, glideW = null;
 const undo = [];
-const snap = () => ({ w: (glideW ? glideW.to : myW).slice(), s: myS.slice(), base: steerBase.slice(), lessons: lessons.slice() });
+const snap = () => ({ w: (glideW ? glideW.to : myW).slice(), s: myS.slice(), base: steerBase.slice(), lessons: lessons.slice(), used: chal ? chal.used : 0, touched: chal ? [...chal.touched] : null, sess: S, judged: S ? S.hist.map(e => e.steered || 0) : [] });
 function pushUndo() { undo.push(snap()); if (undo.length > 30) undo.shift(); $('undoBtn').disabled = false; }
 function setSteer(s, base, list) { for (let i = 0; i < Core.SW; i++) myS[i] = s[i]; steerBase = base.slice(); lessons = list.slice(); }
 function onWeights() {
@@ -2149,7 +2723,7 @@ function onWeights() {
 function glideTo(next, before) {
   if (before) { NET.back = { t0: performance.now(), dur: reduce ? 200 : 850, d: next.map((v, i) => v - before[i]) }; }
   glideW = { from: myW.slice(), to: next, t0: performance.now() + (before && !reduce ? 450 : 0), dur: reduce ? 120 : 650 };
-  $('teachBtn').disabled = true; document.querySelectorAll('#dirBtns button').forEach(b => { b.disabled = true; });
+  $('teachBtn').disabled = true; $('lineTeach').disabled = true; document.querySelectorAll('#dirBtns button').forEach(b => { b.disabled = true; });
 }
 function stepGlide(now) {
   if (!glideW) return;
@@ -2193,44 +2767,62 @@ function refreshAll() {
   $('rdTitle').textContent = `Turn ${k} of ${L} · ${k < L ? 'rewound' : 'now'}`;
   $('rdThis').textContent = 'This turn (' + k + ')'; $('rdSaid').textContent = fm(v.said); $('rdNow').textContent = fm(liveAt(k));
   $('rdNext').textContent = k < L ? 'Next turn (' + (k + 1) + ')' : 'Next turn'; $('rdNextSaid').textContent = k < L ? fm(S.hist[k + 1].said) : 'not yet'; $('rdNextNow').textContent = k < L ? fm(liveAt(k + 1)) : 'not yet';
-  $('teachBtn').disabled = !!glideW;
+  $('teachBtn').disabled = !!glideW; $('lineTeach').disabled = !!glideW || !hasLine(); $('lineClear').disabled = !hasLine();
   document.querySelectorAll('#dirBtns button').forEach(b => { const rock = Core.blocked(S.level, v.pose, b.dataset.dir); b.disabled = !!glideW || rock; b.title = rock ? 'Rock that way' : 'Teach the steering net: this was the right move from this turn'; });
   $('undoMove').disabled = busy || L === 0 || k !== L;
   drawChart(); drawMap();
 }
+const hasLine = () => !!S && Object.keys(S.targets).some(k => +k <= last());
 function drawChart() {
   const c = $('chart'), dpr = Math.min(window.devicePixelRatio || 1, 2), W = c.clientWidth, H = c.clientHeight;
   if (!W) return;
   c.width = Math.round(W * dpr); c.height = Math.round(H * dpr);
   const g = c.getContext('2d'); g.setTransform(dpr, 0, 0, dpr, 0, 0);
-  const L = last(), n = L + 1, slots = Math.max(n, 16), padL = 24, padR = 8, padT = 8, padB = 18;
+  const L = last(), n = L + 1, slots = Math.max(n, 16), padL = 24, padR = 8, padT = 8, padB = steerOpen() ? 26 : 18;
   const said = S.hist.map(e => e.said), live = S.hist.map((e, i) => liveAt(i));
-  const top = Math.max(20, Math.ceil(Math.max(...said, ...live) / 10) * 10);
-  const X = i => padL + (i + 0.5) * (W - padL - padR) / slots, Y = v => padT + (1 - v / top) * (H - padT - padB);
-  c._x = X; c._slots = slots; c._n = n;
+  const tg = S.targets, drawn = Object.keys(tg).map(Number).filter(k => k <= L).sort((a, b) => a - b);      // the student's own line
+  // the scale leaves room to draw a full countdown for this dive, and holds still while a line is being drawn
+  const top = c._hold || Math.max(20, Math.ceil(Math.max(...said, ...live, ...drawn.map(k => tg[k]), Math.min(L, 60)) / 10) * 10);
+  const X = i => padL + (i + 0.5) * (W - padL - padR) / slots, Y = v => padT + (1 - Math.min(v, top) / top) * (H - padT - padB);
+  c._x = X; c._slots = slots; c._n = n; c._top = top; c._val = py => (1 - (py - padT) / (H - padT - padB)) * top;
   g.font = '10px "Chakra Petch",sans-serif'; g.textBaseline = 'middle';
   for (const v of [0, top / 2, top]) { g.strokeStyle = 'rgba(134,172,171,.18)'; g.lineWidth = 1; g.beginPath(); g.moveTo(padL, Y(v)); g.lineTo(W - padR, Y(v)); g.stroke(); g.fillStyle = '#86acab'; g.textAlign = 'right'; g.fillText(String(v), padL - 5, Y(v)); }
   g.textAlign = 'center'; g.fillStyle = '#86acab';
-  for (let i = 0; i < slots; i += slots > 40 ? 10 : 5) g.fillText(String(i), X(i), H - 8);
+  for (let i = 0; i < slots; i += slots > 40 ? 10 : 5) g.fillText(String(i), X(i), H - (steerOpen() ? 6 : 8));
+  if (steerOpen()) {      // judged turns: a mark under each turn whose move has had its steering lesson
+    g.font = '9px "Chakra Petch",sans-serif';
+    for (let i = 0; i < n; i++) { const j = S.hist[i].steered; if (!j) continue; g.fillStyle = j > 0 ? '#45e0c4' : '#ff7d6e'; g.fillText(j > 0 ? '▲' : '▼', X(i), H - 17); }
+    g.font = '10px "Chakra Petch",sans-serif';
+  }
   g.fillStyle = 'rgba(255,226,122,.16)'; const bw = (W - padL - padR) / slots; g.fillRect(X(S.view) - bw / 2, padT - 2, bw, H - padT - padB + 4);
   const line = (arr, style, wd) => { g.strokeStyle = style; g.lineWidth = wd; g.beginPath(); arr.forEach((v, i) => i ? g.lineTo(X(i), Y(v)) : g.moveTo(X(i), Y(v))); g.stroke(); };
   line(said, 'rgba(220,239,235,.45)', 1.2);
   for (let i = 0; i < n; i++) { g.fillStyle = '#dcefeb'; g.beginPath(); g.arc(X(i), Y(said[i]), 2.4, 0, 7); g.fill(); }
+  if (drawn.length) {      // yellow diamonds, joined where the turns follow on
+    g.strokeStyle = '#ffe27a'; g.lineWidth = 1.5; g.setLineDash([4, 3]); g.beginPath(); let prev = -9;
+    for (const k of drawn) { if (k === prev + 1) g.lineTo(X(k), Y(tg[k])); else g.moveTo(X(k), Y(tg[k])); prev = k; }
+    g.stroke(); g.setLineDash([]); g.fillStyle = '#ffe27a';
+    for (const k of drawn) { const x = X(k), y = Y(tg[k]); g.beginPath(); g.moveTo(x, y - 3.6); g.lineTo(x + 3.6, y); g.lineTo(x, y + 3.6); g.lineTo(x - 3.6, y); g.closePath(); g.fill(); }
+  }
   line(live, '#45e0c4', 1.4);
   for (let i = 0; i < n; i++) { g.strokeStyle = '#45e0c4'; g.lineWidth = 1.6; g.fillStyle = '#06171c'; g.beginPath(); g.arc(X(i), Y(live[i]), 3.1, 0, 7); g.fill(); g.stroke(); }
+  if (c._tip) { g.font = '600 10.5px "Chakra Petch",sans-serif'; g.textAlign = 'right'; g.textBaseline = 'top'; g.fillStyle = '#ffe27a'; g.fillText(`turn ${c._tip.k}: ${c._tip.v} moves left`, W - padR - 2, padT - 5); }
 }
 
 /* ---------- map (advanced): only what the sub has found out for itself ----------
    Every spot the sub has been in, the route it took, and rock wherever it lay right next to one of those spots.
    The beacon is marked only once the sub has reached it. */
 function applySettings() {
-  document.body.classList.toggle('nokeys', !keysOn); document.body.classList.toggle('open2', unlocked);
+  document.body.classList.toggle('nokeys', !keysOn); document.body.classList.toggle('open2', steerOpen());
+  for (const id of ['m-test', 'm-race', 'm-export', 'm-host']) $(id).disabled = !!chal;      // these all use the student's own AI, which is set aside during a challenge
+  $('caveSel').disabled = !!chal; $('resetBtn').disabled = !!chal;
+  $('m-chal-note').textContent = chal ? 'Running: ' + chal.def.title : 'Side missions with prizes for your sub';
   const set = (id, on) => { $(id).textContent = on ? 'On' : 'Off'; $(id).setAttribute('aria-pressed', on); };
   set('setKeys', keysOn); set('setLife', lifeOn); set('setMotion', motionOn);
   $('m-test-note').textContent = !unlocked ? 'Pass the test to unlock the steering net' : !unlocked2 ? 'The harder test unlocks the evolution lab' : 'Run the tests again, or test one network alone';
   $('m-guide').disabled = !unlocked; $('m-guide-note').textContent = unlocked ? 'How actor–critic works, and the controls for it' : 'Locked: pass the test first';
-  $('m-lab').disabled = !unlocked2; $('m-lab-note').textContent = unlocked2 ? 'Breed better AIs from small random changes' : unlocked ? 'Locked: pass the harder test first' : 'Locked: two tests away';
-  if (!unlocked && NET.mode === 'steer') setNetMode('dist');
+  $('m-lab').disabled = !unlocked2 || !!chal; $('m-lab-note').textContent = unlocked2 ? 'Breed better AIs from small random changes' : unlocked ? 'Locked: pass the harder test first' : 'Locked: two tests away';
+  if (!steerOpen() && NET.mode === 'steer') setNetMode('dist');
   if (decor) decor.visible = lifeOn; for (const sc of schools) sc.mesh.visible = lifeOn; if (motes) motes.visible = lifeOn;
 }
 function showMap() { const on = advanced && mapOpen; $('mapBox').hidden = !on; $('mapBtn').classList.toggle('on', on); $('mapBtn').setAttribute('aria-pressed', on); if (on && S) drawMap(); }
@@ -2287,9 +2879,26 @@ function drawMap() {
    The AI drives all 20 caverns alone. Before the unlock it steers by the fixed rule. Afterwards the test shows both
    the fixed rule and the AI's own steering net, so the two can be compared. */
 let testLevels = null;
-function fillGrid(rows, name) {
-  const grid = $('testGrid'); grid.textContent = '';
-  rows.forEach((r, i) => { const d = document.createElement('div'), b = document.createElement('b'), sp = document.createElement('span'); d.className = r.found ? 'ok' : 'no'; b.textContent = name + ' ' + (i + 1); sp.textContent = r.found ? `✓ ${clock(r.moves / speed())}` + (r.best ? ` (best possible ${clock(r.best / speed())})` : '') : `✗ timed out at ${clock(r.cap / speed())}`; d.appendChild(b); d.appendChild(sp); grid.appendChild(d); });
+// One box per cavern. With `prev` (the same test's last run) each box also says how much faster or slower it was;
+// with `pick` the boxes can be clicked to go and dive that cavern.
+function fillGrid(rows, name, prev, pick) {
+  const grid = $('testGrid'); grid.textContent = ''; grid.classList.toggle('pick', !!pick);
+  rows.forEach((r, i) => {
+    const d = document.createElement('div'), b = document.createElement('b'), sp = document.createElement('span'); d.className = r.found ? 'ok' : 'no'; b.textContent = name + ' ' + (i + 1);
+    sp.textContent = r.found ? `✓ ${clock(r.moves / speed())}` + (r.best ? ` (best possible ${clock(r.best / speed())})` : '') : `✗ timed out at ${clock(r.cap / speed())}`;
+    d.appendChild(b); d.appendChild(sp);
+    if (r.medal !== undefined) { const m = document.createElement('i'); m.className = 'md m' + r.medal; m.title = MEDAL[r.medal] + ' medal for this route'; b.appendChild(m); }
+    if (prev) { const diff = ((r.found ? r.moves : r.cap) - prev[i]) / speed(), q = document.createElement('em'); q.textContent = Math.abs(diff) < 0.5 ? 'same as last run' : clock(Math.abs(diff)) + (diff < 0 ? ' faster' : ' slower'); q.className = Math.abs(diff) < 0.5 ? '' : diff < 0 ? 'up' : 'down'; d.appendChild(q); }
+    if (pick) { d.tabIndex = 0; d.setAttribute('role', 'button'); d.title = 'Dive ' + LEVELS.practice[i].name; const go = () => { closeDlg('testDlg'); startPractice(i); }; d.addEventListener('click', go); d.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); e.stopPropagation(); go(); } }); }
+    grid.appendChild(d);
+  });
+}
+// Top left, under the rank: the latest test time and how it compares with the run before.
+function showTest() {
+  const el = $('hudTest'), T = prog.lastTest; if (!el) return;
+  if (!T) { el.textContent = ''; el.hidden = true; return; }
+  el.hidden = false; el.textContent = 'Last test ' + clock(T.total / speed());
+  if (T.prevTotal !== null && T.prevTotal !== undefined) { const diff = (T.total - T.prevTotal) / speed(), q = document.createElement('b'); q.textContent = Math.abs(diff) < 0.5 ? ' · no change' : ` · ${clock(Math.abs(diff))} ${diff < 0 ? 'faster' : 'slower'}`; q.className = Math.abs(diff) < 0.5 ? '' : diff < 0 ? 'up' : 'down'; el.appendChild(q); }
 }
 /* The tests are timed. A move takes one second at engine Mk I and less with a better engine; a cavern the AI does not
    finish costs its full time limit. The time limits scale with the engine, so a test is passed by the AI, not by the engine. */
@@ -2299,9 +2908,12 @@ function runTest() {
   const run = s => testLevels.map(L => { const r = Core.runBot(L, predict, Core.capFor(L), { s }); return { found: r.found, moves: r.moves, cap: Core.capFor(L) }; });
   const rule = run(Core.INIT_S), mine = was ? run(myS) : null, show = mine || rule;
   const count = a => a.filter(r => r.found).length, moves = a => a.reduce((n, r) => n + (r.found ? r.moves : r.cap), 0), t = n => clock(n / speed()), mk = 'Mk ' + ROMAN[engineLevel()];
-  fillGrid(show, 'Cavern'); $('testGuide').hidden = true; $('testLab').hidden = true;
+  const kind = was ? 'own' : 'rule', costs = show.map(r => r.found ? r.moves : r.cap), prev = prog.lastTest && prog.lastTest.kind === kind ? prog.lastTest.t : null;
+  const won = aiMedals(show); show.forEach((r, i) => { if (r.found) r.medal = medalFor(r.moves, testLevels[i].optimal); });
+  prog.lastTest = { kind, t: costs, total: costs.reduce((a, b) => a + b, 0), prevTotal: prev ? prev.reduce((a, b) => a + b, 0) : null }; save(); showTest();
+  fillGrid(show, 'Cavern', prev, true); $('testGuide').hidden = true; $('testLab').hidden = true;
   const v = $('testVerdict'), n = moves(rule), secs = moves(show) / speed();
-  if (count(show) >= 10) award('auto');
+  if (count(show) >= 15) award('auto');
   if (prog.times.test && secs < prog.times.test - 0.5) award('pb');
   if (!prog.times.test || secs < prog.times.test) { prog.times.test = secs; save(); }
   if (was) {
@@ -2312,6 +2924,9 @@ function runTest() {
   }
   else if (n <= PASS) { unlocked = true; save(); applySettings(); refreshAll(); setTestIntro(); award('test1'); v.innerHTML = `<b style="color:var(--sonar)">Passed: ${t(n)} for the 20 caverns, inside the ${t(PASS)} limit.</b> Your distance net is good enough to guide a second network. The steering net and its lessons are now unlocked. Read the guide to see how they work.`; $('testGuide').hidden = false; }
   else v.textContent = `${count(rule)} of 20 caverns finished in ${t(n)}. The time limit with your engine (${mk}) is ${t(PASS)}. The caverns marked ✗ are where the distance net is leading the sub astray: dive those, rewind, and teach it the numbers it should have said.`;
+  const extra = document.createElement('span'), T = prog.lastTest;
+  extra.textContent = (T.prevTotal !== null ? ` Compared with your last run: ${Math.abs(T.total - T.prevTotal) / speed() < 0.5 ? 'the same time' : clock(Math.abs(T.total - T.prevTotal) / speed()) + (T.total < T.prevTotal ? ' faster' : ' slower')}.` : '') + (won.length ? ` Your AI won ${won.length} new or better medal${won.length === 1 ? '' : 's'}; they show as dots on the caverns above and in the Logbook.` : '') + ' Click a cavern to dive it.';
+  v.appendChild(extra);
   return { rule: count(rule), mine: mine ? count(mine) : null, moves: moves(show) };
 }
 /* A diagnostic tests one network on its own, on ten large caverns that never change. The other network is swapped for
@@ -2322,7 +2937,7 @@ function runDiag(kind) {
   const net = L => x => Core.forward(w, x).y, truth = L => (x, p) => L.steps(p), start = L => x => Core.forward(Core.INIT_W, x).y;
   const mine = kind === 'dist' ? go(net, Core.INIT_S) : go(truth, actS()), base = kind === 'dist' ? go(start, Core.INIT_S) : go(truth, Core.INIT_S);
   const count = a => a.filter(r => r.found).length, moves = a => a.reduce((n, r) => n + (r.found ? r.moves : r.cap), 0), best = G.reduce((n, L) => n + L.optimal, 0), t = n => clock(n / speed());
-  fillGrid(mine, 'Gauntlet'); $('testGuide').hidden = true; $('testLab').hidden = true;
+  fillGrid(mine, 'Gauntlet', null, false); $('testGuide').hidden = true; $('testLab').hidden = true;
   const secs = moves(mine) / speed(), old = prog.times[kind], record = !old || secs < old - 0.5;
   if (record) prog.times[kind] = secs; prog.diag[kind] = true; save(); if (prog.diag.dist && prog.diag.steer) award('diag');
   v.textContent = (kind === 'dist'
@@ -2338,7 +2953,7 @@ function setTestIntro() {
     : !unlocked2 ? `The harder test: your AI drives all 20 caverns on its own with its own steering net. It passes if its total time is at least ${Math.round(PASS2.fewer * 100)}% faster than the fixed rule manages with the same distance net. So it can only be passed by training the steering net until it beats the rule it replaced. Passing unlocks the evolution lab.`
       : 'Both tests are passed. Running the 20 caverns again compares your steering net with the fixed rule it replaced.';
 }
-function openTest() { $('testGrid').textContent = ''; $('testVerdict').textContent = ''; $('testGuide').hidden = true; $('testLab').hidden = true; setTestIntro(); openDlg('testDlg'); }
+function openTest() { if (chalBlocks()) return; $('testGrid').textContent = ''; $('testGrid').classList.remove('pick'); $('testVerdict').textContent = ''; $('testGuide').hidden = true; $('testLab').hidden = true; setTestIntro(); openDlg('testDlg'); }
 
 /* ---------- a cavern from above with any number of drivers on it (bot races and the evolution lab) ---------- */
 function drawTop(canvasId, L, runs, at, caption) {
@@ -2371,7 +2986,17 @@ function labSync() {
   $('labSizeNote').textContent = `At ${Math.round(lab.size * 100)}%, each copy has up to ${few} of the ${lab.kind === 'dist' ? 'distance' : 'steering'} net's ${n} weights changed. ` + (lab.kind === 'dist'
     ? `Its answers may differ from your AI's by no more than ${(Arena.OUT_LIMIT.dist * lab.size).toFixed(2)} moves on average.`
     : `Its picked move may differ from your AI's in no more than ${Math.round(Arena.FLIP_LIMIT * lab.size * 100)}% of the reference situations, and no more than ${Math.round(Arena.OUT_LIMIT.steer * lab.size * 100)}% of the choice may shift.`);
-  $('labLog').textContent = lab.log.length ? `Rounds so far: ${lab.rounds}. ` + lab.log.slice(-4).join(' ') : 'No rounds yet. Each round is recorded here.';
+  const box = $('labLog'); box.textContent = '';
+  if (!lab.log.length) { box.textContent = 'No rounds yet. Each round is recorded here.'; return; }
+  const cap = document.createElement('p'); cap.className = 'note'; cap.textContent = `Every round so far (${lab.rounds}), newest first.`; box.appendChild(cap);
+  const t = document.createElement('table'), tr = (cells, tag) => { const r = document.createElement('tr'); for (const c of cells) { const d = document.createElement(tag || 'td'); d.textContent = c; r.appendChild(d); } t.appendChild(r); return r; };
+  tr(['Round', 'Net', 'Size', 'Kept', 'Beacons', 'Moves', 'Your AI before'], 'th');
+  for (const e of lab.log.slice().reverse()) {
+    if (typeof e === 'string') { const r = tr([e]); r.firstChild.colSpan = 7; continue; }
+    const r = tr([String(e.r), e.kind === 'dist' ? 'Distance' : 'Steering', Math.round(e.size * 100) + '%', e.kept || 'your AI', `${e.found} of ${e.of}`, String(e.moves), `${e.meFound} of ${e.of}, ${e.meMoves} moves`]);
+    if (e.kept) r.className = 'kept';
+  }
+  box.appendChild(t);
 }
 function labStart() {
   if (labRun && !labRun.done) return;
@@ -2423,9 +3048,33 @@ function labKeep(i) {
   const R = labRun; if (!R || !R.done || R.kept >= 0 || glideW) return;
   const a = R.ais[i], me = R.ais[0]; R.kept = i; lab.rounds++;
   if (i) { pushUndo(); if (R.kind === 'dist') glideTo(clampW(a.w), null); else { setSteer(a.s, a.s, []); syncSliders(); refreshAll(); } prog.kept++; award('evo1'); if (prog.kept >= 5) award('evo5'); }
-  lab.log.push(`Round ${lab.rounds}: ${R.kind === 'dist' ? 'distance' : 'steering'} net at ${Math.round(R.size * 100)}%, ${i ? `kept ${a.name.toLowerCase()} (${a.found} of ${R.maps.length} beacons, ${a.moves} moves, against ${me.found} and ${me.moves})` : `kept your AI (${me.found} of ${R.maps.length} beacons, ${me.moves} moves)`}.`);
-  lab.log = lab.log.slice(-8); save(); labResults(); labSync();
+  lab.log.push({ r: lab.rounds, kind: R.kind, size: R.size, kept: i ? a.name : '', found: a.found, moves: a.moves, of: R.maps.length, meFound: me.found, meMoves: me.moves });
+  lab.log = lab.log.slice(-LAB_LOG); save(); labResults(); labSync();
   $('labStatus').textContent = i ? `${a.name} is now your AI. Undo in the main screen brings the old one back. Run another round when you are ready.` : 'Your AI stays as it was. Try another round, perhaps with a different size.';
+}
+
+/* ---------- How Teach works: the six links with the most blame on the turn in view, by backpropagation and by a real nudge ---------- */
+function linkName(i) {
+  const N = Core.NH, I = Core.NI;
+  if (i < Core.O1) return `${SIG[i % I][0]} → layer 1 neuron ${Math.floor(i / I) + 1}`;
+  if (i < Core.O2) { const k = Math.floor((i - Core.O1) / N), j = (i - Core.O1) % N; return `layer 1 neuron ${j + 1} → layer 2 neuron ${k + 1}`; }
+  if (i < Core.OB) return `layer 2 neuron ${i - Core.O2 + 1} → answer`;
+  return 'the answer\'s bias';
+}
+function fillBp() {
+  const box = $('bpLive'); box.textContent = ''; if (!S) return;
+  const k = S.view, x = S.hist[k].x, w = exportWeights(), o = Core.forward(w, x), g = Core.gradient(w, x);
+  const p = document.createElement('p'); p.className = 'note';
+  p.textContent = `Turn ${k}: the readings are ${SIG.map((q, i) => q[0] + ' ' + x[i].toFixed(2)).join(', ')}, and the weights now say ${fm(o.y)} moves left.` + (o.raw <= 0 ? ' The answer is at 0, its floor, so no weight has any blame on this turn.' : '');
+  box.appendChild(p); if (o.raw <= 0) return;
+  const top = g.map((v, i) => [i, v]).filter(a => a[0] !== Core.OB).sort((a, b) => Math.abs(b[1]) - Math.abs(a[1])).slice(0, 6);
+  const t = document.createElement('table'), tr = (cells, tag) => { const r = document.createElement('tr'); cells.forEach((c, n) => { const d = document.createElement(tag || 'td'); d.textContent = c; if (n && !tag) d.className = 'num'; r.appendChild(d); }); t.appendChild(r); };
+  tr(['Link', 'Weight', 'Blame (backpropagation)', 'Nudge test: +0.01 moves the answer by'], 'th');
+  for (const [i, b] of top) { const v = w.slice(); v[i] += 0.01; const moved = Core.forward(v, x).raw - o.raw; tr([linkName(i), w[i].toFixed(2), b.toFixed(2), (moved >= 0 ? '+' : '') + moved.toFixed(4)]); }
+  box.appendChild(t);
+  const want = Math.max(0, o.y - 1), q = document.createElement('p'); q.className = 'note';
+  q.textContent = `If you taught this turn ${fm(want)}, the answer would need to drop by 1. So weights with positive blame would go down a little and weights with negative blame up a little, with the biggest steps for the biggest blame.`;
+  box.appendChild(q);
 }
 
 /* ---------- skin editor ---------- */
@@ -2443,6 +3092,15 @@ function buildSkinUI() {
     b.addEventListener('click', () => setSkin({ shape: id, hull: null, trim: null, glow: null }));
     list.appendChild(b);
   }
+  document.querySelectorAll('#skinDlg .gearRow').forEach(row => {      // prizes from the side challenges
+    const kind = row.dataset.gear, box = row.querySelector('div'); box.textContent = '';
+    for (const id in GEAR[kind]) {
+      const b = document.createElement('button'), open = gearOpen(kind, id), d = CHALS.find(q => q.prize === kind + ':' + id), note = document.createElement('small');
+      b.type = 'button'; b.textContent = GEAR[kind][id]; b.disabled = !open; b.classList.toggle('on', skin[kind] === id);
+      note.textContent = skin[kind] === id ? 'in use' : !open ? 'prize · ' + d.title : d ? 'won' : ''; if (note.textContent) b.appendChild(note);
+      b.addEventListener('click', () => setSkin({ [kind]: id })); box.appendChild(b);
+    }
+  });
   document.querySelectorAll('#skinDlg .swRow').forEach(row => {
     const part = row.dataset.part, now = (skin[part] || SKINS[skin.shape][part]).toLowerCase();
     row.querySelectorAll('button,input').forEach(el => el.remove());
@@ -2450,7 +3108,7 @@ function buildSkinUI() {
     const any = document.createElement('input'); any.type = 'color'; any.value = now; any.title = 'Any colour'; any.setAttribute('aria-label', 'Any ' + part + ' colour'); any.addEventListener('input', () => { if (isColor(any.value)) { skin[part] = any.value; applySkin(); save(); } }); any.addEventListener('change', buildSkinUI); row.appendChild(any);
   });
 }
-function setSkin(change) { Object.assign(skin, change); if (!SKINS[skin.shape] || !skinOpen(skin.shape)) skin.shape = 'classic'; for (const k of ['hull', 'trim', 'glow']) if (!isColor(skin[k])) skin[k] = null; applySkin(); save(); buildSkinUI(); }
+function setSkin(change) { Object.assign(skin, change); if (!SKINS[skin.shape] || !skinOpen(skin.shape)) skin.shape = 'classic'; for (const k of ['hull', 'trim', 'glow']) if (!isColor(skin[k])) skin[k] = null; for (const k in GEAR_OFF) if (!GEAR[k][skin[k]] || !gearOpen(k, skin[k])) skin[k] = GEAR_OFF[k]; applySkin(); applyTrail(); save(); buildSkinUI(); }
 
 /* ---------- racing a bot: the AI on its own, in a very large cavern made fresh for each race ---------- */
 let race = null;
@@ -2466,41 +3124,265 @@ function buildLadder() {
     b.addEventListener('click', () => startRace(i)); cell.appendChild(b);
   });
 }
+/* A race is three caverns, driven one after the other. Each side's times are added up (a cavern it does not finish
+   costs its full time limit), so one lucky or unlucky cavern does not decide it. */
+const RACE_CAVES = 3;
 function startRace(i) {
   if (race && !race.done) return;
-  const info = $('raceInfo'), bot = Arena.BOTS[i]; info.textContent = 'Building a new cavern…';
+  const info = $('raceInfo'), bot = Arena.BOTS[i]; info.textContent = 'Building three new caverns…';
   race = { i, done: false, pending: true }; buildLadder();
   setTimeout(() => {
     if (!race || !race.pending) return;
     try {
-      const seed = (Date.now() + Math.floor(Math.random() * 1e9)) >>> 0, L = Arena.make(seed), cap = Arena.capFor(L);
-      const me = Arena.runAI(L, exportWeights(), actS(), cap), them = Arena.runBot(L, bot.skill, seed, cap);
-      me.rate = speed(); them.rate = ENGINES[BOT_ENGINE[i]]; me.time = me.moves / me.rate; them.time = them.moves / them.rate;
-      const n = Math.max(me.time, them.time, 1);      // the race lasts as long as the slower of the two
-      race = { i, L, cap, me, them, n, t0: performance.now(), dur: reduce ? 500 : clamp(n * 90, 5000, 12000), done: false };
+      const base = (Date.now() + Math.floor(Math.random() * 1e9)) >>> 0, maps = [], me = [], them = [];
+      const meRate = speed(), botRate = ENGINES[BOT_ENGINE[i]];
+      for (let k = 0; k < RACE_CAVES; k++) {
+        const seed = (base + k * 7919) >>> 0, L = Arena.make(seed), cap = Arena.capFor(L); maps.push(L);
+        const a = Arena.runAI(L, exportWeights(), actS(), cap), b = Arena.runBot(L, bot.skill, seed, cap);
+        a.rate = meRate; b.rate = botRate; a.time = (a.found ? a.moves : cap) / meRate; b.time = (b.found ? b.moves : cap) / botRate; a.cap = b.cap = cap;
+        me.push(a); them.push(b);
+      }
+      race = { i, maps, me, them, cave: 0, t0: performance.now(), done: false };
+      race.dur = k => reduce ? 400 : clamp(Math.max(race.me[k].time, race.them[k].time, 1) * 70, 3500, 8000);
       $('raceSkip').hidden = false; requestAnimationFrame(raceFrame);
-    } catch (err) { race = null; info.textContent = 'Could not build a cavern this time. Press Race to try again.'; buildLadder(); }
+    } catch (err) { race = null; info.textContent = 'Could not build the caverns this time. Press Race to try again.'; buildLadder(); }
   }, 40);
 }
+const sumTime = runs => runs.reduce((t, r) => t + r.time, 0);
 function raceFrame(now) {
-  if (dead || !race || race.done || !race.L) return;
-  const u = clamp((now - race.t0) / race.dur, 0, 1), at = u * race.n, bot = Arena.BOTS[race.i];
+  if (dead || !race || race.done || !race.maps) return;
+  const k = race.cave, n = Math.max(race.me[k].time, race.them[k].time, 1), u = clamp((now - race.t0) / race.dur(k), 0, 1), at = u * n, bot = Arena.BOTS[race.i];
   drawRace(at);
-  const at1 = r => at >= r.time ? (r.found ? `at the beacon in ${clock(r.time)}` : 'out of time') : clock(at);
-  if (u < 1) { $('raceInfo').innerHTML = `<b class="you">${esc(botName || 'Your AI')}</b> (Mk ${ROMAN[engineLevel()]}): ${at1(race.me)} &nbsp;·&nbsp; <b class="bot">${bot.name}</b> (Mk ${ROMAN[BOT_ENGINE[race.i]]}): ${at1(race.them)}`; requestAnimationFrame(raceFrame); return; }
-  const me = race.me, them = race.them, win = me.found && (!them.found || me.time < them.time - 1e-9), tie = me.found && them.found && Math.abs(me.time - them.time) <= 1e-9;
-  let text = `<b class="you">${esc(botName || 'Your AI')}</b> ${me.found ? `reached the beacon in ${clock(me.time)} (${me.moves} moves at Mk ${ROMAN[engineLevel()]})` : 'did not find the beacon in time'}. <b class="bot">${bot.name}</b> ${them.found ? `took ${clock(them.time)} (${them.moves} moves at Mk ${ROMAN[BOT_ENGINE[race.i]]})` : 'did not find it'}. The shortest route was ${race.L.optimal} moves. `;
+  const so = runs => sumTime(runs.slice(0, k)), at1 = r => at >= r.time ? (r.found ? `at the beacon in ${clock(r.time)}` : 'out of time') : clock(at);
+  if (u < 1) { $('raceInfo').innerHTML = `Cavern ${k + 1} of ${RACE_CAVES}. <b class="you">${esc(botName || 'Your AI')}</b> (Mk ${ROMAN[engineLevel()]}): ${at1(race.me[k])}${k ? `, ${clock(so(race.me))} so far` : ''} &nbsp;·&nbsp; <b class="bot">${bot.name}</b> (Mk ${ROMAN[BOT_ENGINE[race.i]]}): ${at1(race.them[k])}${k ? `, ${clock(so(race.them))} so far` : ''}`; requestAnimationFrame(raceFrame); return; }
+  if (k < RACE_CAVES - 1) { race.cave++; race.t0 = now + (reduce ? 0 : 600); requestAnimationFrame(raceFrame); return; }
+  const mt = sumTime(race.me), bt = sumTime(race.them), win = mt < bt - 1e-9, tie = Math.abs(mt - bt) <= 1e-9;
+  const line = runs => runs.map(r => r.found ? clock(r.time) : '✗').join(', ');
+  let text = `Three caverns. <b class="you">${esc(botName || 'Your AI')}</b>: ${clock(mt)} in all (${line(race.me)}). <b class="bot">${bot.name}</b>: ${clock(bt)} (${line(race.them)}). A cavern not finished counts its full time limit. `;
   if (win && race.i === beaten) { beaten++; save(); text += `<b class="win">You win. ${SKINS[bot.unlocks].name} skin unlocked` + (beaten < Arena.BOTS.length ? `, and ${Arena.BOTS[beaten].name} is ready to race.</b>` : '. That was the last bot.</b>'); }
   else if (win) text += '<b class="win">You win again.</b>';
-  else text += tie ? 'A tie does not count as a win. Race again: the cavern will be different.' : 'The bot wins this one. Train your AI some more and race again: the cavern will be different.';
+  else text += tie ? 'A tie does not count as a win. Race again: the caverns will be different.' : 'The bot wins this one. Train your AI some more and race again: the caverns will be different.';
   if (beaten >= 1) award('bot1'); if (beaten >= 3) award('bot3'); if (beaten >= Arena.BOTS.length) award('bot5');
-  race.done = true; $('raceInfo').innerHTML = text; $('raceSkip').hidden = true; buildLadder(); buildSkinUI();
+  race.done = true; $('raceInfo').innerHTML = text; $('raceSkip').hidden = true; buildLadder(); buildSkinUI(); drawRace(1e9);
 }
 const esc = t => String(t).replace(/[&<>"]/g, ch => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[ch]));
 function drawRace(at) {
-  if (race && race.L) return drawTop('raceMap', race.L, [Object.assign({ color: '#ff9d4d' }, race.them), Object.assign({ color: '#45e0c4', main: true }, race.me)], at, 'Seen from above · start on the left, far end on the right · paler water is open from floor to roof · the red dot is the beacon');
-  return drawTop('raceMap', null, [], 0, 'The race cavern appears here, seen from above.');
+  if (race && race.maps) { const k = race.cave; return drawTop('raceMap', race.maps[k], [Object.assign({ color: '#ff9d4d' }, race.them[k]), Object.assign({ color: '#45e0c4', main: true }, race.me[k])], at, `Cavern ${k + 1} of ${RACE_CAVES} · seen from above · start on the left · paler water is open from floor to roof · the red dot is the beacon`); }
+  return drawTop('raceMap', null, [], 0, 'The race caverns appear here, seen from above, one after another.');
 }
+
+/* ---------- routes: every route taken in every cavern, labelled, and the AI's own tries ----------
+   The map shows only water that one of the kept routes has been through, and the beacon only once a route reached it. */
+const pathCache = new WeakMap();
+function pathOf(L, r) {
+  let path = pathCache.get(r); if (path && path.m === r.m) return path;
+  let pose = { p: L.start.p.slice(), f: L.start.f.slice(), u: L.start.u.slice() }; path = [pose.p];
+  for (const ch of r.m) { pose = Core.applyMove(pose, CH_MOVE[ch]); path.push(pose.p); }
+  path.m = r.m; pathCache.set(r, path); return path;
+}
+const EMPTY_BOOK = { you: 0, ai: 0, list: [] };
+function bookOf(idx, make) { if (chal) return chal.routes; if (!routes[idx] && make) routes[idx] = { you: 0, ai: 0, list: [] }; return routes[idx] || EMPTY_BOOK; }
+function logRoute(idx, rec) {
+  const b = bookOf(idx, true); rec.n = ++b[rec.k]; b.list.push(rec);
+  while (b.list.length > ROUTE_CAP) { const keep = [b.list.findIndex(q => q.k === 'you'), b.list.findIndex(q => q.k === 'ai')]; let cut = 0; while (keep.includes(cut)) cut++; b.list.splice(cut, 1); }
+  save(); return rec;
+}
+// The dive in progress joins the list once the beacon is reached, or when it is left after three moves or more.
+function saveDive() {
+  if (!S || S.kind !== 'practice' || S.chal || chal) return;
+  const m = S.hist.slice(1).map(e => MOVE_CH[e.move]).join(''), f = S.found ? 1 : 0;
+  const own = S.hist.every((e, i) => i === 0 || e.move === S.hist[i - 1].pick) ? 1 : 0;      // every move was the AI's own pick
+  if (S.route) { if (S.route.m !== m || S.route.f !== f) { S.route.m = m; S.route.f = f; S.route.own = own; save(); } return; }
+  if (!f && m.length < 3) return;
+  S.route = logRoute(S.idx, { k: 'you', m, f, t: Date.now(), l: prog.lessons, own });
+}
+const routeLabel = r => (r.k === 'ai' ? 'AI try ' : 'Dive ') + r.n;
+const timeText = t => { const d = new Date(t), day = d.toDateString() === new Date().toDateString() ? 'today' : d.toLocaleDateString(undefined, { day: 'numeric', month: 'short' }); return day + ' ' + d.toLocaleTimeString(undefined, { hour: '2-digit', minute: '2-digit' }); };
+const routeEnd = (L, r) => r.f ? `reached the beacon in ${r.m.length} moves` : r.k !== 'ai' ? `stopped after ${r.m.length} moves` : r.m.length >= Core.capFor(L) ? `ran out of time after ${r.m.length} moves` : `got stuck after ${r.m.length} moves`;
+function routeDetail(L, r) {
+  const who = r.k !== 'ai' ? (r.own ? 'you followed every AI pick' : 'you drove') : chal ? (r.n === 1 ? 'the borrowed AI before any lessons' : `after ${r.l} of the budget`) : `the AI alone, after ${r.l} lesson${r.l === 1 ? '' : 's'}`;
+  return `${who} · ${routeEnd(L, r)}${r.t ? ' · ' + timeText(r.t) : ''}`;
+}
+const RV = { idx: 0, shown: new Set(), anim: null, after: null };
+const ROUTE_COLORS = ['#ffe27a', '#b48cff', '#ff7ab6', '#6fc3ff', '#9dffb0', '#c9d2d6', '#d8a657', '#ff5a4a'];
+function routeColor(b, r) { const tries = b.list.filter(q => q.k === 'ai'); return r === tries[tries.length - 1] ? '#45e0c4' : r === tries[0] ? '#ff9d4d' : ROUTE_COLORS[(r.n + (r.k === 'ai' ? 3 : 0)) % ROUTE_COLORS.length]; }
+function drawRoutes(now) {
+  const c = $('routeMap'), dpr = Math.min(window.devicePixelRatio || 1, 2), W = c.clientWidth, H = c.clientHeight; if (!W) return;
+  c.width = Math.round(W * dpr); c.height = Math.round(H * dpr);
+  const g = c.getContext('2d'); g.setTransform(dpr, 0, 0, dpr, 0, 0);
+  const L = getLevel('practice', RV.idx), b = bookOf(RV.idx), [X, Y, Z] = L.size;
+  g.font = '10.5px "IBM Plex Sans",sans-serif'; g.textBaseline = 'alphabetic'; g.textAlign = 'center'; g.fillStyle = '#86acab';
+  if (!b.list.length) { g.font = '13px "IBM Plex Sans",sans-serif'; g.fillText('No routes here yet. Dive this cavern, or let the AI try it.', W / 2, H / 2); return; }
+  const top = new Map(), side = new Map(); let beacon = false;
+  for (const r of b.list) { for (const p of pathOf(L, r)) { top.set(p[0] + ',' + p[2], p); side.set(p[1] + ',' + p[2], p); } if (r.f) beacon = true; }
+  const gap = 28, sc = Math.min((W - 24 - gap) / (2 * Z), (H - 44) / Math.max(X, Y)), ox1 = (W - (2 * Z * sc + gap)) / 2, ox2 = ox1 + Z * sc + gap, oyT = 22 + (H - 44 - X * sc) / 2, oyS = 22 + (H - 44 - Y * sc) / 2;
+  const PT = p => [ox1 + (p[2] + 0.5) * sc, oyT + (p[0] + 0.5) * sc], PS = p => [ox2 + (p[2] + 0.5) * sc, oyS + (Y - 0.5 - p[1]) * sc];
+  g.fillText('From above · the start is on the left', ox1 + Z * sc / 2, oyT - 7); g.fillText('From the side · up is up', ox2 + Z * sc / 2, oyS - 7);
+  g.strokeStyle = 'rgba(134,172,171,.22)'; g.lineWidth = 1; g.strokeRect(ox1, oyT, Z * sc, X * sc); g.strokeRect(ox2, oyS, Z * sc, Y * sc);
+  g.fillStyle = '#0d4650';
+  for (const p of top.values()) g.fillRect(ox1 + p[2] * sc, oyT + p[0] * sc, sc + 0.5, sc + 0.5);
+  for (const p of side.values()) g.fillRect(ox2 + p[2] * sc, oyS + (Y - 1 - p[1]) * sc, sc + 0.5, sc + 0.5);
+  if (beacon) for (const q of [PT(L.goal), PS(L.goal)]) { g.fillStyle = 'rgba(255,60,40,.3)'; g.beginPath(); g.arc(q[0], q[1], sc * 1.1, 0, 7); g.fill(); g.fillStyle = '#ff3c28'; g.beginPath(); g.arc(q[0], q[1], Math.max(3, sc * 0.35), 0, 7); g.fill(); }
+  const A = RV.anim, seen = b.list.filter(r => RV.shown.has(r));
+  seen.forEach((r, q) => {
+    const path = pathOf(L, r), n = path.length - 1; let upto = n;
+    if (A) { const at = A.seq.indexOf(r); if (at > A.i) return; if (at === A.i) upto = clamp((now - A.t0) / A.dur, 0, 1) * n; }
+    const full = Math.floor(upto), fr = upto - full, color = routeColor(b, r), off = (q - (seen.length - 1) / 2) * Math.min(2.2, sc * 0.6 / Math.max(1, seen.length)), main = !A || A.seq[A.i] === r;
+    for (const PX of [PT, PS]) {
+      const pts = path.slice(0, full + 1).map(p => { const v = PX(p); return [v[0] + off, v[1] + off]; });
+      if (full < n) { const a = PX(path[full]), e = PX(path[full + 1]); pts.push([a[0] + (e[0] - a[0]) * fr + off, a[1] + (e[1] - a[1]) * fr + off]); }
+      g.strokeStyle = color; g.globalAlpha = main ? 0.95 : 0.55; g.lineWidth = main ? 2 : 1.4; g.lineJoin = 'round'; g.beginPath(); pts.forEach((p, i) => i ? g.lineTo(p[0], p[1]) : g.moveTo(p[0], p[1])); g.stroke(); g.globalAlpha = 1;
+      const h = pts[pts.length - 1]; g.fillStyle = color; g.strokeStyle = '#06171c'; g.lineWidth = 1.5; g.beginPath(); g.arc(h[0], h[1], Math.max(3.5, sc * 0.3), 0, 7); g.fill(); g.stroke();
+    }
+  });
+}
+function routeFrame(now) {
+  const A = RV.anim; if (dead || !A) return;
+  if (A.i < A.seq.length && now - A.t0 >= A.dur) { A.i++; if (A.i < A.seq.length) { A.t0 = now + (reduce ? 0 : 350); A.dur = routeDur(A.seq[A.i]); } }
+  if (A.i >= A.seq.length) return routeDone();
+  drawRoutes(now); requestAnimationFrame(routeFrame);
+}
+const routeDur = r => reduce ? 250 : clamp(r.m.length * 55, 1200, 4200);
+function routeDone() { RV.anim = null; $('routeSkip').hidden = true; const f = RV.after; RV.after = null; if (f) f(); fillRouteList(); drawRoutes(0); }
+function playRoutes(seq, after) { RV.after = after || null; RV.anim = { seq, i: 0, t0: performance.now(), dur: routeDur(seq[0]) }; $('routeSkip').hidden = false; fillRouteList(); requestAnimationFrame(routeFrame); }
+function fillRouteList() {
+  const box = $('routeList'), L = getLevel('practice', RV.idx), b = bookOf(RV.idx); box.textContent = '';
+  for (const r of b.list.slice().reverse()) {
+    const chip = document.createElement('span'), name = document.createElement('div'), small = document.createElement('small'), show = document.createElement('button'), play = document.createElement('button'), on = RV.shown.has(r);
+    chip.className = 'rchip'; chip.style.background = on ? routeColor(b, r) : 'transparent'; chip.style.border = '2px solid ' + routeColor(b, r);
+    name.className = 'nm'; name.textContent = routeLabel(r); small.textContent = routeDetail(L, r); name.appendChild(small);
+    show.type = play.type = 'button'; show.textContent = on ? 'Shown' : 'Show'; show.setAttribute('aria-pressed', on); play.textContent = 'Replay'; show.disabled = play.disabled = !!RV.anim;
+    show.addEventListener('click', () => { if (RV.shown.has(r)) RV.shown.delete(r); else RV.shown.add(r); fillRouteList(); drawRoutes(0); });
+    play.addEventListener('click', () => { RV.shown.add(r); playRoutes([r]); });
+    box.appendChild(chip); box.appendChild(name); box.appendChild(show); box.appendChild(play);
+  }
+}
+function openRoutes(idx) {
+  if (S) { S.auto = false; clearTimeout(autoTimer); }
+  saveDive();
+  RV.idx = chal ? chal.def.cave : clamp(idx | 0, 0, LEVELS.practice.length - 1); RV.anim = null; RV.after = null;
+  const sel = $('routeCave'); sel.value = String(RV.idx); sel.disabled = !!chal;
+  [...sel.options].forEach((o, i) => { const n = (routes[i] || EMPTY_BOOK).list.length; o.textContent = LEVELS.practice[i].name + (n ? ` · ${n} route${n === 1 ? '' : 's'}` : ''); });
+  $('routeTitle').textContent = chal ? 'Challenge check · ' + chal.def.title : 'Routes';
+  $('routeIntro').textContent = chal ? 'The borrowed AI\'s tries in this challenge. Its first try, before any lessons, stays on the map to compare against. These routes are not kept once you go back to your own AI.' : 'Every route taken in a cavern is kept here with a label: your own dives, and the tries your AI makes on its own. The map shows only water that one of these routes has been through.';
+  $('routeTry').textContent = chal ? 'Check: let the AI try' : 'Let the AI try this cavern'; $('routeQuit').hidden = !chal; $('routeSkip').hidden = true;
+  showRouteDefaults(); openDlg('routeDlg'); fillRouteList(); drawRoutes(0);
+}
+// To begin with: the AI's first and newest tries, and the newest dive.
+function showRouteDefaults() {
+  const b = bookOf(RV.idx), tries = b.list.filter(q => q.k === 'ai'), dives = b.list.filter(q => q.k === 'you');
+  RV.shown = new Set([tries[0], tries[tries.length - 1], dives[dives.length - 1]].filter(Boolean));
+  $('routeInfo').textContent = b.list.length ? `${b.list.length} route${b.list.length === 1 ? '' : 's'} kept for ${LEVELS.practice[RV.idx].name}. Pick which ones to show, or replay one.` : '';
+}
+function closeRoutes() { if (RV.anim) routeDone(); closeDlg('routeDlg'); }
+/* "Let the AI try": the AI drives the cavern alone with the weights it has right now. Its first try plays first, then
+   the new one, so the student sees what the lessons in between changed. */
+function aiTry() {
+  if (RV.anim || !$('routeDlg').classList.contains('open')) return;
+  const idx = RV.idx, L = getLevel('practice', idx), w = exportWeights().slice(), b = bookOf(idx, true);
+  const run = Core.runBot(L, x => Core.forward(w, x).y, Core.capFor(L), { s: actS() });
+  const m = run.trace.slice(1).map(t => MOVE_CH[t.move]).join(''), tries = b.list.filter(q => q.k === 'ai'), prev = tries[tries.length - 1], same = !!prev && prev.m === m;
+  const rec = same ? prev : logRoute(idx, { k: 'ai', m, f: run.found ? 1 : 0, t: Date.now(), l: chal ? chalUsed() : prog.lessons });
+  const first = b.list.find(q => q.k === 'ai'), res = chal ? chalJudge(w) : null, how = r => routeEnd(L, r);
+  RV.shown = new Set([first, rec]);
+  $('routeInfo').textContent = first === rec ? `${routeLabel(rec)}: the AI is driving…` : `First ${routeLabel(first)}, from ${chal ? 'before any lessons' : 'when it first tried this cavern'}, then ${routeLabel(rec)}…`;
+  playRoutes(first === rec ? [rec] : [first, rec], () => {
+    let t = `<b class="you">${routeLabel(rec)}</b>: the AI ${how(rec)}.` + (rec.f ? ` The shortest route is ${L.optimal} moves.` : '');
+    if (first === rec) t += same ? ' That is the same route as before: nothing it has learned since changed how it drives here.' : ' This is its first try here. Teach it some more, then let it try again to compare.';
+    else {
+      t += ` On ${routeLabel(first)} it ${how(first)}.`;
+      if (rec.f && (!first.f || rec.m.length < first.m.length)) t += ` <b class="win">${first.f ? (first.m.length - rec.m.length) + ' moves quicker than its first try.' : 'It could not get there on its first try.'}</b>`;
+      else if (first.f && (!rec.f || rec.m.length > first.m.length)) t += ' That is worse than its first try. A lesson on one turn shifts the answers on other turns too, so look at the chart for turns that went wrong.';
+      if (same && tries.length > 1) t += ' This is the same route as its last try.';
+    }
+    $('routeInfo').innerHTML = t + (res ? chalVerdict(res) : '');
+    if (res) chalCelebrate(res);
+  });
+}
+function tryNow() { if ($('routeDlg').classList.contains('open')) { if (!RV.anim) aiTry(); return; } if (document.querySelector('.dlg.open') || !S) return; openRoutes(S.idx); aiTry(); }
+
+/* ---------- side challenges: a borrowed AI, a small budget of lessons, and a prize for the sub ----------
+   The student's own AI is set aside (chal.real) and comes back untouched. Nothing here feeds the main progression. */
+const chalUsed = () => chal ? chal.used + chal.touched.size : 0, chalLeft = () => chal ? chal.def.budget - chalUsed() : Infinity;
+const starText = n => '★★★'.slice(0, n) + '☆☆☆'.slice(n);
+function chalShow() {
+  const bar = $('chalBar'); if (!bar) return;
+  bar.hidden = !chal; document.body.classList.toggle('chal', !!chal); document.body.classList.toggle('sl', !!(chal && chal.def.sliders)); $('menuChal').hidden = !chal;
+  if (!chal) return;
+  const d = chal.def; $('chalKind').textContent = d.group === 'budget' ? 'Lesson budget challenge' : 'Fix this AI';
+  $('chalName').textContent = d.title; $('chalGoal').textContent = 'Goal: ' + Challenges.goalText(d);
+  $('chalUsed').textContent = `Budget used: ${chalUsed()} of ${d.budget}` + (chalLeft() <= 0 ? ' · none left' : '');
+}
+function settleGlide() { if (!glideW) return; for (let i = 0; i < Core.NW; i++) myW[i] = glideW.to[i]; glideW = null; }
+function chalStart(id) {
+  const def = Challenges.LIST.find(d => d.id === id); if (!def || !S) return false;
+  S.auto = false; clearTimeout(autoTimer); settleGlide();
+  let real = chal && chal.real;
+  if (!real) { saveDive(); real = { w: myW.slice(), undo: undo.splice(0), idx: S.idx }; }
+  const w0 = Challenges.startW(def); for (let i = 0; i < Core.NW; i++) myW[i] = w0[i];
+  undo.length = 0; $('undoBtn').disabled = true;
+  chal = { def, real, w0, used: 0, touched: new Set(), routes: { you: 0, ai: 0, list: [] } };
+  const run = Challenges.drive(w0, getLevel('practice', def.cave));      // the borrowed AI's own route before any lessons, to compare against later
+  logRoute(def.cave, { k: 'ai', m: run.trace.slice(1).map(t => MOVE_CH[t.move]).join(''), f: run.found ? 1 : 0, t: Date.now(), l: 0 });
+  chalShow(); applySettings(); if (def.sliders) { NET.sel = { layer: 1, idx: 0 }; fillNeuronSel(); }
+  practiceS = newSession('practice', def.cave, myW); enter(practiceS); buildSliders();
+  closeDlg('chalDlg'); closeDlg('routeDlg');
+  toast((def.group === 'budget' ? 'Challenge: ' : 'Mission: ') + def.title, 'You are working on a borrowed AI. Dive, teach it, then press Check. Your own AI is safe.');
+  return true;
+}
+function chalQuit() {
+  if (!chal) return; settleGlide();
+  const r = chal.real; for (let i = 0; i < Core.NW; i++) myW[i] = r.w[i];
+  undo.length = 0; for (const u of r.undo) undo.push(u); $('undoBtn').disabled = !undo.length;
+  chal = null; RV.anim = null; RV.after = null; RV.shown = new Set(); chalShow(); applySettings(); closeDlg('routeDlg'); closeDlg('chalDlg'); save();
+  startPractice(r.idx); buildSliders();
+}
+// Checking is free. The result is recorded straight away; the stars are shown once the AI's try has played.
+function chalJudge(w) {
+  const d = chal.def, res = Challenges.check(d, w); res.def = d; res.used = chalUsed(); res.left = chalLeft();
+  if (res.ok) {
+    res.stars = Challenges.stars(d, res.used); const prev = prog.chal[d.id]; res.first = !prev;
+    if (!prev || res.stars > prev.s || (res.stars === prev.s && res.used < prev.u)) prog.chal[d.id] = { s: res.stars, u: res.used };
+    res.master = !prog.chal.all && Challenges.LIST.every(q => prog.chal[q.id] && prog.chal[q.id].s >= 3); if (res.master) prog.chal.all = { s: 3, u: 0 };
+    save();
+  }
+  return res;
+}
+function chalVerdict(res) {
+  const d = res.def, g = d.goal; let t = '<br>';
+  if (g.kind === 'miss') t += `Along the shortest route its answers are now off by ${res.miss.toFixed(1)} moves on average. The goal is ${g.max} or less. `;
+  if (g.kind === 'steady') t += `With the other readings held still, its answer now moves by ${res.swing.toFixed(1)} of a move. The goal is ${g.max} or less. `;
+  if (g.kind === 'reach' && g.moves && res.found && !res.ok) t += `The goal is ${g.moves} moves or fewer. `;
+  if (res.ok) t += `<b class="win">${d.group === 'budget' ? 'Challenge' : 'Mission'} complete ${starText(res.stars)}</b> with ${res.used} of the budget of ${d.budget} used. ` + (res.first ? `Your prize: <b class="win">${esc(prizeName(d.prize))}</b>, waiting in Skins. ` : '') + (res.stars < 3 ? `Three stars takes ${d.par[0]} or fewer.` : '');
+  else t += '<b>Not there yet.</b> ' + (res.left > 0 ? `${res.left} of your budget left.` : 'The budget is used up. Undo takes a lesson back, and Start over begins again.');
+  return t;
+}
+function chalCelebrate(res) {
+  if (!res.ok) return; const d = res.def;
+  if (res.first) toast('Special achievement: ' + d.title, `Prize unlocked: ${prizeName(d.prize)}. Put it on in Skins.`);
+  if (res.master) toast('Special achievement: ' + Challenges.MASTER.title, `Three stars on everything. Prize unlocked: ${prizeName(Challenges.MASTER.prize)}.`);
+  buildSkinUI();
+}
+function fillChal() {
+  const box = $('chalList'); box.textContent = '';
+  const el = (tag, text, cls) => { const e = document.createElement(tag); if (text) e.textContent = text; if (cls) e.className = cls; return e; };
+  for (const [group, head, sub] of [['budget', 'Lesson budget', 'A fresh AI, one cavern and a handful of lessons. Which turns are worth teaching?'], ['fix', 'Fix this AI', 'Each of these AIs has something wrong with it. Work out what, and put it right.']]) {
+    box.appendChild(el('h3', head)); box.appendChild(el('p', sub, 'note')).style.margin = '0';
+    for (const d of Challenges.LIST.filter(q => q.group === group)) {
+      const done = prog.chal[d.id], on = !!chal && chal.def === d, row = el('div', '', 'ch' + (on ? ' on' : '')), name = el('b', d.title), btn = el('button', on ? 'Start over' : done ? 'Play again' : 'Start', done || on ? '' : 'primary');
+      if (done) name.appendChild(el('span', starText(done.s), 'st'));
+      btn.type = 'button'; btn.addEventListener('click', () => chalStart(d.id));
+      row.appendChild(name); row.appendChild(btn); row.appendChild(el('p', d.brief));
+      row.appendChild(el('small', `${LEVELS.practice[d.cave].name} · budget ${d.budget} · three stars for ${d.par[0]} or fewer · prize: ${prizeName(d.prize)}` + (done ? ' (won)' : '')));
+      box.appendChild(row);
+    }
+  }
+  const m = Challenges.MASTER, row = el('div', '', 'ch'), name = el('b', m.title); if (prog.chal.all) name.appendChild(el('span', '★★★', 'st'));
+  row.appendChild(name); row.appendChild(el('p', m.brief)); row.appendChild(el('small', 'prize: ' + prizeName(m.prize) + (prog.chal.all ? ' (won)' : ''))); box.appendChild(row);
+  $('chalLeave').hidden = !chal;
+}
+function openChal() { if (S) { S.auto = false; clearTimeout(autoTimer); } fillChal(); openDlg('chalDlg'); }
+const chalBlocks = () => { if (!chal) return false; toast('A challenge is running', 'That waits until you go back to your own AI. Press "Back to my AI" first.'); return true; };
 
 /* ---------- playing ---------- */
 function doMove(m) {
@@ -2523,6 +3405,7 @@ function takeBack() {
   if (!S || busy || S.view !== last() || last() === 0) return;
   S.auto = false; clearTimeout(autoTimer);
   const from = S.hist.pop().pose, to = S.hist[last()].pose;
+  delete S.targets[last() + 1];
   S.view = last(); S.found = false; S.rewarded = null; NETS.show = null; $('foundCard').style.display = 'none';
   fireNet(S.hist[last()].x, 0.6); busy = true; refreshAll();
   glide(from, to, true, { turn: reduce ? 0.08 : 0.22, go: reduce ? 0.08 : 0.26 }, () => { busy = false; refreshAll(); });
@@ -2547,10 +3430,17 @@ function setView(k, anim) {
   if (anim && near) { busy = true; refreshAll(); glide(from, to, back, { turn: reduce ? 0.08 : 0.22, go: reduce ? 0.08 : 0.26 }, () => { busy = false; refreshAll(); }); }
   else { snapTo(to); camQ.copy(sub.quaternion); refreshAll(); }
 }
+const testedYet = () => !!(prog.lastTest || prog.times.test || unlocked);
 function showCard() {
-  const r = S.rewarded || (S.rewarded = onFound());
-  $('foundTitle').textContent = `Beacon found in ${last()} moves · ${MEDAL[r.m]} medal`;
-  $('foundText').textContent = `The shortest route is ${r.shortest} moves. ` + (r.next || 'That is as good as it gets.') + ' You can still rewind to any turn of this dive and teach the AI before you go on.';
+  if (S.chal) {      // a challenge dive earns no medals: it is there to give the student turns to teach on
+    $('foundTitle').textContent = `Beacon found in ${last()} moves`; $('foundText').textContent = 'Now rewind and teach the borrowed AI, or draw a line on the chart. Press Check whenever you think it is ready.';
+    $('foundRemind').hidden = true; $('foundCard').style.display = 'block'; return;
+  }
+  const r = S.rewarded || (S.rewarded = onFound()); saveDive();
+  $('foundTitle').textContent = `Beacon found in ${last()} moves` + (r.news.length ? ' · ' + r.news.join(', ') : '');
+  $('foundText').textContent = `The shortest route is ${r.shortest} moves. You can still rewind to any turn of this dive and teach the AI before you go on.` + (prog.aiMedal[S.idx] === undefined ? ' Medals go to your AI, not to your driving: it wins one here when it reaches this beacon on its own in a test run.' : ` Your AI holds ${MEDAL[prog.aiMedal[S.idx]]} here from its best test run.`);
+  const remind = $('foundRemind'); remind.hidden = !(S.idx >= 9 && !testedYet());      // from the tenth cavern on, until a test has been run
+  if (!remind.hidden) remind.textContent = 'You have reached cavern 10 and have not run the test yet. Your AI may be ready: open Tests and diagnostics (key I) and run it. It shows which caverns still need lessons.';
   $('f-next').textContent = S.idx < LEVELS.practice.length - 1 ? 'Next cavern' : 'Finish and export my AI';
   $('foundCard').style.display = 'block';
 }
@@ -2561,9 +3451,15 @@ function enter(session) {
   fireNet(S.hist[S.view].x, 1.0);
   syncSliders(); refreshAll();
   if (S.found) showCard();
+  chalShow();
   if (S.auto) autoTimer = setTimeout(() => { if (S.auto) doMove(livePick()); }, 900);
 }
-function startPractice(i) { practiceIdx = clamp(i, 0, LEVELS.practice.length - 1); save(); practiceS = newSession('practice', practiceIdx, myW); enter(practiceS); }
+function startPractice(i) {
+  saveDive();      // the dive being left joins the cavern's routes
+  if (chal) { practiceS = newSession('practice', chal.def.cave, myW); enter(practiceS); return; }      // a challenge stays in its own cavern
+  practiceIdx = clamp(i, 0, LEVELS.practice.length - 1); save(); practiceS = newSession('practice', practiceIdx, myW); enter(practiceS);
+  if (practiceIdx === 9 && !testedYet() && !prog.nudged && started) { prog.nudged = true; save(); toast('Time for the test', 'This is cavern 10. Open Tests and diagnostics (key I) and see how your AI does on its own.'); }
+}
 
 /* ---------- export / import ---------- */
 const encodeAI = Core.encodeAI, decodeAI = Core.decodeAI;
@@ -2640,10 +3536,76 @@ async function sendToCompetition() {
   }
 }
 
+/* ---------- cloud saves (Supabase): log in with a name and password, and the progress follows the player ----------
+   The module (DeepSignalCloud) and its loader live outside the game, so a login survives the game being restarted.
+   window.__cloud.synced is set once this page has matched its progress with the cloud copy; until then nothing is
+   uploaded, so a fresh device can never overwrite newer progress by accident. */
+const CL = window.__cloud || { state: 'off', synced: false };
+let cloudPlayer = null;
+const hadLocal = !!(store && store.w);      // this browser already held progress when the game started
+const cloudOk = () => CL.state === 'ready' && !!window.DeepSignalCloud;
+function cloudQueue(data) { if (cloudOk() && cloudPlayer && CL.synced && !CL.conflict) DeepSignalCloud.queueSave(data, cloudDone); }
+function cloudDone(r) {
+  if (dead || !r) return;
+  if (r.ok) return cloudShow();
+  if (r.code === 'conflict') { CL.conflict = r.cloud; cloudShow(); toast('Cloud save', 'Another device saved newer progress for this account. Choose which to keep in Settings.'); }
+  else cloudShow(r.error);
+}
+function cloudData() { try { return JSON.parse(localStorage.getItem('deepsignal.v8') || 'null'); } catch (e) { return null; } }
+const when = iso => { try { return new Date(iso).toLocaleString([], { dateStyle: 'medium', timeStyle: 'short' }); } catch (e) { return String(iso); } };
+function cloudShow(msg) {
+  const note = $('cloudNote'); if (!note) return;
+  const show = (ctl, out, pick) => { $('cloudCtl').hidden = !ctl; $('cloudOut').hidden = !out; $('cloudPick').hidden = !pick; };
+  note.className = '';
+  if (CL.state === 'off') { show(0, 0, 0); note.textContent = 'Not switched on for this copy of the game. The teacher adds the Supabase project to switch it on.'; return; }
+  if (CL.state === 'framed') { show(0, 0, 0); note.textContent = 'Cloud saves need the game opened directly, not inside a preview. Your progress is still kept in this browser.'; return; }
+  if (CL.state === 'loading') { show(0, 0, 0); note.textContent = 'Connecting…'; return; }
+  if (CL.state === 'failed') { show(0, 0, 0); note.textContent = 'Could not reach the save server. Your progress is still kept in this browser. Reload the page to try again.'; return; }
+  if (!cloudPlayer) { show(1, 0, 0); note.textContent = msg || 'Log in to keep your progress online and carry on from any device. New here? Pick a name and a password and press Make an account.'; if (msg) note.className = 'warn'; return; }
+  if (CL.conflict || CL.ask) {
+    const c = CL.conflict || CL.ask; show(0, 1, 1); note.className = 'warn';
+    note.textContent = `Logged in as ${cloudPlayer.name}. ` + (CL.conflict ? 'Another device saved newer progress for this account' : 'This account already has progress in the cloud') + (c && c.updatedAt ? ` (saved ${when(c.updatedAt)})` : '') + ', and this device has its own. Which should be kept? The other is replaced.';
+    return;
+  }
+  show(0, 1, 0); if (msg) note.className = 'warn';
+  note.textContent = msg || `Logged in as ${cloudPlayer.name}. Your progress is saved online a few seconds after each change.`;
+}
+// Take the cloud copy: it becomes this browser's progress and the game starts again from it.
+function cloudTake(data) { CL.synced = true; CL.conflict = null; CL.ask = null; try { localStorage.setItem('deepsignal.v8', JSON.stringify(data)); } catch (e) { /* storage unavailable */ } erased = true; if (window.__stop) window.__stop(); window.__mount('game'); }
+async function cloudPush(force) { const r = await DeepSignalCloud.saveNow(cloudData() || {}, { force: !!force }); if (dead) return; if (r.ok) { CL.synced = true; CL.conflict = null; CL.ask = null; cloudShow(); } else cloudDone(r); }
+/* Match this page's progress with the account's cloud copy. `chosen`: the player has just logged in by hand, so if
+   both copies hold progress they are asked which to keep. Otherwise (a login remembered from an earlier visit) the
+   newer copy wins. */
+async function cloudSync(chosen) {
+  if (CL.synced || !cloudPlayer) return cloudShow();
+  const r = await DeepSignalCloud.loadSave(); if (dead) return;
+  if (!r.ok) return cloudShow(r.error);
+  if (!r.save) { save(); return cloudPush(false); }      // a new account: this browser's progress becomes its first cloud save
+  const cloudT = (r.save.data && r.save.data.t) || 0;
+  if (cloudT && cloudT === savedAt) { CL.synced = true; return cloudShow(); }      // the same progress on both sides
+  if (chosen) { if (hadLocal || madeProgress()) { CL.ask = r.save; return cloudShow(); } return cloudTake(r.save.data); }
+  if (!hadLocal || cloudT > savedAt) return cloudTake(r.save.data);
+  return cloudPush(false);
+}
+const madeProgress = () => prog.lessons > 0 || prog.judged > 0 || Object.keys(prog.best).length > 0 || unlocked;      // anything worth asking about before it is replaced
+async function cloudAccount(make) {
+  const name = $('cloudName').value.trim(), pass = $('cloudPass').value;
+  if (!name || !pass) return cloudShow('Type a name and a password first.');
+  $('cloudNote').textContent = make ? 'Making the account…' : 'Logging in…';
+  const r = make ? await DeepSignalCloud.signUp(name, pass) : await DeepSignalCloud.logIn(name, pass); if (dead) return;
+  if (!r.ok) return cloudShow(r.error);
+  $('cloudPass').value = ''; cloudPlayer = r.player; CL.synced = false; await cloudSync(true);
+}
+async function cloudStart() {
+  if (!cloudOk()) return cloudShow();
+  cloudPlayer = await DeepSignalCloud.getPlayer(); if (dead) return;
+  if (cloudPlayer && !CL.synced) await cloudSync(false); else cloudShow();
+}
+
 /* ---------- guided tour: spotlights each control in turn and says what it is for ---------- */
 let TOUR = [];
 const tourList = () => [
-  { t: 'A quick tour', x: 'This walks through everything on the screen, one control at a time. It takes a minute or two, and you can skip it whenever you like. Every button shows its keyboard key in a small white cap.' },
+  { t: 'A quick tour', x: 'This walks through everything on the screen, one control at a time. It takes a minute or two, and you can skip it whenever you like. Every button shows its keyboard key in a small cap.' },
   { at: ['#hudInfo'], t: 'Where you are', x: 'Which cavern you are in, how many moves you have made, which way the sub is facing and how deep it is. The last line is your rank and your engine, which both go up as you earn achievements.' },
   { at: ['#pad'], t: 'Move the sub', x: 'Five moves, all relative to the sub: Up, Down, Left, Right and Straight. Each one turns the sub that way and moves it one cell. A dark, dashed button labelled "rock" is blocked. The one marked "AI pick" is the move your AI would choose, and you are free to ignore it. Undo move takes your last move back. Keys: W, A, S, D, Space and U.' },
   { at: ['#b-back', '#b-fwd', '#b-now'], t: 'Rewind', x: 'Back puts the sub where it was one turn ago. Fwd steps forward again and Now jumps to the present. Rewind to look at a past turn and teach the AI about it. The sub can only be moved from Now. Keys: Q, E and R.' },
@@ -2656,7 +3618,7 @@ const tourList = () => [
   { at: ['#teachForm label', '#keyT', '#teachBtn'], t: 'Teach', x: 'Type how many moves the AI should have said on this turn, then press Teach. The weights shift so its answer moves part of the way to your number, so press it a few times. Keys: T jumps to the box and Enter teaches.' },
   { at: ['#undoBtn'], t: 'Undo', x: 'Takes back the last change to the weights, for when a lesson made things worse. Key: Z.' },
   unlocked ? { at: ['#steerRow'], t: 'Steering lessons', x: 'You train the steering net by judging its moves. Rewind to a turn and look at how the answer changed after the move made from it. If it dropped by more than half a move, press Reinforce. If not, press "Don\'t reinforce". The Steering guide in the menu explains why. Keys: F and J.' } : null,
-  { at: ['#chartTitle', '#chart', '.legend'], t: 'What the AI said each turn', x: 'The dots are what the AI said on each turn of this dive. The rings are what its weights say now. Click any turn to jump the sub back to it.' },
+  { at: ['#chartTitle', '#chart', '.legend'], t: 'What the AI said each turn', x: 'The dots are what the AI said on each turn of this dive. The rings are what its weights say now. Click any turn to jump the sub back to it. Drag across the chart to draw the numbers the AI should have said, then press Teach line to teach every turn on your line at once. Hold Shift while dragging for a straight line. Keys: 3 teaches the line and 4 clears it.' },
   { at: ['#menuBtn'], t: 'Menu', x: 'Everything that is not part of driving or teaching lives in here. The next steps go through it. Key: Esc.' },
   { menu: true, at: ['#m-help'], t: 'How to play', x: 'Opens the instructions and the list of keys. Key: H.' },
   { menu: true, at: ['#m-export'], t: 'Export / import AI', x: 'Packs your AI into a code and sends it to the class competition. It can also load an AI from a code, including one made with an older version of the game. Key: X.' },
@@ -2664,8 +3626,11 @@ const tourList = () => [
   { menu: true, at: ['#m-test'], t: 'Tests and diagnostics', x: 'The test sends your AI through all 20 caverns on its own, against the clock; beating the time limit unlocks a second network that learns to steer. A harder test after that unlocks the evolution lab. The diagnostics test one network alone on ten fixed caverns. Key: I.' },
   { menu: true, at: ['#m-guide'], t: 'Steering guide', x: unlocked ? 'Explains actor–critic, the way your two networks learn together, and every control that came with it. Key: 9.' : 'Locked until the test is passed. It explains how the steering net is trained. Key: 9.' },
   { menu: true, at: ['#m-lab'], t: 'Evolution lab', x: unlocked2 ? 'Makes slightly changed copies of your AI, lets them all drive the same caverns as ghosts, and lets you keep the best. You set how big the changes are. Key: 0.' : 'Locked until the harder test is passed. It trains your AI by making changed copies and keeping the best. Key: 0.' },
-  { menu: true, at: ['#m-log'], t: 'Logbook', x: 'Your rank, your engine, a medal for every cavern, your best times and the achievements still to earn. Some achievements upgrade the engine, which makes the sub quicker. Key: 8.' },
-  { menu: true, at: ['#m-race'], t: 'Race a bot', x: 'Sends your AI, on its own, through a very large cavern against a bot. Whoever reaches the beacon first wins, so a better engine helps. Each bot you beat unlocks a new skin and a tougher bot. Key: O.' },
+  { menu: true, at: ['#m-log'], t: 'Logbook', x: 'Your rank, your engine, your AI\'s medal for every cavern, your best times and the achievements still to earn. Some achievements upgrade the engine, which makes the sub quicker. Key: 8.' },
+  { menu: true, at: ['#m-routes'], t: 'Routes', x: 'Keeps every route taken in each cavern, with a label: your own dives, and the tries your AI makes alone. "Let the AI try" sends the AI through a cavern by itself and plays its first route and then its newest one, so you can see what your lessons changed. Keys: 5, and 7 to let it try.' },
+  { menu: true, at: ['#m-chal'], t: 'Challenges', x: 'Optional side missions: puzzles with a small budget of lessons, and AIs with something wrong with them to fix. Each one lends you a different AI and leaves your own untouched. Finishing one wins a prize for your sub. Key: 6.' },
+  { menu: true, at: ['#m-bp'], t: 'How Teach works', x: 'Explains how one press of Teach decides which weights to change: gradient descent and backpropagation, without calculus. It also shows the links with the most blame on the turn you are looking at. Key: /.' },
+  { menu: true, at: ['#m-race'], t: 'Race a bot', x: 'Sends your AI, on its own, through three very large caverns against a bot. The lower total time wins, so a better engine helps. Each bot you beat unlocks a new skin and a tougher bot. Key: O.' },
   { menu: true, at: ['#m-skins'], t: 'Skins', x: 'Change the shape and colours of your sub. Shapes are unlocked by winning races. Key: K.' },
   { menu: true, at: ['#caveWrap'], t: 'Cavern list', x: 'Jumps to any of the 20 caverns. They get bigger and harder as the numbers go up. Key: L.' },
   { menu: true, at: ['#m-host'], t: 'Host a competition', x: 'For the teacher. It turns this page into the class scoreboard, which collects everyone\'s AIs with a room code and races them on six unseen caverns. "Back to the game" returns here. Key: Y.' },
@@ -2718,7 +3683,7 @@ function boot() {
   $('net').addEventListener('click', ev => {      // steering view: click a move to see its inputs. Advanced: click a neuron to see the links coming into it.
     const r = $('net').getBoundingClientRect(), x = ev.clientX - r.left, y = ev.clientY - r.top;
     if (steerMode()) { const row = NETS.rows.find(q => x >= q.x0 && x <= q.x1 && y >= q.y0 && y <= q.y1); if (row) { NETS.show = row.o; fireNet(S.hist[S.view].x, 0.6); return; } }
-    if (!advanced) return;
+    if (!slidersOn()) return;
     let best = null, bd = 14;
     for (const n of NET.nodes) { const d = Math.hypot(n.x - x, n.y - y) - (n.layer === (steerMode() ? 2 : 3) ? 16 : 0); if (d < bd) { bd = d; best = n; } }
     if (best) selectNeuron(best.layer, best.idx);
@@ -2753,9 +3718,12 @@ function boot() {
   let eraseArmed = 0;
   $('setErase').addEventListener('click', () => {
     if (Date.now() - eraseArmed > 3000) { eraseArmed = Date.now(); $('setErase').textContent = 'Sure?'; setTimeout(() => { if (!dead) $('setErase').textContent = 'Erase'; }, 3000); return; }
+    if (cloudOk() && cloudPlayer) { CL.synced = false; CL.conflict = null; CL.ask = null; DeepSignalCloud.logOut(); }      // the cloud copy is kept; logging in again brings it back
     erased = true; try { localStorage.removeItem('deepsignal.v8'); localStorage.removeItem('deepsignal.v7'); } catch (e) { /* storage unavailable */ }
     if (window.__stop) window.__stop(); window.__mount('game');      // start the game afresh
   });
+  const openBp = () => { closeDlg('introDlg'); fillBp(); openDlg('bpDlg'); };
+  $('m-bp').addEventListener('click', openBp); $('bpOpen').addEventListener('click', () => { started = true; $('startBtn').textContent = 'Back to the dive'; openBp(); }); $('bpClose').addEventListener('click', () => closeDlg('bpDlg'));
   const openLog = () => { fillLog(); openDlg('logDlg'); };
   $('m-log').addEventListener('click', openLog); $('logClose').addEventListener('click', () => closeDlg('logDlg'));
   const tryCode = () => {
@@ -2770,7 +3738,7 @@ function boot() {
   showRank();
   $('m-test').addEventListener('click', openTest); $('testClose').addEventListener('click', () => closeDlg('testDlg'));
   $('m-guide').addEventListener('click', () => { if (unlocked) openDlg('guideDlg'); });
-  const openLab = () => { if (!unlocked2) { openTest(); return; } if (S) { S.auto = false; clearTimeout(autoTimer); } labSync(); openDlg('labDlg'); if (!labRun) drawTop('labMap', null, [], 0, 'The ghost test appears here: your AI and its copies, seen from above.'); else if (labRun.done) labShowCave(labRun.cave); };
+  const openLab = () => { if (chalBlocks()) return; if (!unlocked2) { openTest(); return; } if (S) { S.auto = false; clearTimeout(autoTimer); } labSync(); openDlg('labDlg'); if (!labRun) drawTop('labMap', null, [], 0, 'The ghost test appears here: your AI and its copies, seen from above.'); else if (labRun.done) labShowCave(labRun.cave); };
   const closeLab = () => { if (labRun && !labRun.done) labRun = null; $('labSkip').hidden = true; closeDlg('labDlg'); };
   $('m-lab').addEventListener('click', openLab); $('labClose').addEventListener('click', closeLab); $('testLab').addEventListener('click', () => { closeDlg('testDlg'); openLab(); });
   $('labSteer').addEventListener('click', () => { lab.kind = 'steer'; save(); labSync(); }); $('labDist').addEventListener('click', () => { lab.kind = 'dist'; save(); labSync(); });
@@ -2799,10 +3767,10 @@ function boot() {
   $('autoSpeed').addEventListener('input', () => setSpeed(SPEEDS[+$('autoSpeed').value]));
   $('autoSpeed').addEventListener('change', () => $('autoSpeed').blur());
   setSpeed(autoSpeed); showMap();
-  const openRace = () => { if (S) { S.auto = false; clearTimeout(autoTimer); } buildLadder(); openDlg('raceDlg'); if (!race) $('raceInfo').textContent = 'Pick a bot to race. Your AI drives with the weights it has right now.'; drawRace(0); };
+  const openRace = () => { if (chalBlocks()) return; if (S) { S.auto = false; clearTimeout(autoTimer); } buildLadder(); openDlg('raceDlg'); if (!race) $('raceInfo').textContent = 'Pick a bot to race. Your AI drives with the weights it has right now.'; drawRace(0); };
   const closeRace = () => { if (race && !race.done) race = null; $('raceSkip').hidden = true; closeDlg('raceDlg'); };
   $('m-race').addEventListener('click', openRace); $('raceClose').addEventListener('click', closeRace);
-  $('raceSkip').addEventListener('click', () => { if (race && !race.done && race.L) race.t0 = performance.now() - race.dur; });
+  $('raceSkip').addEventListener('click', () => { if (race && !race.done && race.maps) { race.cave = RACE_CAVES - 1; race.t0 = -1e9; } });
   $('m-skins').addEventListener('click', () => { buildSkinUI(); openDlg('skinDlg'); });
   $('skinClose').addEventListener('click', () => closeDlg('skinDlg'));
   $('skinReset').addEventListener('click', () => setSkin({ hull: null, trim: null, glow: null }));
@@ -2815,34 +3783,70 @@ function boot() {
     if (S.auto) { if (S.view !== last()) setView(last(), false); S.auto = true; if (!busy) doMove(livePick()); }
     refreshAll();
   });
-  $('chart').addEventListener('click', ev => {
-    const c = $('chart'), r = c.getBoundingClientRect(), x = ev.clientX - r.left; let best = 0, bd = 1e9;
-    for (let i = 0; i < c._n; i++) { const d = Math.abs(c._x(i) - x); if (d < bd) { bd = d; best = i; } }
-    setView(best, false);
-  });
+  {      // the chart: click a turn to jump the sub back to it, or drag to draw the answers the AI should have given
+    const c = $('chart'); let d = null;
+    const at = ev => { const r = c.getBoundingClientRect(), x = ev.clientX - r.left - c.clientLeft, y = ev.clientY - r.top - c.clientTop; let best = 0, bd = 1e9; for (let i = 0; i < c._n; i++) { const q = Math.abs(c._x(i) - x); if (q < bd) { bd = q; best = i; } } return { k: best, v: clamp(Math.round(c._val(y)), 0, Math.min(60, c._top)), x, y }; };
+    const span = (a, b) => { const lo = a.k <= b.k ? a : b, hi = a.k <= b.k ? b : a; for (let k = lo.k; k <= hi.k; k++) S.targets[k] = hi.k === lo.k ? b.v : Math.round(lo.v + (hi.v - lo.v) * (k - lo.k) / (hi.k - lo.k)); };
+    c.addEventListener('pointerdown', ev => { if (!S || (ev.pointerType === 'mouse' && ev.button !== 0)) return; const p = at(ev); d = { id: ev.pointerId, first: p, last: p, drew: false, s: S }; try { c.setPointerCapture(ev.pointerId); } catch (err) {} ev.preventDefault(); });
+    c.addEventListener('pointermove', ev => {
+      if (!d || ev.pointerId !== d.id || d.s !== S) return; const p = at(ev);
+      if (!d.drew) { if (Math.hypot(p.x - d.first.x, p.y - d.first.y) < 5) return; d.drew = true; d.base = Object.assign({}, S.targets); c._hold = c._top; }
+      if (ev.shiftKey) { S.targets = Object.assign({}, d.base); span(d.first, p); }      // Shift: one straight line from where the drag began
+      else { span(d.last, p); d.last = p; }
+      c._tip = p; drawChart();
+    });
+    const drop = ev => {
+      if (!d || ev.pointerId !== d.id) return; const was = d; d = null; c._hold = 0; c._tip = null;
+      if (was.s !== S) return;
+      if (!was.drew) { if (ev.type === 'pointerup') setView(was.first.k, false); return; }
+      const n = Object.keys(S.targets).length; $('teachNote').textContent = `Your line covers ${n} turn${n === 1 ? '' : 's'}. Press Teach line to teach each of them once, and again to move closer. Clear rubs it out.`;
+      refreshAll();
+    };
+    c.addEventListener('pointerup', drop); c.addEventListener('pointercancel', drop);
+  }
   let armed = 0;
   $('resetBtn').addEventListener('click', () => {
     if (Date.now() - armed > 3000) { armed = Date.now(); $('resetBtn').textContent = 'Sure?'; setTimeout(() => { if (!dead) $('resetBtn').textContent = 'Reset all'; }, 3000); return; }
     armed = 0; $('resetBtn').textContent = 'Reset all'; pushUndo(); setSteer(Core.INIT_S, Core.INIT_S, []); glideTo(Core.INIT_W.slice(), null); $('teachNote').textContent = 'Both networks are back to their starting weights.';
   });
   $('undoBtn').addEventListener('click', undoTeach);
-  function undoTeach() { if (glideW || !undo.length) return; const u = undo.pop(); for (const e of S.hist) e.steered = false; setSteer(u.s, u.base, u.lessons);
+  function undoTeach() { if (glideW || !undo.length) return; const u = undo.pop(); if (u.sess === S) S.hist.forEach((e, i) => { e.steered = i < u.judged.length ? u.judged[i] : 0; }); setSteer(u.s, u.base, u.lessons);      // only the lesson taken back loses its judged mark
+    if (chal) { chal.used = u.used || 0; chal.touched = new Set(u.touched || []); chalShow(); }      // a lesson taken back goes back into the budget
     if (u.w.every((v, i) => v === myW[i])) { save(); syncSliders(); refreshAll(); } else glideTo(u.w, null);      // nothing to glide when only the steering net changed
     $('undoBtn').disabled = !undo.length; $('teachNote').textContent = 'Went back to the weights from before.'; }
   const flash = (el, cls) => { el.classList.remove(cls); void el.offsetWidth; el.classList.add(cls); };
+  // Lessons are counted: toward the achievements in ordinary play, against the budget in a challenge.
+  function spend(n) { if (chal) { chal.used += n; chalShow(); } else { prog.lessons += n; award('teach1'); if (prog.lessons >= 25) award('teach25'); } }
   function doTeach() {
     if (glideW) return;
+    if (chal && chalLeft() < 1) { $('teachNote').textContent = 'The budget for this challenge is used up. Press Check to see how the AI does, or Undo to take a lesson back.'; return; }
     const want = parseFloat($('teachVal').value);
     if (!Number.isFinite(want) || want < 0 || want > 60) { $('teachNote').textContent = 'Type a number of moves from 0 to 60 first.'; flash($('teachVal'), 'shake'); $('teachVal').focus(); return; }
     const k = S.view, x = S.hist[k].x, cur = Core.forward(myW, x).y;
     if (Math.abs(want - cur) < 0.15) { $('teachNote').textContent = `The weights already say about ${fm(want)} for turn ${k}.`; flash($('rdNow'), 'flash'); return; }
-    const next = Core.teach(myW, x, cur + stepRate * (want - cur)), got = Core.forward(next, x).y;
+    const rate = lessonRate(), next = Core.teach(myW, x, cur + rate * (want - cur)), got = Core.forward(next, x).y;
     pushUndo();
     glideTo(next, myW.slice());
-    prog.lessons++; award('teach1'); if (prog.lessons >= 25) award('teach25');
-    $('teachNote').textContent = Math.abs(got - cur) < 0.3 * stepRate * Math.abs(want - cur) ? `The weights are at their limits and cannot move turn ${k} any further.` : `Turn ${k} moved from ${fm(cur)} to ${fm(got)}, ${Math.round(stepRate * 100)}% of the way to ${fm(want)}. Other turns shifted too.`;
+    spend(1);
+    $('teachNote').textContent = Math.abs(got - cur) < 0.3 * rate * Math.abs(want - cur) ? `The weights are at their limits and cannot move turn ${k} any further.` : `Turn ${k} moved from ${fm(cur)} to ${fm(got)}, ${Math.round(rate * 100)}% of the way to ${fm(want)}. Other turns shifted too.`;
     flash($('rdNow'), 'flash');
   }
+  /* Teach line: every turn on the line the student drew gets one ordinary number lesson, from the last turn back to the
+     first. The student chose every number; this only saves pressing Teach once per turn. Each turn counts as a lesson. */
+  function doTeachLine() {
+    if (glideW) return;
+    const note = $('teachNote'), tg = S.targets, all = Object.keys(tg).map(Number).filter(k => k <= last()).sort((a, b) => b - a);
+    if (!all.length) { note.textContent = 'Drag across the chart first, to draw the numbers the AI should have said.'; return; }
+    const todo = all.filter(k => Math.abs(tg[k] - liveAt(k)) >= 0.15), gap = w => all.reduce((a, k) => a + Math.abs(tg[k] - Core.forward(w, S.hist[k].x).y), 0) / all.length;
+    if (!todo.length) { note.textContent = 'The weights already say what your line says, on every turn it covers.'; return; }
+    if (chal && chalLeft() < todo.length) { note.textContent = `Your line would take ${todo.length} lessons and the budget has ${Math.max(0, chalLeft())} left. Clear it and draw a shorter one, or teach single turns with the number box.`; return; }
+    const rate = lessonRate(), before = gap(myW); let w = myW.slice();
+    for (const k of todo) { const x = S.hist[k].x, cur = Core.forward(w, x).y; w = Core.teach(w, x, cur + rate * (tg[k] - cur)); }
+    pushUndo(); glideTo(w, myW.slice()); spend(todo.length);
+    note.textContent = `Taught ${todo.length} turn${todo.length === 1 ? '' : 's'} on your line, each ${Math.round(rate * 100)}% of the way. The gap between the weights and your line went from ${fm(before)} to ${fm(gap(w))} moves on average. Press Teach line again to close it further.`;
+  }
+  function clearLine() { if (!S || !Object.keys(S.targets).length) return; S.targets = {}; $('teachNote').textContent = 'Line cleared.'; refreshAll(); }
+  $('lineTeach').addEventListener('click', doTeachLine); $('lineClear').addEventListener('click', clearLine);
   // Every steering lesson joins one list, and the steering network studies the whole list again.
   function addLessons(list) {
     if (!lessons.length) steerBase = myS.slice();
@@ -2857,18 +3861,18 @@ function boot() {
      verdict on to the steering net (the actor): Reinforce = take that move more in situations like this one,
      Don't reinforce = take it less. Every lesson has the same strength, and a move gets one lesson per dive. */
   function doSteer(sign) {
-    if (glideW || !unlocked) return;
+    if (glideW || !steerOpen()) return;
     const k = S.view, note = $('teachNote'), f1 = v => (Math.abs(v) < 0.05 ? 0 : v).toFixed(1), pc = v => (v * 100).toFixed(1) + '%';      // one decimal: a single lesson moves the share only a little
     if (k >= last()) { note.textContent = 'There is no move from this turn yet. Rewind to a turn the sub has already moved on from, then judge that move.'; return; }
     if (S.hist[k].steered) { note.textContent = 'The move from this turn has already had its lesson. Undo takes it back if you want to change it.'; return; }
     const m = S.hist[k + 1].move, t = Core.MOVES.indexOf(m), X = steerAt(S, k).X, drop = liveAt(k) - liveAt(k + 1), before = steerAt(S, k).f.p[t];
-    pushUndo(); S.hist[k].steered = true; NETS.show = t; addLessons([{ X, t, a: sign }]);
+    pushUndo(); S.hist[k].steered = sign; NETS.show = t; addLessons([{ X, t, a: sign }]);
     prog.judged++; award('judge1'); if (prog.judged >= 25) award('judge25');
     note.textContent = `${sign > 0 ? 'Reinforced' : 'Not reinforced'}: going ${m} from turn ${k}. After that move the answer went from ${f1(liveAt(k))} to ${f1(liveAt(k + 1))}, a ${drop >= 0 ? 'drop' : 'rise'} of ${f1(Math.abs(drop))}. The steering net will now take moves like it ${sign > 0 ? 'more' : 'less'} often: ${LABEL[m]}'s share on this turn went from ${pc(before)} to ${pc(steerAt(S, k).f.p[t])}. It has studied ${lessons.length} lesson${lessons.length === 1 ? '' : 's'}.`;
   }
   // Teaching a direction: the lesson joins the list and the steering network studies the whole list again.
   function doTeachDir(m) {
-    if (glideW || !advanced || !unlocked) return;
+    if (glideW || !advanced || !steerOpen()) return;
     const k = S.view, note = $('teachNote'), t = Core.MOVES.indexOf(m), before = steerAt(S, k);
     if (!before.X[t]) { note.textContent = 'Rock is in the way on that side, so the sub could not have gone there.'; return; }
     pushUndo(); addLessons([{ X: before.X, t, a: 2 }]); NETS.show = t;
@@ -2886,6 +3890,7 @@ function boot() {
   $('stepSize').addEventListener('input', () => { stepRate = clamp(+$('stepSize').value / 100, 0.1, 0.5); showStep(); save(); });
   $('stepSize').addEventListener('change', () => $('stepSize').blur());
   $('f-next').addEventListener('click', () => {
+    if (chal) return;
     if (S.idx < LEVELS.practice.length - 1) startPractice(S.idx + 1); else { refreshExport(); $('exportName').value = botName; openDlg('exportDlg'); }
   });
   $('f-replay').addEventListener('click', () => startPractice(S.idx));
@@ -2914,7 +3919,7 @@ function boot() {
     save(); refreshExport(); $('importCode').value = '';
     note.textContent = `Loaded “${ai.name}”.` + (ai.s ? (unlocked ? '' : ' Its steering net comes into use once you pass the test.') : ' It was made before the steering net existed, so it has the starting steering net, which steers the way the old versions did.') + ' Undo brings your previous AI back.';
   });
-  const host = () => { save(); if (window.__switchMode) window.__switchMode('competition'); };
+  const host = () => { if (chalBlocks()) return; saveDive(); save(); if (window.__switchMode) window.__switchMode('competition'); };
   $('hostBtn').addEventListener('click', host); $('m-host').addEventListener('click', host);
   if (carried) { save(); const n = $('carryNote'); n.hidden = false; n.textContent = 'Your AI from the previous version of the game was found in this browser and has been carried over. Its steering net starts out steering the way that version did.'; }
   $('copyBtn').addEventListener('click', () => {
@@ -2933,7 +3938,14 @@ function boot() {
     $('roomCode').addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); sendToCompetition(); } });
   }
   const sel = $('caveSel');
-  LEVELS.practice.forEach((l, i) => { const o = document.createElement('option'); o.value = String(i); o.textContent = l.name; sel.appendChild(o); });
+  LEVELS.practice.forEach((l, i) => { for (const box of [sel, $('routeCave')]) { const o = document.createElement('option'); o.value = String(i); o.textContent = l.name; box.appendChild(o); } });
+  $('m-routes').addEventListener('click', () => openRoutes(S.idx)); $('routeClose').addEventListener('click', closeRoutes);
+  $('routeCave').addEventListener('change', () => { if (RV.anim) routeDone(); RV.idx = +$('routeCave').value; showRouteDefaults(); fillRouteList(); drawRoutes(0); $('routeCave').blur(); });
+  $('routeTry').addEventListener('click', aiTry); $('routeSkip').addEventListener('click', () => { if (RV.anim) routeDone(); });
+  $('f-try').addEventListener('click', tryNow); $('chalCheck').addEventListener('click', tryNow);
+  $('m-chal').addEventListener('click', openChal); $('chalClose').addEventListener('click', () => closeDlg('chalDlg'));
+  $('chalLeave').addEventListener('click', chalQuit); $('chalQuit').addEventListener('click', chalQuit); $('routeQuit').addEventListener('click', chalQuit);
+  $('chalAgain').addEventListener('click', () => { if (chal) chalStart(chal.def.id); });
   sel.addEventListener('change', () => { startPractice(+sel.value); sel.blur(); });
 
   const KEYS = { w: 'up', arrowup: 'up', s: 'down', arrowdown: 'down', a: 'left', arrowleft: 'left', d: 'right', arrowright: 'right', ' ': 'straight', enter: 'straight' };
@@ -2946,31 +3958,42 @@ function boot() {
     }
     if (e.key === 'Escape') {
       const open = [...document.querySelectorAll('.dlg.open')].pop();
-      if (open && (open.id !== 'introDlg' || started)) { if (open.id === 'raceDlg') closeRace(); else if (open.id === 'labDlg') closeLab(); else closeDlg(open.id); if (open.id === 'introDlg') $('startBtn').textContent = 'Back to the dive'; e.preventDefault(); }
+      if (open && (open.id !== 'introDlg' || started)) { if (open.id === 'raceDlg') closeRace(); else if (open.id === 'labDlg') closeLab(); else if (open.id === 'routeDlg') closeRoutes(); else closeDlg(open.id); if (open.id === 'introDlg') $('startBtn').textContent = 'Back to the dive'; e.preventDefault(); }
       else if (/^(input|textarea|select)$/.test(tag)) document.activeElement.blur();
       else if (started) { openMenu(); e.preventDefault(); }
       return;
     }
-    const k = e.key.toLowerCase(), inMenu = $('menuDlg').classList.contains('open') && document.querySelectorAll('.dlg.open').length === 1 && 'hxbiokply908'.includes(k) && k.length === 1;
+    const k = e.key.toLowerCase(), inMenu = $('menuDlg').classList.contains('open') && document.querySelectorAll('.dlg.open').length === 1 && 'hxbiokply908567/'.includes(k) && k.length === 1;
+    if (k === '7' && tag !== 'input' && tag !== 'textarea' && $('routeDlg').classList.contains('open') && document.querySelectorAll('.dlg.open').length === 1 && !e.ctrlKey && !e.metaKey && !e.altKey) { e.preventDefault(); tryNow(); return; }      // 7 also works inside the Routes window
     if (tag === 'input' || tag === 'textarea' || tag === 'select' || tag === 'button' && (e.key === ' ' || e.key === 'Enter') || (document.querySelector('.dlg.open') && !inMenu) || e.ctrlKey || e.metaKey || e.altKey) return;
     if (inMenu && k !== 'b' && k !== 'l') closeDlg('menuDlg');
     const found = $('foundCard').style.display === 'block';
-    if (KEYS[k] && e.shiftKey) { e.preventDefault(); if (advanced && unlocked) doTeachDir(KEYS[k]); return; }      // Shift + a move key teaches that direction
+    if (KEYS[k] && e.shiftKey) { e.preventDefault(); if (advanced && steerOpen()) doTeachDir(KEYS[k]); return; }      // Shift + a move key teaches that direction
     if (KEYS[k]) { e.preventDefault(); doMove(KEYS[k]); return; }
     const act = {
       q: () => setView(S.view - 1, true), e: () => setView(S.view + 1, true), r: () => setView(last(), false), c: recenter,
       u: takeBack, backspace: takeBack, z: undoTeach, t: () => { $('teachVal').focus(); $('teachVal').select(); },
-      b: () => { if (found) startPractice(S.idx); else restartCavern(); }, n: () => { if (found) $('f-next').click(); },
-      h: () => openDlg('introDlg'), x: () => $('m-export').click(), l: () => { openMenu(); $('caveSel').focus(); }, o: openRace, k: () => $('m-skins').click(),
-      1: () => setNetMode('dist'), 2: () => { if (unlocked) setNetMode('steer'); }, v: () => $('advBtn').click(),
-      p: () => openDlg('setDlg'), i: openTest, y: host, 8: openLog, 9: () => { if (unlocked) openDlg('guideDlg'); }, 0: () => { if (unlocked2) openLab(); }, f: () => doSteer(1), j: () => doSteer(-1),
+      b: () => { if (found) startPractice(S.idx); else restartCavern(); }, n: () => { if (found && !chal) $('f-next').click(); },
+      3: doTeachLine, 4: clearLine, 5: () => openRoutes(S.idx), 6: openChal, 7: tryNow,
+      h: () => openDlg('introDlg'), x: () => $('m-export').click(), l: () => { if (chalBlocks()) return; openMenu(); $('caveSel').focus(); }, o: openRace, k: () => $('m-skins').click(),
+      1: () => setNetMode('dist'), 2: () => { if (steerOpen()) setNetMode('steer'); }, v: () => $('advBtn').click(),
+      p: () => openDlg('setDlg'), i: openTest, y: host, 8: openLog, '/': openBp, 9: () => { if (unlocked) openDlg('guideDlg'); }, 0: () => { if (unlocked2) openLab(); }, f: () => doSteer(1), j: () => doSteer(-1),
       m: () => { if (advanced) $('mapBtn').click(); }, g: () => { if (advanced) $('auto').click(); },
       '[': () => { if (advanced) setSpeed(SPEEDS[Math.max(0, SPEEDS.indexOf(autoSpeed) - 1)]); }, ']': () => { if (advanced) setSpeed(SPEEDS[Math.min(SPEEDS.length - 1, SPEEDS.indexOf(autoSpeed) + 1)]); },
     }[k];
     if (act) { e.preventDefault(); act(); }
   }, { signal: ctl.signal });
-  window.addEventListener('resize', () => { if (S) drawChart(); }, { signal: ctl.signal });
-  window.__game = { get tourAt() { return tourAt; }, get S() { return S; }, doMove, setView, takeBack, encodeAI, decodeAI, net: NET, nets: NETS, w: myW, s: myS, get lessons() { return lessons; }, get beaten() { return beaten; }, prog, engineLevel, speed, map: MAP, get unlocked() { return unlocked; }, set unlocked(v) { unlocked = v; applySettings(); refreshAll(); }, get unlocked2() { return unlocked2; }, set unlocked2(v) { unlocked2 = v; applySettings(); }, runTest, runDiag, lab, get labRun() { return labRun; }, set beaten(v) { beaten = v; }, skin, setSkin, get race() { return race; }, currentCode, get busy() { return busy; }, get orbit() { return [orbYaw, orbPitch]; }, camera };
+  window.addEventListener('resize', () => { if (S) drawChart(); if ($('routeDlg').classList.contains('open') && !RV.anim) drawRoutes(0); }, { signal: ctl.signal });
+  $('cloudLogin').addEventListener('click', () => cloudAccount(false)); $('cloudSignup').addEventListener('click', () => cloudAccount(true));
+  $('cloudPass').addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); cloudAccount(false); } });
+  $('cloudLogout').addEventListener('click', async () => { $('cloudNote').textContent = 'Logging out…'; await DeepSignalCloud.logOut(); if (dead) return; cloudPlayer = null; CL.synced = false; CL.conflict = null; CL.ask = null; cloudShow('Logged out. Your progress stays in this browser too.'); });
+  $('cloudUseCloud').addEventListener('click', () => { const c = CL.conflict || CL.ask; if (c && c.data) cloudTake(c.data); });
+  $('cloudUseHere').addEventListener('click', () => { save(); cloudPush(true); });
+  window.addEventListener('ds-cloud', cloudStart, { signal: ctl.signal });
+  document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden' && cloudOk() && cloudPlayer) DeepSignalCloud.flush(); }, { signal: ctl.signal });
+  cloudStart();
+  window.__game = { get tourAt() { return tourAt; }, get S() { return S; }, doMove, setView, takeBack, encodeAI, decodeAI, net: NET, nets: NETS, w: myW, s: myS, get lessons() { return lessons; }, get beaten() { return beaten; }, prog, engineLevel, speed, map: MAP, get unlocked() { return unlocked; }, set unlocked(v) { unlocked = v; applySettings(); refreshAll(); }, get unlocked2() { return unlocked2; }, set unlocked2(v) { unlocked2 = v; applySettings(); }, runTest, runDiag, lab, get labRun() { return labRun; }, set beaten(v) { beaten = v; }, skin, setSkin, get race() { return race; }, currentCode, get busy() { return busy; }, get orbit() { return [orbYaw, orbPitch]; }, camera,
+    routes, RV, openRoutes, aiTry, tryNow, doTeachLine, clearLine, get chal() { return chal; }, chalStart, chalQuit, chalUsed, openChal, gearOpen };
 }
 // The 3D library normally comes from cdnjs. If a school network blocks it, try two other hosts before giving up.
 const mirrors = ['https://cdn.jsdelivr.net/npm/three@0.128.0/build/three.min.js', 'https://unpkg.com/three@0.128.0/build/three.min.js'];
@@ -2979,7 +4002,7 @@ const mirrors = ['https://cdn.jsdelivr.net/npm/three@0.128.0/build/three.min.js'
   const s = document.createElement('script'); s.src = mirrors.shift(); s.onload = boot; s.onerror = load; document.head.appendChild(s);
 })();
 return function stop() {
-  dead = true; clearTimeout(autoTimer); race = null; labRun = null; ctl.abort(); document.body.classList.remove('adv');
+  dead = true; clearTimeout(autoTimer); race = null; labRun = null; RV.anim = null; ctl.abort(); document.body.classList.remove('chal', 'sl'); document.body.classList.remove('adv');
   try { renderer.dispose(); renderer.forceContextLoss(); } catch (e) { /* 3D never started */ }
 };
 })(); };
