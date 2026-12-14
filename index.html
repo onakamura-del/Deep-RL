@@ -29,8 +29,8 @@ button.primary{background:var(--sonar);color:#04201c;border-color:var(--sonar)}
 h1,h2,h3{font-family:var(--display);margin:0;text-wrap:balance}
 .num{font-family:var(--display);font-variant-numeric:tabular-nums}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
-#app{display:grid;grid-template-columns:minmax(0,1fr) 440px;height:100%}
-@media (max-width:980px){body{overflow:auto}#app{grid-template-columns:1fr;height:auto}#stage{height:520px}}
+#app{display:grid;grid-template-columns:minmax(0,1fr) 440px;grid-template-rows:minmax(0,1fr) auto;height:100%}
+@media (max-width:980px){body{overflow:auto}#app{grid-template-columns:1fr;grid-template-rows:auto;height:auto}#stage{height:520px}}
 </style>
 <div id="app" class="first-hunt" inert>
 
@@ -263,21 +263,19 @@ body.sl #weightsBox{display:flex!important}
   <canvas id="view" aria-label="Third-person view of the animal in the cavern"></canvas>
   <div id="hud"><div id="hudInfo"><div id="hudLevel"></div><div>Moves <b id="hudMoves" class="num">0</b><span id="hudFaceWrap" hidden> · Facing <b id="hudFace">north</b></span></div><div id="hudDepthRow" hidden>Depth <b id="hudDepth" class="num">240 m</b></div><div id="hudEvo"></div></div></div>
   <div id="mapBox" hidden><canvas id="map3d" aria-label="A 3D map of the parts of the cavern the animal has been through. Drag to turn it."></canvas><div class="cap">Drag to turn · double click to reset · N points north · only what the animal has been next to is shown</div></div>
-  <div id="chalBar" hidden><div class="tag" id="chalKind"></div><b id="chalName"></b><div id="chalGoal"></div><div id="chalUsed" role="status"></div><div class="row"><button class="primary" id="chalCheck" type="button" data-k="7">Check</button><button id="chalAgain" type="button">Start over</button><button id="chalQuit" type="button">Back to my AI</button></div></div>
   <div id="menu"><button id="menuBtn" type="button" data-k="Esc">Menu</button></div>
   <div id="decision">
-    <div class="tag" title="This is what the AI predicted at the moment it decided. It is kept as it was, so you can compare it with what the AI says after you teach it.">The AI's prediction this turn · kept to compare</div>
-    <div class="big"><span class="num" id="decDist">0</span> moves left → <span id="decMove">STRAIGHT</span></div>
-    <div class="why" id="decWhy"></div>
-    <div class="live">The AI now says <b class="num" id="liveDist">0</b> moves left → <b id="liveMove">STRAIGHT</b> <span id="liveWhere">for this spot</span></div>
+    <div class="tag" id="predictionTurn">Turn 0 · Original prediction</div>
+    <div class="big"><span class="num" id="decDist">0</span> moves left</div>
+    <div class="live">What it guesses now: <b id="liveDist" class="num">0</b> moves left<span id="trainedHint" hidden> · updated by your training</span></div>
   </div>
-  <div id="banner"></div>
-  <div id="toast" role="status" hidden><b id="toastTitle"></b><span id="toastText"></span></div>
   <div id="foundCard" role="status">
-    <h3 id="foundTitle">Prey found</h3>
+    <div class="foundHead"><h3 id="foundTitle">Prey found</h3><button id="foundToggle" type="button" aria-expanded="true" aria-controls="foundDetails">Minimize</button></div>
+    <div id="foundDetails">
     <p id="foundText"></p>
     <p id="foundRemind" hidden></p>
     <div class="row"><button class="primary" id="f-next" type="button" data-k="N">Next cavern</button><button id="f-replay" type="button" data-k="B">Hunt this cavern again</button><button id="f-try" type="button" data-k="7">Let the AI try</button></div>
+    </div>
   </div>
   <div id="controls">
     <div class="group" id="rewindGroup">
@@ -311,8 +309,32 @@ body.sl #weightsBox{display:flex!important}
 </main>
 
 <style>
-#app.first-hunt{grid-template-columns:minmax(0,1fr)}
-#app.first-hunt #panel{display:none}
+#app.first-hunt #turnTitle,#app.first-hunt #readout,#app.first-hunt #chartArea{display:none}
+#noticeLane{grid-column:1/-1;min-height:0;display:flex;flex-wrap:wrap;justify-content:center;gap:6px;background:var(--abyss)}
+#noticeLane:has(> :not([hidden])){padding:6px max(8px,env(safe-area-inset-right)) max(6px,env(safe-area-inset-bottom))}
+@media(max-width:980px){#stage{grid-row:1}#noticeLane{grid-row:2}#panel{grid-row:3}}
+body.touring #noticeLane{visibility:hidden}
+body.touring{padding-top:var(--tour-dock,0px)}
+body.touring .dlg{top:var(--tour-dock,0px)}
+#noticeLane #banner,#noticeLane #tip,#noticeLane #toast,#noticeLane #chalBar{position:static;inset:auto;transform:none;animation:none;min-width:0;margin:0;max-width:min(46ch,100%);max-height:25dvh;overflow:auto;overflow-wrap:anywhere}
+#noticeLane #tip{padding:7px 10px}
+#noticeLane #chalBar .row,#noticeLane #tip .row{flex-wrap:wrap;gap:5px}
+#noticeLane #toast{padding:7px 10px}
+#noticeLane #banner{white-space:normal;display:block}
+#noticeLane [hidden]{display:none!important}
+#foundCard .foundHead{display:flex;align-items:center;justify-content:space-between;gap:8px}
+#foundCard[data-collapsed]{position:static;transform:none;width:100%;padding:7px 9px}
+#foundCard[data-collapsed] #foundTitle{font-size:13px}
+#foundCard[data-collapsed] #foundDetails{display:none}
+#foundCard:not([data-collapsed]){max-height:44%;overflow:auto}
+#foundToggle{font-size:11px;padding:3px 7px;flex-shrink:0}
+#gateShowPassword{display:inline-flex;gap:7px;align-items:center;font-size:13px}
+#gateShowPassword input{width:auto;accent-color:var(--sonar)}
+#tourCard{max-height:calc(100dvh - 16px);overflow:auto;overflow-wrap:anywhere;transition:none}
+#tourKeys{display:flex;gap:4px;flex-wrap:wrap;margin:0 0 6px}
+#tourKeys:empty{display:none}
+#tourCard .row{gap:5px}
+#tourCard button{padding:5px 8px}
 #app [hidden],#setDlg [hidden],#helpDlg [hidden],#evoDlg [hidden]{display:none!important}
 #panel{overflow-y:auto;background:var(--panel);border-left:1px solid var(--line);padding:10px 12px 14px;display:flex;flex-direction:column;gap:10px}
 #panel h2{font-size:12px;letter-spacing:.09em;text-transform:uppercase;color:var(--muted);display:flex;justify-content:space-between;align-items:center;gap:8px}
@@ -339,11 +361,11 @@ body:not(.adv) .legend{font-size:10.5px}
 #chart{width:100%;height:104px;display:block;background:var(--abyss);border:1px solid var(--line);border-radius:8px;cursor:crosshair;touch-action:none}
 #chartTools,#lineBtns{display:inline-flex;gap:8px;align-items:center;flex-wrap:wrap}
 #chartArea{display:flex;flex-direction:column;gap:6px}
-#chartDlg{box-sizing:border-box;width:min(1200px,96vw);max-width:none;max-height:94dvh;margin:auto;padding:16px;border:1px solid var(--line);border-radius:12px;background:var(--panel);color:var(--ink);overflow:auto}
+#chartDlg{box-sizing:border-box;width:100vw;height:100dvh;max-width:none;max-height:none;margin:0;padding:16px;border:1px solid var(--line);border-radius:12px;background:var(--panel);color:var(--ink);overflow:auto}
 #chartDlg::backdrop{background:rgba(3,12,15,.86)}
 #chartDlg [hidden]{display:none!important}
 #chartDlg #chartTitle{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;font-size:16px}
-#chartDlg #chart{height:clamp(200px,59dvh,660px)}
+#chartDlg #chart{height:max(175px,calc(100dvh - 180px))}
 #chartDlg .chartActions{display:flex;justify-content:flex-end;gap:8px;margin-top:10px}
 #chartDlg .chartActions #undoBtn{margin-left:0}
 #chartDlg #teachNote{margin-top:8px}
@@ -413,10 +435,11 @@ body:not(.adv) .legend{font-size:10.5px}
     <div class="note" id="teachNote"></div>
   </div>
   <div id="chartArea">
-  <h2 id="chartTitle"><span>What the AI said each turn</span><span id="chartTools"><button id="chartExpand" type="button" aria-haspopup="dialog" aria-controls="chartDlg">Expand graph</button><span id="lineBtns"><button id="lineTeach" type="button" data-k="3" disabled title="Teach every turn on your line once">Teach line</button><button id="lineClear" type="button" data-k="4" disabled title="Rub your line out">Clear</button></span></span></h2>
+  <h2 id="chartTitle"><span>What the AI said each turn</span><span id="chartTools"><button id="chartExpand" type="button" title="Open the prediction graph in a full-screen view" aria-haspopup="dialog" aria-controls="chartDlg">Expand graph</button><span id="lineBtns"><button id="lineTeach" type="button" data-k="3" disabled title="Teach every turn on your line once">Teach line</button><button id="lineClear" type="button" data-k="4" disabled title="Rub your line out">Clear</button></span></span></h2>
   <canvas id="chart" aria-label="Chart of predicted moves left for each turn of this hunt"></canvas>
   <div class="legend"><span><i class="k-said"></i>AI said then</span><span><i class="k-now"></i>AI now says</span><span id="lineLegend"><i class="k-line"></i>Your line: drag on the chart</span><span class="k-judged"><b style="color:var(--sonar)">▲</b><b style="color:var(--neg)">▼</b> judged: reinforced / not</span></div>
   </div>
+  <div id="mealDock"></div>
   <div id="weightsBox" class="advOnly">
     <h2>Weights into <select id="neuronSel" aria-label="Choose a neuron"></select> <span><button id="resetBtn" type="button">Reset all</button></span></h2>
     <p class="note" style="margin:0">Click a neuron in the diagram to choose it. Each slider is one link coming into that neuron. Changing a steering weight by hand starts its lesson list afresh.</p>
@@ -424,6 +447,12 @@ body:not(.adv) .legend{font-size:10.5px}
   </div>
 
 </aside>
+  <div id="noticeLane">
+  <div id="chalBar" hidden><div class="tag" id="chalKind"></div><b id="chalName"></b><div id="chalGoal"></div><div id="chalUsed" role="status"></div><div class="row"><button class="primary" id="chalCheck" type="button" data-k="7">Check</button><button id="chalAgain" type="button">Start over</button><button id="chalQuit" type="button">Back to my AI</button></div></div>
+    <div id="banner" role="status" hidden></div>
+  <div id="toast" role="status" hidden><b id="toastTitle"></b><span id="toastText"></span></div>
+<div id="tip" role="status" hidden><div class="tag" id="tipTag">Tip</div><b id="tipTitle"></b><p id="tipText"></p><div class="row"><button class="primary" id="tipOk" type="button">Got it</button><button id="tipHelp" type="button">How to play</button><button id="tipOff" type="button" style="margin-left:auto;background:transparent;border-color:transparent;color:var(--muted)">No more tips</button></div></div>
+  </div>
 </div>
 
 <style>
@@ -475,7 +504,9 @@ textarea{width:100%;font-family:ui-monospace,Menlo,Consolas,monospace;font-size:
     </div>
     <form id="gateCtl" hidden>
       <div class="field"><input type="text" id="gateName" maxlength="60" autocomplete="username" placeholder="Name (or email)" aria-label="Name or email"></div>
-      <div class="field"><input type="password" id="gatePass" maxlength="72" autocomplete="current-password" placeholder="Password (8 or more characters)" aria-label="Password"></div>
+      <div class="field"><input type="password" id="gatePass" maxlength="72" autocomplete="current-password" placeholder="Password (8 or more characters)" aria-label="Password" required></div>
+      <div class="field" id="gateRetypeRow" hidden><input type="password" id="gateRetype" maxlength="72" autocomplete="new-password" placeholder="Retype password" aria-label="Retype password" disabled></div>
+      <label id="gateShowPassword"><input id="gateReveal" type="checkbox" aria-controls="gatePass gateRetype"> Show password</label>
       <div class="field">
         <button class="primary" id="gateSubmit" type="submit">Log in</button>
         <button id="gateBack" type="button">Back</button>
@@ -578,6 +609,13 @@ textarea{width:100%;font-family:ui-monospace,Menlo,Consolas,monospace;font-size:
 <div class="dlg" id="setDlg" role="dialog" aria-labelledby="setTitle">
   <div class="card" style="width:min(520px,100%)">
     <h2 id="setTitle">Settings</h2>
+    <form id="renameFish" class="setRow">
+      <div>
+        <label for="fishName"><b>Rename your fish</b></label>
+        <div class="field"><input type="text" id="fishName" maxlength="24" placeholder="Name your fish" required><button type="submit">Save name</button></div>
+        <span id="fishNameNote" role="status"></span>
+      </div>
+    </form>
     <div class="setRow" id="advancedRow"><div><b>Advanced controls</b><span>Weight sliders, teaching strength and, once the steering test is passed, direct steering lessons.</span></div><button id="advBtn" type="button" aria-pressed="false" data-k="V">Off</button></div>
     <div class="setRow"><div><b>Shortcut hints</b><span>The small caps on the buttons that show which keyboard shortcut does the same thing. The shortcuts work either way.</span></div><button id="setKeys" type="button" aria-pressed="true">On</button></div>
     <div class="setRow"><div><b>Sea life</b><span>Fish, jellyfish, kelp and coral. Decoration only; turn it off for a plainer view or a slow computer.</span></div><button id="setLife" type="button" aria-pressed="true">On</button></div>
@@ -592,7 +630,18 @@ textarea{width:100%;font-family:ui-monospace,Menlo,Consolas,monospace;font-size:
       <div class="cloudBtns" id="cloudOut" hidden><button id="cloudLogout" type="button">Log out</button></div>
       <div class="cloudBtns" id="cloudPick" hidden><button id="cloudUseCloud" type="button">Use the cloud progress</button><button id="cloudUseHere" type="button">Keep this device's progress</button></div>
     </div></div>
-    <div class="setRow"><div><b>Erase saved progress</b><span>Your AI, test result, skins and settings in this browser go back to the beginning. Export your AI first if you want to keep it. If you are logged in to a cloud save, you are logged out first and the cloud copy is kept.</span></div><button id="setErase" type="button">Erase</button></div>
+    <div class="setRow">
+      <div>
+        <b>Erase all progress</b>
+        <span id="eraseScope">Permanently reset the saved game, including training, unlocks and tour history. Your login stays the same.</span>
+        <div id="eraseConfirm" class="field" hidden>
+          <button id="eraseYes" type="button">Erase and start over</button>
+          <button id="eraseCancel" type="button">Cancel</button>
+        </div>
+        <span id="eraseNote" role="status"></span>
+      </div>
+      <button id="setErase" type="button">Erase</button>
+    </div>
     <div class="field" style="margin:12px 0 0"><button id="setClose" type="button" data-k="Esc">Close</button></div>
   </div>
 </div>
@@ -866,17 +915,16 @@ body.onland #hud{background:rgba(3,15,19,.62);border-radius:8px;padding:6px 9px;
 @media (max-width:760px){.lab2,.bodyGrid,#evoTests{grid-template-columns:1fr}.helpCols{columns:1}.prRow,.modRow{grid-template-columns:1fr}}
 </style>
 
-<div id="tip" role="status" hidden><div class="tag" id="tipTag">Tip</div><b id="tipTitle"></b><p id="tipText"></p><div class="row"><button class="primary" id="tipOk" type="button">Got it</button><button id="tipHelp" type="button">How to play</button><button id="tipOff" type="button" style="margin-left:auto;background:transparent;border-color:transparent;color:var(--muted)">No more tips</button></div></div>
 
 <div class="dlg" id="helpDlg" role="dialog" aria-labelledby="helpTitle">
   <div class="card widecard">
     <h1 id="helpTitle">How to play</h1>
     <p>You are the brain of one of the very first animals, in a cave system deep under the sea, more than half a billion years ago. Food is hidden in water too murky to see across. Find it, and train a small AI (your animal's brain) to find it without you. Every meal opens the way to the next cavern. The caves climb toward the surface, and in the end they lead out onto land.</p>
     <ol>
-      <li><b>Move.</b> Five moves, all relative to your animal: after <b>Up</b> it faces up, so <b>Straight</b> keeps climbing. Each move is one meter. A grayed button that says "rock" means that if you went that way you would hit rock: you can, but the animal bumps the rock and loses a little health. Drag the view to look around.</li>
+      <li><b>Move.</b> Five moves, all relative to your animal: after <b>Up</b> it faces up, so <b>Straight</b> keeps climbing. Each move is one meter. A grayed button marked “rock” turns your fish into the wall. At zero health it recovers to 40 and can take up to two random setbacks. Drag the view to look around.</li>
       <li><b>Watch the AI.</b> Every turn your AI predicts two things: the <b>distance</b> to food (how many moves are left) and the <b>direction</b> to go. The distance comes from its <b>distance net</b>, which reads your four senses. At first the direction comes from a fixed rule that looks at how the distance has been changing. The move it picks lights up, and you can ignore it. Its predictions are kept as they were, so you can compare them with what it says after you teach it.</li>
       <li data-help-gate="teach"><b>Train it.</b> This is the heart of the game: the AI only improves from your lessons, and a better AI finds food in fewer moves. Each move toward the food should lower the distance answer by 1. Pick a turn (press <b>Back</b>, or click the turn on the chart), type what it should have said there, and press <b>Teach</b>. Each lesson moves the answer part of the way. <span data-help-gate="line">For quick teaching, draw a line across the chart and press <b>Teach line</b>.</span></li>
-      <li data-help-gate="m-evo"><b>Food and time.</b> Moving uses time and food. A meal gives food. Each day has 300 minutes of daylight. Time and food you do not need for hunting can go into practising skills in <b>Evolution</b> (key <kbd>-</kbd>). The food-rate dial sets how hard you practise: 3× the progress uses 5× the food, and 0.5× the progress uses about a third.</li>
+      <li data-help-gate="m-evo"><b>Food and time.</b> Moving uses time and food. A meal gives food. Each day has 300 minutes of daylight. Practising skills uses food and time you could spend hunting. Find skills in <b>Evolution</b> (key <kbd>-</kbd>). The food-rate dial sets how hard you practise: 3× the progress uses 5× the food, and 0.5× the progress uses about a third.</li>
       <li data-help-gate="m-test"><b>Take the tests.</b> Open <b>Tests and diagnostics</b>. Each test unlocks something new: a steering network, an inner map, smell that the brain can trust, recognising things on the floor, a sense of time, and on land, simulation.</li>
       <li data-help-gate="m-evo"><b>The brain has limits.</b> Every part of the brain costs computing power, and the brain only has so much. Being at a comfortable temperature raises what it can do. Practise <b>Brain capacity</b> or <b>Lighter thinking</b> to fit more in. Simulation is the heaviest of all.</li>
       <li data-help-gate="m-senses"><b>Good and bad.</b> Predators live in the caves from Cavern 4 on. They smell a lot like food. A second network, <b>affect</b>, turns smells into feelings: fear, unease, calm, interest, eagerness. Teach it in the <b>Senses lab</b> (key <kbd>'</kbd>). Once it passes the smell test, fear switches off what the body can do without (healing, practice, curiosity) and pulls the AI away from danger.</li>
@@ -1011,9 +1059,10 @@ body.onland #hud{background:rgba(3,15,19,.62);border-radius:8px;padding:6px 9px;
 #tour{position:fixed;inset:0;z-index:20}
 #tour[hidden]{display:none}
 #tourBlock{position:absolute;inset:0}
-#tourSpot{position:absolute;border:2px solid var(--light);border-radius:14px;box-shadow:0 0 0 200vmax rgba(3,12,15,.76),0 0 22px rgba(255,226,122,.55);pointer-events:none;transition:left .28s ease,top .28s ease,width .28s ease,height .28s ease}
+#tourSpot{position:absolute;border:2px solid var(--light);border-radius:14px;box-shadow:0 0 0 200vmax rgba(3,12,15,.76),0 0 22px rgba(255,226,122,.55);pointer-events:none}
 #tourSpot.none{border-color:transparent;box-shadow:0 0 0 200vmax rgba(3,12,15,.76)}
 #tourCard{position:absolute;width:min(330px,calc(100% - 24px));background:var(--panel);border:1px solid var(--light);border-radius:10px;padding:13px 15px;box-shadow:0 8px 28px rgba(0,0,0,.5);transition:left .28s ease,top .28s ease}
+#tourCard{transition:none}
 #tourCard .tag{font:600 10.5px var(--display);letter-spacing:.09em;text-transform:uppercase;color:var(--muted)}
 #tourCard h3{font-size:17px;color:var(--light);margin:2px 0 6px}
 #tourCard p{margin:0 0 11px;font-size:13.5px;line-height:1.45}
@@ -1027,6 +1076,7 @@ body.onland #hud{background:rgba(3,15,19,.62);border-radius:8px;padding:6px 9px;
     <div class="tag" id="tourStep"></div>
     <h3 id="tourTitle"></h3>
     <p id="tourText"></p>
+    <div id="tourKeys" aria-label="Keyboard shortcuts"></div>
     <div class="row"><button id="tourBack" type="button">Back</button><button class="primary" id="tourNext" type="button">Next</button><button id="tourSkip" type="button">Skip the tour</button></div>
   </div>
 </div>
@@ -2855,6 +2905,7 @@ window.__offline = null;
     try {
       const user = await currentUser();
       if (!user) return fail('You are not logged in.', 'signed_out');
+      if (opts?.playerId && user.id !== opts.playerId) return fail('The signed-in account changed. Open Settings and try again.', 'account_changed');
       const row = { user_id: user.id, data: obj, format: GAME_KEY };
       let res;
       if (force) {
@@ -3020,9 +3071,22 @@ const isColor = c => typeof c === 'string' && /^#[0-9a-f]{6}$/i.test(c);
 
 /* ---------- saved between visits (this browser only) ----------
    Progress saved by the previous version (under "deepsignal.v7") is picked up the first time this version runs. */
+// Only this authenticated account gets the disposable test progress.
+const TEST_PLAYER_ID = 'b65fd7c8-09a3-4972-aab9-6bacdf25a806';
+const TEST_PROGRESS = 'deepsignal.test.' + TEST_PLAYER_ID;
+function readTestProgress() {
+  if (window.__cloud?.testSave) return window.__cloud.testSave;
+  try { return sessionStorage.getItem(TEST_PROGRESS) || '{}'; } catch (e) { return '{}'; }
+}
+function writeTestProgress(data) {
+  const raw = JSON.stringify(data);
+  window.__cloud.testSave = raw;
+  try { sessionStorage.setItem(TEST_PROGRESS, raw); } catch (e) { /* stays in this tab's memory */ }
+}
 let store = {}, carried = false;
 try {
-  const now = localStorage.getItem('deepsignal.v8');
+  const testing = window.__cloud?.testMode;
+  const now = testing ? readTestProgress() : localStorage.getItem('deepsignal.v8');
   if (now) store = JSON.parse(now) || {};
   else { store = JSON.parse(localStorage.getItem('deepsignal.v7') || '{}') || {}; carried = validW(store.w); }
 } catch (e) { store = {}; }
@@ -3391,9 +3455,17 @@ function evAfterMove(e, prev) {
   if (MAPI && plan.on.has('map')) { const before = MAPI.felt.slice(); Evo.mapMove(MAPI, e.pose); MAPI.trail.push(MAPI.felt.slice()); if (MAPI.trail.length > 400) MAPI.trail.shift(); MAPI.trueOf.set(Evo.K(MAPI.felt), Evo.K(p)); if (before[0] + e.pose.f[0] !== MAPI.felt[0] || before[1] + e.pose.f[1] !== MAPI.felt[1] || before[2] + e.pose.f[2] !== MAPI.felt[2]) e.vestSlip = true; }
   // predators
   if (Evo.predNear(S.level.world, p)) {
-    if (Math.random() > Evo.fx.dodge(lvl('reaction'))) { J.health = Math.max(0, J.health - 25); J.food = Math.max(0, J.food - 5); e.bitten = true; toast('Bitten by a predator', `Health ${Math.round(J.health)}. Reaction time helps dodge. Teach affect that this smell is bad (Senses lab).`); S.lastBite = e.smell; }
-    else { e.dodged = true; toast('A predator lunged and missed', 'Quick reactions saved you. Get away from that smell.'); }
-    if (J.health <= 0) { J.health = 40; J.food = Math.max(0, J.food - 20); toast('Badly hurt', 'Your animal hid and recovered, but it cost 20 food.'); }
+    if (Math.random() > Evo.fx.dodge(lvl('reaction'))) {
+      J.health = Math.max(0, J.health - 25);
+      J.food = Math.max(0, J.food - 5);
+      e.bitten = true;
+      S.lastBite = e.smell;
+      if (J.health === 0) recoverFromKnockout();
+      else toast('Bitten by a predator', `Health ${Math.round(J.health)}. Reaction time helps dodge. Teach affect that this smell is bad (Senses lab).`);
+    } else {
+      e.dodged = true;
+      toast('A predator lunged and missed', 'Quick reactions saved you. Get away from that smell.');
+    }
   }
   // relief: fear fades away
   const pf = prev && prev.feel; if (pf !== null && pf !== undefined && e.feel !== null && pf < -0.4 && e.feel > -0.1 && has('smell')) { e.relief = true; toast('Relief', 'The bad smell has faded. Fear switches back off, and what it shut down starts again.'); }
@@ -3466,15 +3538,15 @@ const TIPS = [
   { id: 'move', ready: () => true, t: 'Move', x: "Use the arrow buttons to turn and swim. Straight continues in the direction you face." },
   { id: 'learn', ready: () => J.hunt >= 2 || reachedCount() >= 2, t: 'Why teaching matters', x: "Teach the AI after a hunt by correcting its guesses about how far away the food was." },
   { id: 'aicall', ready: () => reachedCount() >= 3, t: "The AI's two predictions", x: "The top box keeps the AI’s original guess. The lower line shows what it thinks after your lessons." },
-  { id: 'rock', ready: () => S && S.hist.length > 1 && Core.MOVES.some(m => Core.blocked(S.level, S.hist[last()].pose, m)), t: 'Grayed means rock', x: "A button marked “rock” means swimming that way will hurt your animal." },
+  { id: 'rock', ready: () => S && S.hist.length > 1 && Core.MOVES.some(m => Core.blocked(S.level, S.hist[last()].pose, m)), t: 'Grayed means rock', x: "A button marked “rock” means swimming that way will hurt your fish. At zero health it recovers at 40 and can take two random setbacks." },
   { id: 'senses', ready: () => reachedCount() >= 3, t: 'You have four senses', x: "Vibration cuts through rock. Scent follows the water. Glow needs a clear line of sight. Salinity measures saltiness." },
   { id: 'teach0', ready: () => S && S.found && prog.lessons === 0, t: 'Teach it', x: "At the food, teach 0. Press Back and teach 1, then 2 as you rewind each turn." },
-  { id: 'line', ready: () => prog.lessons >= 3, t: 'Quicker teaching', x: "Draw your answers on the chart, then press Teach line. Hold Shift for a straight line." },
-  { id: 'food', ready: () => evolutionOpen(), t: 'Food and time', x: "Swimming uses food and daylight. Use extra food to practise skills in Evolution." },
+  { id: 'line', ready: () => prog.lessons >= 3, t: 'Quicker teaching', x: "Draw the answers you want on the graph: for a direct 6-move route, draw from 6 at the start to 0 at the food. Press Teach line to nudge each covered turn. Hold Shift for a straight line." },
+  { id: 'food', ready: () => evolutionOpen(), t: 'Food and time', x: "Swimming uses food. Evolving also takes time you could spend hunting." },
   { id: 'step', ready: () => stepOpen() && !window.__evoLegacy, t: 'Teaching strength', x: "Stronger lessons move the prediction further. Gentler lessons change the AI less each time." },
   { id: 'dirs', ready: () => dirOpen() && !window.__evoLegacy, t: 'Telling it the way', x: "Pick a past turn, then press the move the AI should have made." },
-  { id: 'rate', ready: () => J.hunt >= 3 || reachedCount() >= 3, t: 'Practice and the food-rate dial', x: "Faster practice saves daylight and uses more food per skill point." },
-  { id: 'td', ready: () => prog.lessons >= 12, t: 'TD learning', x: "If the AI predicts 4 moves left after a step, try teaching the previous turn 5." },
+  { id: 'rate', ready: () => J.hunt >= 3 || reachedCount() >= 3, t: 'Practice and the food-rate dial', x: "Faster practice leaves more time for hunting and uses more food per skill point." },
+  { id: 'td', ready: () => prog.lessons >= 12, t: 'TD learning', x: "TD learning uses the next guess to improve the current one. If the AI predicts 4 moves left after you take one move, teach the previous turn 5. It can learn before it reaches food, and later corrections can work backward through earlier guesses." },
   { id: 'tests', ready: () => reachedCount() >= 3, t: 'Take the tests', x: "The first test sends the AI hunting alone. Passing unlocks a steering network and a map." },
   { id: 'follow', ready: () => reachedCount() >= 4, t: 'Follow the AI', x: "Try following the AI’s picks. You can take over at any time." },
   { id: 'pred', ready: () => false, t: 'Something smells wrong', x: "Predators can smell like food. In Senses lab, teach the animal which signals mean danger." },
@@ -3544,7 +3616,7 @@ function fillPractice() {
   $('prRate').value = r; $('prRateVal').textContent = fmtRate(r);
   $('prRateCost').textContent = `${fmtRate(r)} progress, ${fmtRate(Math.round(ff * 100) / 100)} food`;
   const perMin = Evo.PRACTICE.food * ff, ptsMin = Evo.PRACTICE.points * r;
-  $('prNote').textContent = q ? `Practice uses daylight and food. At this rate: ${perMin.toFixed(2)} food and ${ptsMin.toFixed(2)} skill points a minute. A point costs ${(perMin / ptsMin).toFixed(2)} food here (at 0.5× it costs ${(Evo.PRACTICE.food * Evo.foodFactor(0.5) / (Evo.PRACTICE.points * 0.5)).toFixed(2)}, at 3× ${(Evo.PRACTICE.food * 5 / (Evo.PRACTICE.points * 3)).toFixed(2)}).` : 'Pass the body plan test to unlock your first skills.';
+  $('prNote').textContent = q ? `Practice uses food and time you could spend hunting. At this rate: ${perMin.toFixed(2)} food and ${ptsMin.toFixed(2)} skill points a minute. A point costs ${(perMin / ptsMin).toFixed(2)} food here (at 0.5× it costs ${(Evo.PRACTICE.food * Evo.foodFactor(0.5) / (Evo.PRACTICE.points * 0.5)).toFixed(2)}, at 3× ${(Evo.PRACTICE.food * 5 / (Evo.PRACTICE.points * 3)).toFixed(2)}).` : 'Pass the body plan test to unlock your first skills.';
   $('prFood').textContent = Math.round(J.food); $('prFoodBar').firstChild.style.width = J.food + '%'; $('prFoodNote').textContent = `reserve ${Evo.RESERVE}`;
   $('prDay').textContent = `${Math.floor((Evo.DAY - J.minute) / 60)}h ${String(Math.floor((Evo.DAY - J.minute) % 60)).padStart(2, '0')}m`; $('prDayBar').firstChild.style.width = (1 - J.minute / Evo.DAY) * 100 + '%'; $('prDayNote').textContent = `day ${J.day}`;
   if (q) { $('prSkillName').textContent = q.name; $('prLv').textContent = `level ${st.l}`; $('prSkillBar').firstChild.style.width = (st.l >= Evo.MAXL ? 100 : st.pts / Evo.need(st.l) * 100) + '%'; $('prSkillNote').textContent = st.l >= Evo.MAXL ? 'top level' : `${st.pts.toFixed(1)} of ${Evo.need(st.l)} points`; }
@@ -3797,8 +3869,8 @@ function simulateNow() {
   const p2 = brain(); if (!p2.on.has('sim')) { toast('No room in the brain', `Simulation costs ${p2.simCost.toFixed(1)} and only ${(p2.cap - p2.load).toFixed(1)} is free. Switch something off in Evolution → Brain, or grow the brain.`); J.simOn = false; save(); return; }
   const e = S.hist[last()], sim = Evo.simulate(S.level, e.pose, x => Core.forward(S.w, x).y, evSteerOn() && steerOpen() ? myS : Core.INIT_S, Evo.fx.sightRange(lvl('sight'), 'land'), 8);
   evGhost(sim); e.sim = sim; if (sim.length) { e.act = sim[0].move; e.actWhy = 'it imagined each move, and this one looked best'; }
-  $('banner').style.display = 'block'; $('banner').textContent = 'Simulated: ' + sim.map(r => `${LABEL[r.move]} → ${r.end.toFixed(1)} left after ${r.path.length}`).join(' · ');
-  setTimeout(() => { if (!dead && S && S.view === last()) $('banner').style.display = 'none'; }, 5200);
+  $('banner').hidden = false; $('banner').textContent = 'Simulated: ' + sim.map(r => `${LABEL[r.move]} → ${r.end.toFixed(1)} left after ${r.path.length}`).join(' · ');
+  setTimeout(() => { if (!dead) $('banner').hidden = true; }, 5200);
   void plan; refreshAll();
 }
 
@@ -3868,16 +3940,13 @@ const evNeedsBuild = () => !!(S && S.kind === 'journey' && evBuilt && !evBuilt.h
 
 // the card when food is eaten on the journey
 function journeyCard() {
-  const r = huntDone(), lay = Evo.layout(), bits = [];
-  if (r.opened !== null) bits.push(`${lay.ch[r.opened].name} is open: the caves go on ${lay.ch[r.opened].land ? 'onto the land' : 'toward the surface'}.`);
-  bits.push(`Food is now ${Math.round(J.food)} of ${Evo.FOOD_MAX}. Day ${J.day}, ${dayText()}.`);
-  bits.push(J.kind === 'new' ? `The next meal is somewhere in ${lay.ch[J.F - 1].name}.` : 'The next meal could be anywhere you have explored, or a little way ahead.');
+  const r = huntDone(), bits = [];
   const canEvolve = evolutionOpen();
   bits.push(J.hunt === 1
-    ? 'Your AI should have predicted 0 moves left here. Type 0 and press Teach, then use Back to teach the earlier turns.'
-    : 'You can rewind and teach the AI from this hunt before you go on.');
-  if (canEvolve) bits.push('You can also spend spare food on practice in Evolution.');
-  $('foundTitle').textContent = `Fed after ${last()} moves` + (r.news.length ? ' · ' + r.news.join(', ') : '');
+    ? 'You found food. The right answer here is 0 moves left. Type 0 and press Teach. Then press Back to teach an earlier turn.'
+    : 'Rewind to teach this hunt, or press Keep hunting.');
+  if (r.opened !== null) bits.push(`${Evo.layout().ch[r.opened].name} is open.`);
+  $('foundTitle').textContent = `Food found in ${last()} ${last() === 1 ? 'move' : 'moves'}`;
   $('foundText').textContent = bits.join(' ');
   $('foundRemind').hidden = !(J.F >= 10 && !testedYet()); if (!$('foundRemind').hidden) $('foundRemind').textContent = 'You have reached Cavern 10 and have not taken the first test yet. Open Tests and diagnostics (key I).';
   $('f-next').textContent = 'Keep hunting';
@@ -3889,23 +3958,107 @@ function journeyCard() {
   setTimeout(tipCheck, 900);
 }
 
+/* ---------- recovering from zero health ---------- */
+function recoverFromKnockout(random = Math.random) {
+  J.health = 40;
+  S.auto = false;
+  clearTimeout(autoTimer);
+  // A challenge lends the player an AI. Its hazards never change their own animal.
+  const penalties = [];
+  const pick = items => items[Math.floor(random() * items.length)];
+  if (!chal) {
+    if (S.kind === 'journey' && J.food >= 1) penalties.push(() => {
+      const lost = Math.min(J.food, 6 + Math.floor(random() * 5));
+      J.food -= lost;
+      return `${Number(lost.toFixed(1))} food lost`;
+    });
+    if (S.kind === 'journey' && evolutionOpen() && J.minute + 8 < Evo.DAY) penalties.push(() => {
+      const minutes = 4 + Math.floor(random() * 5);
+      J.minute += minutes;
+      return `${minutes} minutes of daylight lost`;
+    });
+    const equipped = [];
+    if (skin.shape !== 'classic') equipped.push(['shape', 'classic', SKINS[skin.shape].name]);
+    for (const kind of Object.keys(GEAR_OFF)) {
+      if (skin[kind] !== GEAR_OFF[kind]) equipped.push([kind, GEAR_OFF[kind], GEAR[kind][skin[kind]].name]);
+    }
+    for (const part of ['hull', 'trim', 'glow']) {
+      if (skin[part]) equipped.push([part, null, `Custom ${part} colour`]);
+    }
+    if (equipped.length) penalties.push(() => {
+      const [slot, fallback, name] = pick(equipped);
+      setSkin({ [slot]: fallback });
+      return slot === 'hull' || slot === 'trim' || slot === 'glow' ? `${name} reset` : `${name} unequipped (still unlocked)`;
+    });
+    const practising = Evo.SKILLS.filter(skill => J.skills[skill.id].pts >= 1);
+    if (practising.length) penalties.push(() => {
+      const skill = pick(practising), progress = J.skills[skill.id];
+      const lost = Math.max(1, Math.floor(progress.pts * 0.15));
+      progress.pts -= lost;
+      return `${lost} ${skill.name} practice ${lost === 1 ? 'point' : 'points'} lost`;
+    });
+    if (!S.trainingSetback && exportWeights().some((w, i) => Math.abs(w - Core.INIT_W[i]) > 0.001)) {
+      penalties.push(() => {
+        S.trainingSetback = true;
+        softenDistanceLearning();
+        return 'distance training weakened slightly';
+      });
+    }
+  }
+  const losses = [];
+  for (let i = 0; i < 2 && penalties.length; i++) {
+    const [apply] = penalties.splice(Math.floor(random() * penalties.length), 1);
+    losses.push(apply());
+  }
+  const summary = losses.length ? losses.join(' · ') : 'continue the hunt';
+  memo(`Recovered at 40 health: ${summary}`);
+  save();
+  // Show the result immediately, ahead of routine messages already queued.
+  clearTimeout(toastTimer);
+  toastQ.unshift(['Knocked out', `Recovered at 40 health. ${summary}.`]);
+  nextToast();
+}
+
+function softenDistanceLearning() {
+  // Keep lesson undo useful without letting it undo the knockout itself.
+  const affected = new Set([myW, ...undo.map(entry => entry.w)]);
+  if (glideW) { affected.add(glideW.from); affected.add(glideW.to); }
+  for (const weights of affected) {
+    for (let i = 0; i < weights.length; i++) {
+      weights[i] = Math.fround(weights[i] + (Core.INIT_W[i] - weights[i]) * 0.02);
+    }
+  }
+  syncSliders();
+}
+
 /* ---------- bumping into rock ---------- */
 let bumpT = 0;
 function bump(m) {
   if (!S || busy || S.found || S.view !== last()) return;
-  const pose = S.hist[last()].pose, f = Core.moveDir(pose, m).f, now = performance.now();
+  const pose = S.hist[last()].pose, heading = Core.moveDir(pose, m), now = performance.now();
   if (now - bumpT < 350) return; bumpT = now;
   J.health = Math.max(0, J.health - 4);
   if (S.kind === 'journey') { spendTime(minutesPerMove(), 0.3); }
-  if (J.health <= 0) { J.health = 40; if (S.kind === 'journey') J.food = Math.max(0, J.food - 20); toast('Badly hurt', 'Your animal hid and recovered' + (S.kind === 'journey' ? ', but it cost 20 food.' : '.')); }
+  if (J.health === 0) recoverFromKnockout();
   else if (!J.tips.bumped) { J.tips.bumped = true; toast('Bumped into rock', 'That way was rock, so the animal stayed where it was and lost a little health. Grayed buttons that say "rock" show where this would happen.'); }
-  bumpAnim = { t0: now, d: f.slice() }; save(); evHud();
+  save();
+  if (reduce) { refreshAll(); return; }
+  animateRockBump(pose, heading, () => { busy = false; refreshAll(); });
+  busy = true;
+  refreshAll();
 }
-let bumpAnim = null;
-function bumpFrame(now) {
-  if (!bumpAnim) return; const u = (now - bumpAnim.t0) / 260; if (u >= 1) { bumpAnim = null; hull.position.x = hull.position.z = 0; return; }
-  const k = Math.sin(u * Math.PI) * 0.22, q = sub.quaternion.clone().invert(), v = new T3.Vector3(bumpAnim.d[0], bumpAnim.d[1], bumpAnim.d[2]).applyQuaternion(q).multiplyScalar(k);
-  hull.position.x = v.x; hull.position.z = v.z; hull.position.y += v.y;
+function animateRockBump(pose, heading, done) {
+  const start = vec(pose.p), original = poseQuat(pose), facing = poseQuat(heading);
+  // The rock cell starts about half a metre away. Stop with the fish's nose against its surface.
+  const reach = { classic: 0.32, research: 0.30, shark: 0.30, nuclear: 0.26, stealth: 0.36, gold: 0.32 };
+  const contact = start.clone().addScaledVector(vec(heading.f), Math.max(0.09, 0.50 - (reach[skin.shape] ?? 0.30)));
+  const turns = original.angleTo(facing) > 0.01;
+  const segs = [];
+  if (turns) segs.push({ kind: 'rot', qa: original, qb: facing, dur: 0.21 });
+  segs.push({ kind: 'pos', pa: start, pb: contact, dur: 0.18 });
+  segs.push({ kind: 'pos', pa: contact, pb: start, dur: 0.24 });
+  if (turns) segs.push({ kind: 'rot', qa: facing, qb: original, dur: 0.17 });
+  tween = { segs, i: 0, t: 0, done, pb: start, qb: original };
 }
 // health comes back slowly, a little each move
 function healStep() { if (J.health < 100 && !(S && S.kind === 'journey')) J.health = Math.min(100, J.health + 1); }
@@ -3932,7 +4085,6 @@ function gateMenu() {
   for (const id in MENU_GATE) { const el = $(id); if (el) el.hidden = !all && !MENU_GATE[id](); }
   $('app').classList.toggle('first-hunt', !teachingOpen());
   $('rewindGroup').hidden = !teachingOpen();
-  $('netTitle').hidden = $('net').hidden = !networkOpen();
   $('lineBtns').hidden = $('lineLegend').hidden = !lineOpen();
   $('advancedRow').hidden = !advancedOpen();
   for (const element of document.querySelectorAll('[data-help-gate]')) {
@@ -4268,9 +4420,13 @@ if (store.routes && typeof store.routes === 'object') for (const key in store.ro
   routes[i] = { you: Math.max(r.you | 0, ...list.filter(q => q.k === 'you').map(q => q.n), 0), ai: Math.max(r.ai | 0, ...list.filter(q => q.k === 'ai').map(q => q.n), 0), list };
 }
 let erased = false;
+const resetAt = Number.isFinite(store.resetAt) ? store.resetAt : 0;
+const resetFor = typeof store.resetFor === 'string' ? store.resetFor : '';
+let erasingProgress = false;
 let savedAt = Number.isFinite(store.t) ? store.t : 0;      // when this progress was last saved, to tell which of two copies is newer
 let booting = true;      // while the game starts up, save() rewrites what was loaded, which is not new progress
-function save() { if (erased) return; if (!booting) savedAt = Date.now(); const data = { t: savedAt, evo: evoSave(), w: chal ? chal.real.w : myW, s: myS, base: steerBase, lessons, routes, name: botName, level: practiceIdx, step: stepRate, room, adv: advanced, tour: tourDone, speed: autoSpeed, explore: exploreRate, map: mapOpen, beaten, skin, prog, unlocked, unlocked2, lab: { kind: lab.kind, size: lab.size, copies: lab.copies, caves: lab.caves, rounds: lab.rounds, log: lab.log }, keys: keysOn, life: lifeOn, motion: motionOn };
+function save() { if (erased || erasingProgress) return; if (!booting) savedAt = Date.now(); const data = { t: savedAt, resetAt, resetFor, evo: evoSave(), w: chal ? chal.real.w : myW, s: myS, base: steerBase, lessons, routes, name: botName, level: practiceIdx, step: stepRate, room, adv: advanced, tour: tourDone, speed: autoSpeed, explore: exploreRate, map: mapOpen, beaten, skin, prog, unlocked, unlocked2, lab: { kind: lab.kind, size: lab.size, copies: lab.copies, caves: lab.caves, rounds: lab.rounds, log: lab.log }, keys: keysOn, life: lifeOn, motion: motionOn };
+  if (CL.testMode) { writeTestProgress(data); return; }
   try { localStorage.setItem('deepsignal.v8', JSON.stringify(data)); } catch (e) { /* storage unavailable */ }
   cloudQueue(data);
 }
@@ -4740,7 +4896,6 @@ function frame(now) {
   prop.rotation.y = Math.sin(now * (moving ? 0.02 : 0.005)) * (moving ? 0.6 : 0.25);
   hull.position.y = Math.sin(now * 0.0017) * 0.012; hull.rotation.z = Math.sin(now * 0.0011) * 0.03;
   if (hull.userData.segs) { const sp = moving ? 0.012 : 0.004, amp = moving ? 0.05 : 0.025; hull.userData.segs.forEach((g, i) => { g.position.x = Math.sin(now * sp - i * 0.9) * amp * (0.25 + i / hull.userData.segs.length); g.rotation.y = Math.cos(now * sp - i * 0.9) * amp * 3; }); }
-  bumpFrame(now);
 
   // chase camera: trails the sub's own frame, pulled in if rock is in the way
   camQ.slerp(sub.quaternion, 1 - Math.exp(-dt * (reduce ? 30 : 5.5)));
@@ -5047,17 +5202,12 @@ function stepGlide(now) {
 /* ---------- panel + HUD refresh ---------- */
 function refreshAll() {
   const k = S.view, L = last(), e = S.hist[L], v = S.hist[k];
-  // locked decision for the present turn
-  $('decDist').textContent = fm(e.said);
   const st = steerAt(S, k);
-  const eAct = S.kind === 'journey' && e.act ? e.act : e.pick;
-  $('decMove').textContent = S.found ? (S.kind === 'journey' ? 'FED' : 'ARRIVED') : (eAct ? LABEL[eAct] : 'STUCK');
-  $('decWhy').textContent = (S.found ? (S.level.count > 1 ? 'The animal has reached every prey.' : 'The animal has reached the prey.') : (e.why ? 'Fixed steering rule: ' + e.why + '.' : 'Steering net: ' + sharesText(e.shares))) + (e.explored && !S.found ? ' (The last move was exploration, at random.)' : '') + (S.found ? '' : ' ' + evDecision());
-  $('liveMove').textContent = S.found && k === L ? 'ARRIVED' : (st.f.move ? LABEL[st.f.move] : 'STUCK');
-  $('liveDist').textContent = fm(liveAt(k));
-  $('liveWhere').textContent = k < L ? 'for turn ' + k : 'for this spot';
-  const b = $('banner');
-  if (k < L) { b.style.display = 'block'; b.textContent = `Rewound to turn ${k}. The AI said ${fm(v.said)} moves left here.` + (S.hist[k + 1].explored ? ` The move from here was exploration: ${LABEL[S.hist[k + 1].move]} at random, not the AI's pick (${LABEL[v.pick] || 'none'}).` : '') + ' Press Now to carry on.'; } else b.style.display = 'none';
+  $('predictionTurn').textContent = `Turn ${k} · Original prediction`;
+  $('decDist').textContent = fm(v.said);
+  const currentGuess = liveAt(k);
+  $('liveDist').textContent = fm(currentGuess);
+  $('trainedHint').hidden = (prog.lessons === 0 && !chal?.used) || fm(v.said) === fm(currentGuess);
   // HUD
   if (S.kind === 'journey') { $('hudLevel').innerHTML = `<b></b>` + (S.level.count > 1 ? ` · food <b class="num">${beaconsAt(v.pose)}</b> of ${S.level.count}` : ''); $('hudLevel').querySelector('b').textContent = Evo.layout().ch[Evo.chamberAt(v.pose.p)].name; }
   else { $('hudLevel').innerHTML = `<b></b> of ${LEVELS.practice.length} · training` + (S.level.count > 1 ? ` · food <b class="num">${beaconsAt(v.pose)}</b> of ${S.level.count}` : ''); $('hudLevel').querySelector('b').textContent = S.level.name; }
@@ -5776,7 +5926,9 @@ function takeBack() {
   S.auto = false; clearTimeout(autoTimer);
   const from = S.hist.pop().pose, to = S.hist[last()].pose;
   delete S.targets[last() + 1];
-  S.view = last(); S.found = false; S.rewarded = null; NETS.show = null; $('foundCard').style.display = 'none';
+  S.view = last(); S.found = false; S.rewarded = null; NETS.show = null;
+  $('teachVal').value = '';
+  $('teachNote').textContent = ''; $('foundCard').style.display = 'none';
   fireNet(S.hist[last()].x, 0.6); busy = true; refreshAll();
   glide(from, to, true, { turn: reduce ? 0.08 : 0.22, go: reduce ? 0.08 : 0.26 }, () => { busy = false; refreshAll(); });
 }
@@ -5796,6 +5948,8 @@ function setView(k, anim) {
   k = clamp(k, 0, last()); if (k === S.view) return;
   const from = S.hist[S.view].pose, to = S.hist[k].pose, back = k < S.view, near = Math.abs(k - S.view) === 1;
   S.auto = false; clearTimeout(autoTimer); S.view = k; NETS.show = null;
+  $('teachVal').value = '';
+  $('teachNote').textContent = '';
   fireNet(S.hist[k].x, 0.6);
   if (anim && near) { busy = true; refreshAll(); glide(from, to, back, { turn: reduce ? 0.08 : 0.22, go: reduce ? 0.08 : 0.26 }, () => { busy = false; refreshAll(); }); }
   else { snapTo(to); camQ.copy(sub.quaternion); refreshAll(); }
@@ -5815,17 +5969,29 @@ function showCard() {
   $('f-replay').hidden = reachedCount() < 2 && !allFeatures();
   $('f-try').hidden = !MENU_GATE['m-routes']() && !allFeatures();
   $('foundTitle').textContent = (S.level.count > 1 ? `All ${S.level.count} prey found in ${last()} moves` : `Prey found in ${last()} moves`) + (r.news.length ? ' · ' + r.news.join(', ') : '');
-  $('foundText').textContent = `The shortest route ${S.level.count > 1 ? 'to every prey ' : ''}is ${r.shortest} moves. You can still rewind to any turn of this hunt and teach the AI before you go on.` + (S.idx >= TESTN ? ' This cavern is not part of the test, so it has no medal. Try Let AI drive with the explore-exploit dial at different settings.' : prog.aiMedal[S.idx] === undefined ? ' Medals go to your AI, not to your driving: it wins one here when it reaches this prey on its own in a test run.' : ` Your AI holds ${MEDAL[prog.aiMedal[S.idx]]} here from its best test run.`);
+  $('foundText').textContent = reachedCount() < 3
+    ? 'Teach the AI that food is 0 moves away here, then rewind to teach the earlier turns.'
+    : `Shortest route: ${r.shortest} moves. Rewind to teach, or go to the next cavern.`;
   const remind = $('foundRemind'); remind.hidden = !(S.idx >= 9 && !testedYet());      // from the tenth cavern on, until a test has been run
   if (!remind.hidden) remind.textContent = 'You have reached cavern 10 and have not run the test yet. Your AI may be ready: open Tests and diagnostics (key I) and run it. It shows which caverns still need lessons.';
   $('f-next').textContent = S.idx < LEVELS.practice.length - 1 ? 'Next cavern' : 'Finish and export my AI';
   $('foundCard').style.display = 'block';
   refreshAll();
 }
+function dockMeal(minimized) {
+  const card = $('foundCard'), toggle = $('foundToggle');
+  card.toggleAttribute('data-collapsed', minimized);
+  (minimized ? $('mealDock') : $('stage')).appendChild(card);
+  toggle.textContent = minimized ? 'Show meal' : 'Minimize';
+  toggle.setAttribute('aria-expanded', String(!minimized));
+}
 function enter(session) {
   clearTimeout(autoTimer); busy = false; S = session;
   buildWorld(S.level); evBuild(S.level); evGhost(null); snapTo(S.hist[S.view].pose); camQ.copy(sub.quaternion); camFree = 1; orbYaw = orbPitch = 0; orbHome = false;
-  $('foundCard').style.display = 'none'; $('teachNote').textContent = ''; $('teachVal').value = ''; NETS.show = null;
+  $('foundCard').style.display = 'none';
+  dockMeal(false);
+  $('banner').hidden = true;
+  $('teachNote').textContent = ''; $('teachVal').value = ''; NETS.show = null;
   fireNet(S.hist[S.view].x, 1.0);
   syncSliders(); refreshAll();
   if (S.found) showCard();
@@ -6071,16 +6237,24 @@ function crKeys(e) {
    uploaded, so a fresh device can never overwrite newer progress by accident. */
 const CL = window.__cloud || { state: 'off', synced: false };
 let cloudPlayer = null;
+const isTestPlayer = () => cloudPlayer?.id === TEST_PLAYER_ID;
 const hadLocal = !!(store && store.w);      // this browser already held progress when the game started
 const cloudOk = () => CL.state === 'ready' && !!window.DeepSignalCloud;
-function cloudQueue(data) { if (cloudOk() && cloudPlayer && CL.synced && !CL.conflict) DeepSignalCloud.queueSave(data, cloudDone); }
+function cloudQueue(data) { if (cloudOk() && cloudPlayer && !isTestPlayer() && CL.synced && !CL.conflict) DeepSignalCloud.queueSave(data, cloudDone); }
 function cloudDone(r) {
-  if (dead || !r) return;
+  if (dead || erasingProgress || !r) return;
   if (r.ok) return cloudShow();
+  if (hasNewerReset(r.cloud?.data)) {
+    CL.synced = false;
+    return cloudSync(false);
+  }
   if (r.code === 'conflict') { CL.conflict = r.cloud; cloudShow(); toast('Cloud save', 'Another device saved newer progress for this account. Choose which to keep in Settings.'); }
   else cloudShow(r.error);
 }
-function cloudData() { try { return JSON.parse(localStorage.getItem('deepsignal.v8') || 'null'); } catch (e) { return null; } }
+function cloudData() {
+  try { return JSON.parse(CL.testMode ? readTestProgress() : localStorage.getItem('deepsignal.v8') || 'null'); }
+  catch (e) { return null; }
+}
 const when = iso => { try { return new Date(iso).toLocaleString([], { dateStyle: 'medium', timeStyle: 'short' }); } catch (e) { return String(iso); } };
 // Exported offline copies keep their existing offline workflow.
 let gateMode = null;
@@ -6101,6 +6275,10 @@ function gateShow(msg) {
   $('gateChoices').hidden = !!cloudPlayer || gateMode !== null;
   $('gateLogin').disabled = $('gateSignup').disabled = !ready || gateBusy || cloudStarting;
   $('gateCtl').hidden = !!cloudPlayer || gateMode === null;
+  const confirming = gateMode === 'signup';
+  $('gateRetypeRow').hidden = !confirming;
+  $('gateRetype').disabled = !confirming || gateBusy;
+  $('gateRetype').required = confirming;
   $('gateSubmit').disabled = !ready || gateBusy;
   $('gateBack').disabled = gateBusy;
   $('gatePick').hidden = !pick;
@@ -6119,9 +6297,16 @@ function gateShow(msg) {
   else if (gateMode === 'login') note.textContent = 'Enter your name or email and password.';
   else note.textContent = 'Log in or sign up to start.';
 }
+function showGatePassword() {
+  const type = $('gateReveal').checked ? 'text' : 'password';
+  $('gatePass').type = type;
+  $('gateRetype').type = type;
+}
 function chooseGateMode(mode) {
   gateMode = mode;
-  $('gatePass').value = '';
+  $('gatePass').value = $('gateRetype').value = '';
+  $('gateReveal').checked = false;
+  showGatePassword();
   $('gatePass').autocomplete = mode === 'signup' ? 'new-password' : 'current-password';
   $('gateSubmit').textContent = mode === 'signup' ? 'Sign up' : 'Log in';
   gateShow();
@@ -6129,7 +6314,7 @@ function chooseGateMode(mode) {
 }
 function cloudShow(msg) {
   gateShow(msg);
-  const mo = $('m-logout'); if (mo) { mo.hidden = !cloudPlayer; if (cloudPlayer) mo.querySelector('small').textContent = 'Logged in as ' + cloudPlayer.name + '. Your progress is saved online first'; }
+  const mo = $('m-logout'); if (mo) { mo.hidden = !cloudPlayer; if (cloudPlayer) mo.querySelector('small').textContent = isTestPlayer() ? 'Test account. A new login starts over.' : 'Logged in as ' + cloudPlayer.name + '. Your progress is saved online first'; }
   const note = $('cloudNote'); if (!note) return;
   const show = (ctl, out, pick) => { $('cloudCtl').hidden = !ctl; $('cloudOut').hidden = !out; $('cloudPick').hidden = !pick; };
   note.className = '';
@@ -6138,6 +6323,11 @@ function cloudShow(msg) {
   if (CL.state === 'loading') { show(0, 0, 0); note.textContent = 'Connecting…'; return; }
   if (CL.state === 'failed') { show(0, 0, 0); note.textContent = 'Could not reach the save server. Your progress is still kept in this browser. Reload the page to try again.'; return; }
   if (!cloudPlayer) { show(1, 0, 0); note.textContent = msg || 'Log in to keep your progress online and carry on from any device. New here? Pick a name and a password and press Make an account.'; if (msg) note.className = 'warn'; return; }
+  if (isTestPlayer()) {
+    show(0, 1, 0);
+    note.textContent = msg || 'Test progress stays in this tab. Every new login starts a fresh game.';
+    return;
+  }
   if (CL.conflict || CL.ask) {
     const c = CL.conflict || CL.ask; show(0, 1, 1); note.className = 'warn';
     note.textContent = `Logged in as ${cloudPlayer.name}. ` + (CL.conflict ? 'Another device saved newer progress for this account' : 'This account already has progress in the cloud') + (c && c.updatedAt ? ` (saved ${when(c.updatedAt)})` : '') + ', and this device has its own. Which should be kept? The other is replaced.';
@@ -6147,8 +6337,57 @@ function cloudShow(msg) {
   note.textContent = msg || `Logged in as ${cloudPlayer.name}. Your progress is saved online a few seconds after each change.`;
 }
 // Take the cloud copy: it becomes this browser's progress and the game starts again from it.
-function cloudTake(data) { CL.synced = true; CL.conflict = null; CL.ask = null; try { localStorage.setItem('deepsignal.v8', JSON.stringify(data)); } catch (e) { /* storage unavailable */ } erased = true; if (window.__stop) window.__stop(); window.__mount('game'); }
+function remountGame() {
+  erased = true;
+  if (window.__stop) window.__stop();
+  window.__mount('game');
+}
+function cloudTake(data) {
+  CL.synced = true;
+  CL.conflict = null;
+  CL.ask = null;
+  try { localStorage.setItem('deepsignal.v8', JSON.stringify(data)); } catch (e) { /* storage unavailable */ }
+  remountGame();
+}
+function startTestProgress(fresh) {
+  if (fresh) writeTestProgress({});
+  CL.testMode = true;
+  CL.synced = true;
+  CL.conflict = null;
+  CL.ask = null;
+  remountGame();
+}
+const hasNewerReset = data => !!cloudPlayer && data?.resetFor === cloudPlayer.id &&
+  Number.isFinite(data.resetAt) && data.resetAt > (resetFor === cloudPlayer.id ? resetAt : 0);
+
+async function eraseProgress() {
+  if (erasingProgress) return { ok: false };
+  if (CL.testMode) { startTestProgress(true); return { ok: true }; }
+  if (!cloudPlayer && OFF?.account) {
+    return { ok: false, error: 'Open the online game and log in to reset this account.' };
+  }
+  if (!cloudPlayer) {
+    cloudTake({ t: Date.now() });
+    return { ok: true };
+  }
+  if (!cloudOk() || cloudStarting) return { ok: false, error: 'Connect to your account before erasing its progress.' };
+  erasingProgress = true;
+  const playerId = cloudPlayer.id;
+  try {
+    await DeepSignalCloud.flush();
+    if (dead || cloudPlayer?.id !== playerId) return { ok: false, error: 'The signed-in account changed. Try again.' };
+    const now = Math.max(Date.now(), resetAt + 1);
+    const fresh = { t: now, resetAt: now, resetFor: playerId };
+    const result = await DeepSignalCloud.saveNow(fresh, { force: true, playerId });
+    if (result.ok && !dead) cloudTake(fresh);
+    return result;
+  } finally {
+    erasingProgress = false;
+  }
+}
+
 async function cloudPush(force) {
+  if (isTestPlayer()) return cloudShow();
   const r = await DeepSignalCloud.saveNow(cloudData() || {}, { force: !!force });
   if (dead) return;
   if (!r.ok) {
@@ -6170,7 +6409,12 @@ async function cloudPush(force) {
    both copies hold progress they are asked which to keep. Otherwise (a login remembered from an earlier visit) the
    newer copy wins. */
 async function cloudSync(chosen) {
-  if (CL.synced || !cloudPlayer) return cloudShow();
+  if (!cloudPlayer) return cloudShow();
+  if (isTestPlayer()) {
+    if (chosen || !CL.testMode) return startTestProgress(chosen);
+    return cloudShow();
+  }
+  if (CL.synced) return cloudShow();
   const r = await DeepSignalCloud.loadSave(); if (dead) return;
   if (!r.ok) { gateSyncError = r.error; return cloudShow(r.error); }
   gateSyncError = '';
@@ -6179,6 +6423,7 @@ async function cloudSync(chosen) {
     save();
     return cloudPush(false);
   }
+  if (hasNewerReset(r.save.data)) return cloudTake(r.save.data);
   const cloudT = (r.save.data && r.save.data.t) || 0;
   if (cloudT && cloudT === savedAt) { CL.synced = true; return cloudShow(); }      // the same progress on both sides
   if (OFF && OFF.account && cloudPlayer.name === OFF.account && !chosen) {      // an offline copy coming back online
@@ -6206,6 +6451,9 @@ async function cloudAccount(make, gate) {
     return cloudShow(r.error);
   }
   $(pre + 'Pass').value = '';
+  $('gateRetype').value = '';
+  $('gateReveal').checked = false;
+  showGatePassword();
   gateMode = null;
   cloudPlayer = r.player;
   CL.synced = false;
@@ -6220,6 +6468,11 @@ async function cloudStart() {
   cloudPlayer = await DeepSignalCloud.getPlayer();
   if (dead) return;
   cloudStarting = false;
+  if (CL.testMode && !isTestPlayer()) {
+    CL.testMode = false;
+    CL.synced = false;
+    return remountGame();
+  }
   if (OFF && !cloudPlayer && OFF.account) $('cloudName').value = OFF.account;
   if (cloudPlayer && !CL.synced) await cloudSync(false); else cloudShow();
   offlineAsk(); offlineFill();
@@ -6272,7 +6525,7 @@ async function offlineDownload() {
       if (supa && open >= 0) html = html.slice(0, open) + inlineScript(supa, 'ds-supabase') + '\n' + html.slice(open);      // without it, the copy loads the library from the internet once it is back online
     }
     const data = cloudData() || {};
-    const payload = { v: 1, made: Date.now(), account: cloudPlayer ? cloudPlayer.name : OFF ? OFF.account : null, base, save: data };
+    const payload = { v: 1, made: Date.now(), account: CL.testMode ? null : cloudPlayer ? cloudPlayer.name : OFF ? OFF.account : null, base, save: data };
     { const a = html.indexOf(OPEN_OFF), b = a < 0 ? -1 : html.indexOf(END, a); if (b >= 0) html = html.slice(0, a) + html.slice(b + END.length).replace(/^\n/, ''); }      // a copy made from a copy: the old progress comes out
     const mark = '<meta charset="utf-8">';
     html = html.replace(mark, () => mark + '\n' + inlineScript('window.DS_OFFLINE = ' + JSON.stringify(payload).replace(/</g, '\\u003c') + ';', 'ds-offline'));
@@ -6303,7 +6556,7 @@ async function offlineLogin() {
 }
 // The connection came back: catch up with the cloud.
 function onOnline() {
-  if (dead) return;
+  if (dead || erasingProgress) return;
   if (!cloudOk()) return;      // the save-server library is still loading; it starts the cloud saves when it is ready
   if (cloudPlayer) { if (!CL.synced) cloudSync(false); else save(); }      // save() queues an upload of the latest progress
   else offlineAsk();
@@ -6335,7 +6588,7 @@ const tourSteps = id => ({
     { t: 'What each control does', x: "Here are the controls for your first hunt. You can skip at any time." },
     { t: 'How your AI learns', x: "On your first hunt, find the food. The teaching panel opens when you reach it." },
     { at: ['#hudInfo'], t: 'Where you are', x: "See your cavern and move count." },
-    { at: ['#pad'], t: 'Move the animal', x: "Turn and swim with the move buttons. Straight follows the direction you face. Avoid buttons marked “rock.”" },
+    { at: ['#pad'], t: 'Move the animal', x: "Turn and swim with the move buttons. Avoid “rock.” At zero health, your fish recovers with up to two random setbacks." },
     { at: ['#decision'], t: "The AI's prediction", x: "Watch how far away the AI thinks food is and which move it would pick." },
     { at: ['#auto'], t: 'Let AI drive', x: "Let the AI choose the moves. Press Stop the AI to take over." },
     { at: ['#viewGroup'], t: 'Look around', x: "Drag the water to look around. Recenter returns the camera behind the animal." },
@@ -6348,15 +6601,15 @@ const tourSteps = id => ({
     { t: 'Teach your first lesson', x: "You reached food. Teach the AI that it had 0 moves left." },
     { at: ['#b-back', '#b-fwd', '#b-now'], t: 'Rewind', x: "Back and Fwd review earlier turns. Now returns to the latest turn." },
     { at: ['#turnTitle', '#rdTitle', '#readout table'], t: 'The turn you are looking at', x: "Compare what the AI guessed then with what it guesses now." },
-    { at: ['#teachForm label', '#keyT', '#teachBtn'], t: 'Teach', x: "Enter your estimate for the selected turn and press Teach." },
+    { at: ['#teachForm label', '#keyT', '#teachBtn'], t: 'Teach', x: "Pick a turn and type how many moves you think were left to the food. Press Teach to nudge the guess toward that number. Try 0 on the turn you reached food. You can teach the same turn again." },
     { at: ['#undoBtn'], t: 'Undo', x: "Take back the last lesson." },
-    { at: ['#chartTitle', '#chart'], t: 'What the AI said each turn', x: "Solid dots show old guesses. Hollow dots show current guesses. Expand graph gives you more room." },
+    { at: ['#chartTitle', '#chart'], t: 'What the AI said each turn', x: "Solid dots show the original guesses. Hollow dots show the updated guesses. Expand graph opens it full-screen for more precise teaching." },
   ],
   firstEvolution: [
-    { menu: true, at: ['#m-evo'], t: 'Evolution is open', x: "Use spare food and daylight to practise skills in Evolution." },
+    { menu: true, at: ['#m-evo'], t: 'Evolution is open', x: "Practise skills in Evolution using food and time you could spend hunting." },
   ],
   lineTeaching: [
-    { at: ['#chartTitle', '#chart'], t: 'Teach several turns at once', x: "Draw your answers on the chart and press Teach line. Hold Shift to draw straight." },
+    { at: ['#chartTitle', '#chart'], t: 'Teach several turns at once', x: "Draw how many moves were left at each turn. For a direct route, draw a countdown to 0 at the food. Hold Shift to draw straight, then press Teach line to nudge all those guesses at once." },
   ],
   more: [
     { t: 'Three caverns found', x: "You can now see the network and test your AI." },
@@ -6418,39 +6671,113 @@ function tourCheck() {
 }
 
 let tourAt = -1;
+// Pick the nearest position that fits inside the viewport and clears the visible controls.
+function calloutPosition(target, obstacles, width, height, vw, vh) {
+  const edge = 8, gap = 9;
+  if (width > vw - edge * 2 || height > vh - edge * 2) return null;
+  const overlaps = (x, y, r) => x < r.r + gap && x + width > r.l - gap && y < r.b + gap && y + height > r.t - gap;
+  const xs = [target.l, target.r - width, (target.l + target.r - width) / 2, edge, vw - width - edge];
+  const ys = [target.t, target.b - height, (target.t + target.b - height) / 2, edge, vh - height - edge];
+  for (const r of [target, ...obstacles]) {
+    xs.push(r.l - width - gap, r.r + gap);
+    ys.push(r.t - height - gap, r.b + gap);
+  }
+  let best = null;
+  for (const left of xs) for (const top of ys) {
+    const x = clamp(left, edge, vw - width - edge), y = clamp(top, edge, vh - height - edge);
+    if ([target, ...obstacles].some(r => overlaps(x, y, r))) continue;
+    const dist = Math.hypot(Math.max(target.l - x - width, x - target.r, 0),
+      Math.max(target.t - y - height, y - target.b, 0));
+    const score = dist + Math.hypot(x + width / 2 - (target.l + target.r) / 2,
+      y + height / 2 - (target.t + target.b) / 2) * 0.2;
+    if (!best || score < best.score) best = { x, y, score };
+  }
+  return best;
+}
+
+function tourTargets(step) {
+  return (step.at || []).map(sel => document.querySelector(sel)).filter(el => el?.getClientRects().length);
+}
+
+function tourTargetBounds(elements, vw, vh) {
+  let bounds = null;
+  for (const el of elements) {
+    const box = el.getBoundingClientRect(), clip = el.closest('#panel,.dlg')?.getBoundingClientRect();
+    const margin = el.matches('[data-k]') && keysOn ? 11 : 2;
+    const r = { l: Math.max(0, clip?.left ?? 0, box.left - 2), t: Math.max(0, clip?.top ?? 0, box.top - margin),
+      r: Math.min(vw, clip?.right ?? vw, box.right + (margin === 11 ? 5 : 2)), b: Math.min(vh, clip?.bottom ?? vh, box.bottom + 2) };
+    if (r.l >= r.r || r.t >= r.b) continue;
+    bounds = bounds ? { l: Math.min(bounds.l, r.l), t: Math.min(bounds.t, r.t), r: Math.max(bounds.r, r.r), b: Math.max(bounds.b, r.b) } : r;
+  }
+  return bounds;
+}
+
 function tourPlace() {
   if (tourAt < 0) return;
-  const step = TOUR[tourAt], spot = $('tourSpot'), card = $('tourCard'), vw = window.innerWidth, vh = window.innerHeight;
-  let r = null;
-  for (const sel of step.at || []) {
-    const el = document.querySelector(sel); if (!el || !el.getClientRects().length) continue;
-    const b = el.getBoundingClientRect();
-    r = r ? { l: Math.min(r.l, b.left), t: Math.min(r.t, b.top), r: Math.max(r.r, b.right), b: Math.max(r.b, b.bottom) } : { l: b.left, t: b.top, r: b.right, b: b.bottom };
+  const step = TOUR[tourAt], spot = $('tourSpot'), card = $('tourCard');
+  const vw = document.documentElement.clientWidth, vh = window.innerHeight;
+  const elements = tourTargets(step);
+  const bodyStyle = document.body.style;
+  const docked = !!bodyStyle.getPropertyValue('--tour-dock');
+  let r = tourTargetBounds(elements, vw, vh);
+  const obstacles = tourTargets({ at: ['#decision', '#hud', '#controls', '#menu', '#foundCard',
+    '#panel', '#menuDlg.open .card', '#mapBox', '#chalBar'] })
+    .map(el => tourTargetBounds([el], vw, vh)).filter(Boolean);
+  const center = { l: vw / 2, t: 8 - 9, r: vw / 2, b: 8 - 9 };
+  let at = !docked && (!elements.length || r)
+    ? calloutPosition(r || center, obstacles, card.offsetWidth, card.offsetHeight, vw, vh) : null;
+  if (!at) {
+    // Tight layouts get a reserved row so the tooltip cannot conceal the highlighted control.
+    card.style.maxHeight = Math.max(70, Math.floor(vh * 0.48)) + 'px';
+    bodyStyle.setProperty('--tour-dock', Math.min(vh - 12, card.offsetHeight + 16) + 'px');
+    if ((!docked || !r) && elements.length) elements[0].scrollIntoView({ block: 'center' });
+    r = tourTargetBounds(elements, vw, vh);
+    const dockHeight = parseFloat(bodyStyle.getPropertyValue('--tour-dock'));
+    if (r) { r.t = Math.max(dockHeight, r.t); if (r.t >= r.b) r = null; }
+    at = { x: r ? clamp(r.l, 8, Math.max(8, vw - card.offsetWidth - 8)) : Math.max(8, (vw - card.offsetWidth) / 2), y: 8 };
   }
-  const cw = card.offsetWidth, ch = card.offsetHeight, gap = 14;
-  let x, y;
-  if (!r) { spot.className = 'none'; spot.style.left = vw / 2 + 'px'; spot.style.top = vh / 2 + 'px'; spot.style.width = '0px'; spot.style.height = '0px'; x = (vw - cw) / 2; y = (vh - ch) / 2; }
-  else {
-    const pad = 16; r = { l: r.l - pad, t: r.t - pad, r: r.r + pad, b: r.b + pad };
-    spot.className = ''; spot.style.left = r.l + 'px'; spot.style.top = r.t + 'px'; spot.style.width = (r.r - r.l) + 'px'; spot.style.height = (r.b - r.t) + 'px';
-    // put the card wherever there is room: left of the control, right of it, below it, then above it
-    if (r.l - gap - cw >= 8) { x = r.l - gap - cw; y = r.t; }
-    else if (r.r + gap + cw <= vw - 8) { x = r.r + gap; y = r.t; }
-    else if (r.b + gap + ch <= vh - 8) { x = r.l; y = r.b + gap; }
-    else { x = r.l; y = r.t - gap - ch; }
+  spot.className = r ? '' : 'none';
+  spot.style.left = (r?.l ?? vw / 2) + 'px';
+  spot.style.top = (r?.t ?? vh / 2) + 'px';
+  spot.style.width = (r ? r.r - r.l : 0) + 'px';
+  spot.style.height = (r ? r.b - r.t : 0) + 'px';
+  card.style.left = at.x + 'px';
+  card.style.top = at.y + 'px';
+}
+
+function resetTourDock() {
+  document.body.style.removeProperty('--tour-dock');
+  $('tourCard').style.maxHeight = '';
+}
+
+function tourKeyHints(step) {
+  const keys = new Set();
+  if (keysOn) for (const el of tourTargets(step)) {
+    for (const control of [el, ...el.querySelectorAll('[data-k],[data-key]')]) {
+      const key = control.dataset.k || control.dataset.key;
+      if (key && control.getClientRects().length) keys.add(key);
+    }
   }
-  card.style.left = clamp(x, 8, Math.max(8, vw - cw - 8)) + 'px'; card.style.top = clamp(y, 8, Math.max(8, vh - ch - 8)) + 'px';
+  const row = $('tourKeys');
+  row.replaceChildren(...[...keys].map(key => {
+    const badge = document.createElement('kbd');
+    badge.textContent = key;
+    return badge;
+  }));
 }
 function tourShow(i) {
+  resetTourDock();
   tourAt = i; const step = TOUR[i];
   if (step.menu) openDlg('menuDlg'); else closeDlg('menuDlg');
   $('tourStep').textContent = `Step ${i + 1} of ${TOUR.length}`; $('tourTitle').textContent = step.t; $('tourText').textContent = step.x;
   $('tourBack').disabled = i === 0; $('tourNext').textContent = i === TOUR.length - 1 ? 'Start hunting' : 'Next'; $('tourSkip').style.visibility = i === TOUR.length - 1 ? 'hidden' : 'visible';
-  const first = step.at && document.querySelector(step.at[0]); if (first && first.scrollIntoView) first.scrollIntoView({ block: 'nearest' });
-  tourPlace(); $('tourNext').focus();
+  const first = tourTargets(step)[0];
+  if (first) first.scrollIntoView({ block: 'nearest' });
+  tourKeyHints(step);
+  tourPlace(); $('tourNext').focus({ preventScroll: true });
 }
-function tourStart(onlyNew) { if (S) { S.auto = false; clearTimeout(autoTimer); } TOUR = tourList(!!onlyNew); if (!TOUR.length) return; $('tour').hidden = false; tourShow(0); }
-function tourEnd() { tourAt = -1; closeDlg('menuDlg'); $('tour').hidden = true; tourDone = true; for (const id of TOUR_IDS) tourSeen()[id] = true; save(); setTimeout(tourCheck, 400); }
+function tourStart(onlyNew) { if (S) { S.auto = false; clearTimeout(autoTimer); } TOUR = tourList(!!onlyNew); if (!TOUR.length) return; document.body.classList.add('touring'); $('tour').hidden = false; tourShow(0); }
+function tourEnd() { tourAt = -1; resetTourDock(); document.body.classList.remove('touring'); closeDlg('menuDlg'); $('tour').hidden = true; tourDone = true; for (const id of TOUR_IDS) tourSeen()[id] = true; save(); setTimeout(tourCheck, 400); }
 
 /* ---------- wiring ---------- */
 function boot() {
@@ -6499,17 +6826,55 @@ function boot() {
   // choosing anything in the menu closes it (a first press of Restart mid-dive only arms it, so the menu stays for the second)
   $('menuList').addEventListener('click', ev => { const b = ev.target.closest('button'); if (b && !(b.id === 'm-restart' && b.classList.contains('armed'))) closeDlg('menuDlg'); });
   $('caveSel').addEventListener('change', () => closeDlg('menuDlg'));
-  $('m-settings').addEventListener('click', () => openDlg('setDlg')); $('setClose').addEventListener('click', () => closeDlg('setDlg'));
+  const openSettings = () => {
+    $('fishName').value = botName;
+    $('fishNameNote').textContent = '';
+    $('eraseNote').textContent = '';
+    $('eraseConfirm').hidden = true;
+    $('setErase').hidden = false;
+    $('eraseScope').textContent = CL.testMode
+      ? 'Restart this test session and replay the tour.'
+      : 'Permanently reset the saved game, including training, unlocks and tour history. Your login stays the same.';
+    openDlg('setDlg');
+  };
+  $('m-settings').addEventListener('click', openSettings);
+  $('setClose').addEventListener('click', () => closeDlg('setDlg'));
+  $('renameFish').addEventListener('submit', e => {
+    e.preventDefault();
+    if (erasingProgress) return;
+    const field = $('fishName'), name = field.value.trim().slice(0, 24);
+    if (!name) { $('fishNameNote').textContent = 'Enter a name for your fish.'; field.focus(); return; }
+    botName = name;
+    field.value = $('botName').value = $('exportName').value = name;
+    save();
+    refreshExport();
+    $('fishNameNote').textContent = 'Fish name saved.';
+  });
   $('setKeys').addEventListener('click', () => { keysOn = !keysOn; save(); applySettings(); });
   $('setLife').addEventListener('click', () => { lifeOn = !lifeOn; save(); applySettings(); });
   $('setMotion').addEventListener('click', () => { setMotion(!motionOn); save(); applySettings(); });
   $('setTour').addEventListener('click', () => { closeDlg('setDlg'); tourStart(); });
-  let eraseArmed = 0;
   $('setErase').addEventListener('click', () => {
-    if (Date.now() - eraseArmed > 3000) { eraseArmed = Date.now(); $('setErase').textContent = 'Sure?'; setTimeout(() => { if (!dead) $('setErase').textContent = 'Erase'; }, 3000); return; }
-    if (cloudOk() && cloudPlayer) { CL.synced = false; CL.conflict = null; CL.ask = null; DeepSignalCloud.logOut(); }      // the cloud copy is kept; logging in again brings it back
-    erased = true; try { localStorage.removeItem('deepsignal.v8'); localStorage.removeItem('deepsignal.v7'); } catch (e) { /* storage unavailable */ }
-    if (window.__stop) window.__stop(); window.__mount('game');      // start the game afresh
+    $('eraseConfirm').hidden = false;
+    $('setErase').hidden = true;
+    $('eraseNote').textContent = '';
+    $('eraseCancel').focus();
+  });
+  $('eraseCancel').addEventListener('click', () => {
+    $('eraseConfirm').hidden = true;
+    $('setErase').hidden = false;
+    $('eraseNote').textContent = '';
+    $('setErase').focus();
+  });
+  $('eraseYes').addEventListener('click', async () => {
+    if (erasingProgress) return;
+    const buttons = [...$('setDlg').querySelectorAll('button:not(:disabled)')];
+    for (const button of buttons) button.disabled = true;
+    $('eraseNote').textContent = 'Erasing progress…';
+    const result = await eraseProgress();
+    if (dead) return;
+    for (const button of buttons) button.disabled = false;
+    $('eraseNote').textContent = result.error || 'Could not erase progress. Try again.';
   });
   const openBp = () => { closeDlg('introDlg'); fillBp(); openDlg('bpDlg'); };
   $('m-bp').addEventListener('click', openBp); $('bpOpen').addEventListener('click', () => { started = true; $('startBtn').textContent = 'Back to the hunt'; openBp(); }); $('bpClose').addEventListener('click', () => closeDlg('bpDlg'));
@@ -6679,7 +7044,7 @@ function boot() {
     pushUndo();
     glideTo(next, myW.slice());
     spend(1);
-    $('teachNote').textContent = Math.abs(got - cur) < 0.3 * rate * Math.abs(want - cur) ? `The AI cannot move turn ${k} any further: its connections are at their limits.` : `Turn ${k} moved from ${fm(cur)} to ${fm(got)}, ${Math.round(rate * 100)}% of the way to ${fm(want)}. Other turns shifted too.`;
+    $('teachNote').textContent = Math.abs(got - cur) < 0.3 * rate * Math.abs(want - cur) ? `The AI cannot move turn ${k} any further: its connections are at their limits.` : `Turn ${k} moved from ${fm(cur)} to ${fm(got)}, a nudge toward ${fm(want)}. Other guesses may shift too.`;
     flash($('rdNow'), 'flash');
   }
   /* Teach line: every turn on the line the student drew gets one ordinary number lesson, from the last turn back to the
@@ -6694,7 +7059,7 @@ function boot() {
     const rate = lessonRate(), before = gap(myW); let w = myW.slice();
     for (const k of todo) { const x = S.hist[k].x, cur = Core.forward(w, x).y; w = Core.teach(w, x, cur + rate * (tg[k] - cur)); }
     pushUndo(); glideTo(w, myW.slice()); spend(todo.length);
-    note.textContent = `Taught ${todo.length} turn${todo.length === 1 ? '' : 's'} on your line, each ${Math.round(rate * 100)}% of the way. The gap between the AI and your line went from ${fm(before)} to ${fm(gap(w))} moves on average. Press Teach line again to close it further.`;
+    note.textContent = `Taught ${todo.length} turn${todo.length === 1 ? '' : 's'} on your line, nudging its guesses toward your line. The gap between the AI and your line went from ${fm(before)} to ${fm(gap(w))} moves on average. Press Teach line again to close it further.`;
   }
   function clearLine() { if (!S || !Object.keys(S.targets).length) return; S.targets = {}; $('teachNote').textContent = 'Line cleared.'; refreshAll(); }
   $('lineTeach').addEventListener('click', doTeachLine); $('lineClear').addEventListener('click', clearLine);
@@ -6741,6 +7106,12 @@ function boot() {
   showStep();
   $('stepSize').addEventListener('input', () => { stepRate = clamp(+$('stepSize').value / 100, 0.1, 0.5); showStep(); save(); });
   $('stepSize').addEventListener('change', () => $('stepSize').blur());
+  $('foundToggle').addEventListener('click', () => {
+    const minimized = !$('foundCard').hasAttribute('data-collapsed');
+    dockMeal(minimized);
+    $('foundToggle').focus();
+    if (minimized) $('foundToggle').scrollIntoView({ block: 'nearest' });
+  });
   $('f-next').addEventListener('click', () => {
     if (chal) return;
     if (S.kind === 'journey') { nextHunt(); return; }
@@ -6760,7 +7131,9 @@ function boot() {
   $('tourNext').addEventListener('click', () => { if (tourAt >= TOUR.length - 1) tourEnd(); else tourShow(tourAt + 1); });
   $('tourBack').addEventListener('click', () => { if (tourAt > 0) tourShow(tourAt - 1); });
   $('tourSkip').addEventListener('click', tourEnd);
-  window.addEventListener('resize', tourPlace, { signal: ctl.signal });
+  window.addEventListener('resize', () => {
+    if (tourAt >= 0) { resetTourDock(); tourPlace(); }
+  }, { signal: ctl.signal });
   $('botName').addEventListener('keydown', e => { if (e.key === 'Enter') $('startBtn').click(); });
   $('m-help').addEventListener('click', () => openDlg('helpDlg'));
   $('m-export').addEventListener('click', () => { $('exportName').value = botName; refreshExport(); openDlg('exportDlg'); });
@@ -6812,6 +7185,7 @@ function boot() {
   const KEYS = { w: 'up', arrowup: 'up', s: 'down', arrowdown: 'down', a: 'left', arrowleft: 'left', d: 'right', arrowright: 'right', ' ': 'straight', enter: 'straight' };
   window.addEventListener('keydown', e => {
     const tag = (e.target.tagName || '').toLowerCase();
+    if (erasingProgress) { if (e.key === 'Escape') e.preventDefault(); return; }
     if ($('chartDlg').open || $('loginDlg').classList.contains('open')) return;
     if (tourAt >= 0) {      // during the tour the keyboard steps through it and never moves the sub
       if (e.key === 'Escape') tourEnd(); else if (e.key === 'ArrowRight') $('tourNext').click(); else if (e.key === 'ArrowLeft') $('tourBack').click();
@@ -6839,7 +7213,7 @@ function boot() {
       3: doTeachLine, 4: clearLine, 5: () => { if (menuOk('m-routes')) openRoutes(S.idx); }, 6: () => { if (menuOk('m-chal')) openChal(); }, 7: () => { if (chal || menuOk('m-routes')) tryNow(); },
       h: () => openDlg('helpDlg'), '-': () => { if (menuOk('m-evo')) openEvo(); }, "'": () => { if (menuOk('m-senses')) openSenses(); }, '=': simulateNow, '{': () => { if (driveSettingReady('curiosity')) setCurio(J.curio - 0.05); }, '}': () => { if (driveSettingReady('curiosity')) setCurio(J.curio + 0.05); }, x: () => { if (menuOk('m-export')) $('m-export').click(); }, l: () => { if (!menuOk('caveWrap') || chalBlocks()) return; openMenu(); $('caveSel').focus(); }, o: () => { if (menuOk('m-race')) openRace(); }, k: () => { if (menuOk('m-skins')) $('m-skins').click(); },
       1: () => setNetMode('dist'), 2: () => { if (steerOpen()) setNetMode('steer'); }, v: () => { if (advancedOpen()) $('advBtn').click(); },
-      p: () => openDlg('setDlg'), i: () => { if (menuOk('m-test')) openTest(); }, ';': openCredit, y: () => { if (menuOk('m-host')) host(); }, 8: () => { if (menuOk('m-log')) openLog(); }, '/': () => { if (menuOk('m-bp')) openBp(); }, 9: () => { if (unlocked) openDlg('guideDlg'); }, 0: () => { if (unlocked2) openLab(); }, f: () => doSteer(1), j: () => doSteer(-1), '`': () => { if (menuOk('m-sleep')) openSleep(); }, '\\': () => { if (percOn()) setView3(); }, '#': () => { if (menuOk('m-memory')) openMemory(); },
+      p: openSettings, i: () => { if (menuOk('m-test')) openTest(); }, ';': openCredit, y: () => { if (menuOk('m-host')) host(); }, 8: () => { if (menuOk('m-log')) openLog(); }, '/': () => { if (menuOk('m-bp')) openBp(); }, 9: () => { if (unlocked) openDlg('guideDlg'); }, 0: () => { if (unlocked2) openLab(); }, f: () => doSteer(1), j: () => doSteer(-1), '`': () => { if (menuOk('m-sleep')) openSleep(); }, '\\': () => { if (percOn()) setView3(); }, '#': () => { if (menuOk('m-memory')) openMemory(); },
       m: () => { if (has('test1')) $('mapBtn').click(); }, g: () => $('auto').click(),
       ',': () => { if (driveSettingReady('explore')) setExplore(exploreRate - 0.05); }, '.': () => { if (driveSettingReady('explore')) setExplore(exploreRate + 0.05); },
       '[': () => { if (driveSettingReady('speed')) setSpeed(SPEEDS[Math.max(0, SPEEDS.indexOf(autoSpeed) - 1)]); }, ']': () => { if (driveSettingReady('speed')) setSpeed(SPEEDS[Math.min(SPEEDS.length - 1, SPEEDS.indexOf(autoSpeed) + 1)]); },
@@ -6850,8 +7224,14 @@ function boot() {
   $('gateLogin').addEventListener('click', () => chooseGateMode('login'));
   $('gateSignup').addEventListener('click', () => chooseGateMode('signup'));
   $('gateBack').addEventListener('click', () => chooseGateMode(null));
+  $('gateReveal').addEventListener('change', showGatePassword);
   $('gateCtl').addEventListener('submit', e => {
     e.preventDefault();
+    if (gateMode === 'signup' && $('gateRetype').value !== $('gatePass').value) {
+      gateShow('The two passwords must match.');
+      $('gateRetype').focus();
+      return;
+    }
     if (gateMode) cloudAccount(gateMode === 'signup', true);
   });
   $('gateRetry').addEventListener('click', async () => {
@@ -6880,6 +7260,11 @@ function boot() {
     CL.conflict = null;
     CL.ask = null;
     gateSyncError = '';
+    if (CL.testMode) {
+      writeTestProgress({});
+      CL.testMode = false;
+      return remountGame();
+    }
     closeDlg('setDlg');
     cloudShow('Logged out. Log in or sign up to start.');
   });
@@ -6903,7 +7288,8 @@ const mirrors = ['https://cdn.jsdelivr.net/npm/three@0.128.0/build/three.min.js'
   const s = document.createElement('script'); s.src = mirrors.shift(); s.onload = boot; s.onerror = load; document.head.appendChild(s);
 })();
 return function stop() {
-  dead = true; clearTimeout(autoTimer); race = null; labRun = null; RV.anim = null; ctl.abort(); document.body.classList.remove('chal', 'sl'); document.body.classList.remove('adv', 'onland');
+  dead = true; clearTimeout(autoTimer); race = null; labRun = null; RV.anim = null; ctl.abort(); document.body.classList.remove('chal', 'sl'); document.body.classList.remove('adv', 'onland', 'touring');
+  document.body.style.removeProperty('--tour-dock');
   try { renderer.dispose(); renderer.forceContextLoss(); } catch (e) { /* 3D never started */ }
 };
 })(); };
