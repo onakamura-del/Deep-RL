@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Deep Signal</title>
-<meta name="claude:search" content="Deep Signal is a classroom game about training a tiny AI with TD learning. You pilot a submarine through a murky 3D cavern to find a beacon while two small neural networks work beside you: one predicts how many moves are left, the other picks the next move. You rewind to past turns, teach the networks, race your AI against bots to unlock submarine skins, and export it as a code. The same page also holds the class competition scoreboard that collects and races everyone's AIs.">
+<meta name="claude:search" content="Deep Signal is a classroom game about training a tiny AI with TD learning, set in the evolution of the first animals. You are the brain of an early eel-like animal hunting in a murky 3D cave system. Its small neural networks predict how far food is and which way to go; you rewind past turns and teach them. Each meal opens more of the caves, food and time go into evolving skills, and tests unlock affect, recognition, an inner map, warm blood and, on land, simulation.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@500;600;700&family=IBM+Plex+Sans:wght@400;500;600&display=swap" rel="stylesheet">
 </head>
@@ -40,6 +40,13 @@ h1,h2,h3{font-family:var(--display);margin:0;text-wrap:balance}
 #view.drag{cursor:grabbing}
 #hud{position:absolute;left:12px;top:10px;font:600 12px var(--display);color:var(--muted);letter-spacing:.05em;text-transform:uppercase;line-height:1.6;text-shadow:0 1px 3px #000}
 #hud b{color:var(--ink)}
+#hud button.mini{pointer-events:auto;font:600 10px var(--display);padding:1px 7px;margin-left:6px;min-height:0;border-radius:5px;text-transform:none;letter-spacing:.02em;cursor:pointer}
+#hud button.mini[data-k]::after{display:none}
+.warn{color:#ffb27a}
+.memList{max-height:170px;overflow-y:auto;font-size:12px;line-height:1.5;border:1px solid rgba(150,196,192,.2);border-radius:6px;padding:5px 8px;background:rgba(3,15,19,.35)}
+#slReel,#predCv{width:100%;height:190px;display:block;margin:4px 0 8px;border-radius:8px;background:#04141a}
+#cfRow{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin:6px 0;font-size:12.5px;color:#ffcf9a}
+#cfRow[hidden]{display:none}
 #menuList [hidden]{display:none!important}
 #menuList{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:12px 0}
 #menuList button,#menuList .cell{position:relative;text-align:left;padding:9px 34px 9px 12px;text-transform:none;letter-spacing:.01em;line-height:1.3;border:1px solid var(--line);border-radius:6px;background:var(--raise)}
@@ -121,6 +128,8 @@ body:not(.open2) #steerRow,body:not(.open2) #netTabs,body:not(.open2) #dirRow,bo
 .advOnly{display:none!important}
 body.adv .advOnly{display:flex!important}
 #handsOff.multi{display:flex!important}
+body.g-step #stepRow,body.g-dir #dirRow{display:flex!important}
+#pad button.rock{opacity:.6;border-style:dashed;background:#0f3036}
 #crWhy summary{cursor:pointer;color:var(--sonar);font-size:13px;margin-bottom:4px}#crWhy p{font-size:13px;margin:0 0 6px;max-width:none}
 #crBody{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.3fr);gap:10px;margin-top:8px}
 #crMap,#crChart{display:block;width:100%;height:230px;background:#041216;border:1px solid var(--line);border-radius:8px}
@@ -253,15 +262,15 @@ body.sl #weightsBox{display:flex!important}
 </style>
 <main id="stage">
   <canvas id="view" aria-label="Third-person view of the animal in the cavern"></canvas>
-  <div id="hud"><div id="hudInfo"><div id="hudLevel"></div><div>Moves <b id="hudMoves" class="num">0</b> · Facing <b id="hudFace">north</b></div><div>Depth <b id="hudDepth" class="num">240 m</b></div><div id="hudRank"></div><div id="hudTest" hidden></div><div id="hudEvo"></div></div></div>
+  <div id="hud"><div id="hudInfo"><div id="hudLevel"></div><div>Moves <b id="hudMoves" class="num">0</b><span id="hudFaceWrap" hidden> · Facing <b id="hudFace">north</b></span></div><div id="hudDepthRow" hidden>Depth <b id="hudDepth" class="num">240 m</b></div><div id="hudRank"></div><div id="hudTest" hidden></div><div id="hudEvo"></div></div></div>
   <div id="mapBox" hidden><canvas id="map3d" aria-label="A 3D map of the parts of the cavern the animal has been through. Drag to turn it."></canvas><div class="cap">Drag to turn · double click to reset · N points north · only what the animal has been next to is shown</div></div>
   <div id="chalBar" hidden><div class="tag" id="chalKind"></div><b id="chalName"></b><div id="chalGoal"></div><div id="chalUsed" role="status"></div><div class="row"><button class="primary" id="chalCheck" type="button" data-k="7">Check</button><button id="chalAgain" type="button">Start over</button><button id="chalQuit" type="button">Back to my AI</button></div></div>
   <div id="menu"><button id="menuBtn" type="button" data-k="Esc">Menu</button></div>
   <div id="decision">
-    <div class="tag">AI's call this turn · locked until your next move</div>
+    <div class="tag" title="This is what the AI predicted at the moment it decided. It is kept as it was, so you can compare it with what the AI says after you teach it.">The AI's prediction this turn · kept to compare</div>
     <div class="big"><span class="num" id="decDist">0</span> moves left → <span id="decMove">STRAIGHT</span></div>
     <div class="why" id="decWhy"></div>
-    <div class="live">The weights now say <b class="num" id="liveDist">0</b> moves left → <b id="liveMove">STRAIGHT</b> <span id="liveWhere">for this spot</span></div>
+    <div class="live">The AI now says <b class="num" id="liveDist">0</b> moves left → <b id="liveMove">STRAIGHT</b> <span id="liveWhere">for this spot</span></div>
   </div>
   <div id="banner"></div>
   <div id="toast" role="status" hidden><b id="toastTitle"></b><span id="toastText"></span></div>
@@ -366,12 +375,12 @@ body:not(.adv) .legend{font-size:10.5px}
   <div id="readout">
     <div class="t" id="rdTitle"></div>
     <table>
-      <tr><th></th><th>AI said then</th><th>Weights now say</th></tr>
+      <tr><th></th><th>AI said then</th><th>AI now says</th></tr>
       <tr><td id="rdThis">This turn</td><td class="num" id="rdSaid"></td><td class="num" id="rdNow"></td></tr>
       <tr><td id="rdNext">Next turn</td><td class="num" id="rdNextSaid"></td><td class="num" id="rdNextNow"></td></tr>
     </table>
     <div id="teachForm">
-      <label for="teachVal">This turn should say</label>
+      <label for="teachVal" id="teachLabel">This turn should say</label>
       <span data-k="T" id="keyT"><input type="number" id="teachVal" min="0" max="60" step="0.1" inputmode="decimal" aria-label="Moves left the AI should answer on this turn" title="Moves left"></span>
       <button class="primary" id="teachBtn" type="button" data-k="↵">Teach</button>
       <button id="undoBtn" type="button" disabled data-k="Z">Undo</button>
@@ -384,16 +393,17 @@ body:not(.adv) .legend{font-size:10.5px}
       </span>
     </div>
     <div id="stepRow" class="advOnly">
-      <label for="stepSize">Number lesson step</label>
+      <label for="stepSize" title="How far one press of Teach moves the AI toward your number">Teaching strength</label>
       <input type="range" id="stepSize" min="10" max="50" step="5" value="30">
       <span class="num" id="stepVal">30%</span>
       <span class="note">per press</span>
     </div>
+    <div id="cfRow" hidden><span id="cfText"></span><button type="button" id="cfBtn" title="Teach the steering net the move that would have been better, instead of the one taken">Learn from what it could have done</button></div>
     <div class="note" id="teachNote"></div>
   </div>
   <h2 id="chartTitle"><span>What the AI said each turn</span><span id="lineBtns"><button id="lineTeach" type="button" data-k="3" disabled title="Teach every turn on your line once">Teach line</button><button id="lineClear" type="button" data-k="4" disabled title="Rub your line out">Clear</button></span></h2>
   <canvas id="chart" aria-label="Chart of predicted moves left for each turn of this hunt"></canvas>
-  <div class="legend"><span><i class="k-said"></i>AI said then</span><span><i class="k-now"></i>Weights now say</span><span><i class="k-line"></i>Your line: drag on the chart</span><span class="k-judged"><b style="color:var(--sonar)">▲</b><b style="color:var(--neg)">▼</b> judged: reinforced / not</span></div>
+  <div class="legend"><span><i class="k-said"></i>AI said then</span><span><i class="k-now"></i>AI now says</span><span><i class="k-line"></i>Your line: drag on the chart</span><span class="k-judged"><b style="color:var(--sonar)">▲</b><b style="color:var(--neg)">▼</b> judged: reinforced / not</span></div>
   <div id="weightsBox" class="advOnly">
     <h2>Weights into <select id="neuronSel" aria-label="Choose a neuron"></select> <span><button id="resetBtn" type="button">Reset all</button></span></h2>
     <p class="note" style="margin:0">Click a neuron in the diagram to choose it. Each slider is one link coming into that neuron. Changing a steering weight by hand starts its lesson list afresh.</p>
@@ -427,9 +437,10 @@ textarea{width:100%;font-family:ui-monospace,Menlo,Consolas,monospace;font-size:
   <div class="card">
     <h1 id="introTitle">Deep Signal</h1>
     <p>More than half a billion years ago, the first animals hunted in the dark. You are the brain of one of them, deep in a cave under the sea. Find food, and train a small AI to find it without you. Over many meals, your animal evolves: a better body, better senses, a bigger brain, and in the end a way onto land.</p>
+    <p>Your animal's brain is a small AI. Every turn it predicts two things: the <b>distance</b> to food (how many moves away) and the <b>direction</b> to go. At first it guesses badly. You teach it: after a hunt, go back over the turns and tell it what it should have said. The better it predicts, the better it hunts on its own.</p>
     <p class="note">Tips appear as you go, one at a time, right when you need them. The whole guide is always under <b>Menu → How to play</b> (key <kbd>H</kbd>).</p>
     <p class="note" id="carryNote" hidden></p>
-<div class="field"><label for="botName">Name your AI</label><input type="text" id="botName" maxlength="24" placeholder="e.g. Pikaia"><button class="primary" id="startBtn" type="button">Start the hunt</button><button id="tourBtn" type="button">Take the tour</button></div>
+<div class="field"><label for="botName">Name your animal</label><input type="text" id="botName" maxlength="24" placeholder="e.g. Pikaia"><button class="primary" id="startBtn" type="button">Start the hunt</button><button id="tourBtn" type="button">Show me what each control does</button></div>
     <p class="note" id="loadNote"></p>
   </div>
 </div>
@@ -498,7 +509,9 @@ textarea{width:100%;font-family:ui-monospace,Menlo,Consolas,monospace;font-size:
     <div id="menuList">
       <button id="m-help" type="button" data-k="H"><b>How to play</b><small>The rules, the four signals and every key</small></button>
       <button id="m-evo" type="button" data-k="-"><b>Evolution</b><small id="m-evo-note">Skills, practice, the brain and the body</small></button>
-      <button id="m-senses" type="button" data-k="'"><b>Senses lab</b><small id="m-senses-note">Teach smell and affect, and recognising things</small></button>
+      <button id="m-senses" type="button" data-k="'"><b>Senses lab</b><small id="m-senses-note">Teach smell and affect, recognising things, and see the prediction net</small></button>
+      <button id="m-sleep" type="button" data-k="`"><b>Sleep</b><small>Bring the brain back into balance and replay the day</small></button>
+      <button id="m-memory" type="button" data-k="#"><b>Memory</b><small>The day's logbook and the long-term one</small></button>
       <button id="m-test" type="button" data-k="I"><b>Tests and diagnostics</b><small id="m-test-note">Pass the test to unlock the steering net</small></button>
       <button id="m-guide" type="button" data-k="9"><b>Steering guide</b><small id="m-guide-note">Locked: pass the test first</small></button>
       <button id="m-credit" type="button" data-k=";"><b>Credit assignment</b><small id="m-credit-note">Locked: pass the test first</small></button>
@@ -512,7 +525,7 @@ textarea{width:100%;font-family:ui-monospace,Menlo,Consolas,monospace;font-size:
       <button id="m-export" type="button" data-k="X"><b>Export / import AI</b><small>Send it to the competition, or load a code</small></button>
       <button id="m-restart" type="button" data-k="B"><b>Restart cavern</b><small>Start this cavern again. Your AI keeps what it learned</small></button>
       <button id="m-offline" type="button"><b>Offline play</b><small>Download the game and your progress to play with no internet</small></button>
-      <button id="m-settings" type="button" data-k="P"><b>Settings</b><small>Key hints, sea life, motion, advanced controls</small></button>
+      <button id="m-settings" type="button" data-k="P"><b>Settings</b><small>Shortcut hints, sea life, motion, advanced controls</small></button>
       <div class="cell" id="caveWrap" data-k="L"><b>Cavern</b><select id="caveSel" aria-label="Choose a cavern"></select></div>
       <button id="m-logout" type="button" hidden><b>Log out</b><small>Logged in</small></button>
       <button id="m-host" type="button" data-k="Y"><b>Host a competition</b><small>For the teacher: opens the class scoreboard, which collects everyone's AIs with a room code and races them</small></button>
@@ -538,7 +551,7 @@ textarea{width:100%;font-family:ui-monospace,Menlo,Consolas,monospace;font-size:
   <div class="card" style="width:min(520px,100%)">
     <h2 id="setTitle">Settings</h2>
     <div class="setRow"><div><b>Advanced controls</b><span>Weight sliders, the map, "Let AI drive", the lesson step size and, once the test is passed, telling the steering net which way it should have gone.</span></div><button id="advBtn" type="button" aria-pressed="false" data-k="V">Off</button></div>
-    <div class="setRow"><div><b>Key hints</b><span>The small caps on the buttons that show which key does the same thing. The keys work either way.</span></div><button id="setKeys" type="button" aria-pressed="true">On</button></div>
+    <div class="setRow"><div><b>Shortcut hints</b><span>The small caps on the buttons that show which keyboard shortcut does the same thing. The shortcuts work either way.</span></div><button id="setKeys" type="button" aria-pressed="true">On</button></div>
     <div class="setRow"><div><b>Sea life</b><span>Fish, jellyfish, kelp and coral. Decoration only; turn it off for a plainer view or a slow computer.</span></div><button id="setLife" type="button" aria-pressed="true">On</button></div>
     <div class="setRow"><div><b>Smooth motion</b><span>Gliding and turning animations. Off makes every move and rewind nearly instant.</span></div><button id="setMotion" type="button" aria-pressed="true">On</button></div>
     <div class="setRow"><div><b>Access code</b><span id="codeNote">For teachers. The right word unlocks every stage, skin and fins without the tests.</span></div><input type="text" id="codeBox" maxlength="20" autocomplete="off" aria-label="Access code" style="width:96px"><button id="codeBtn" type="button" style="min-width:0">Enter</button></div>
@@ -599,6 +612,13 @@ textarea{width:100%;font-family:ui-monospace,Menlo,Consolas,monospace;font-size:
       <p>Watch the chart. Near the prey, a move changes the chance a lot. Far away, the chance is close to 0 and hardly moves, so early moves get almost no credit, even the ones that set up the win. The reward is too far off to see from there. That is the credit assignment problem in one picture.</p>
       <p><b>Your job:</b> you can see the whole map. Mark moves ▲ good (closer to the prey by water) or ▼ bad (further), then press Teach. Each mark becomes a lesson for the distance net, from the last move back to the first: a good move should leave the prey one move closer, a bad one one move further. Over many short caverns the AI learns to hand out the credit itself. The real test is each new cavern: does it agree with you <i>before</i> you teach it? Turn the dial toward explore to make it take more random moves, so there are more bad moves to judge. These lessons change the same distance net you use everywhere else.</p>
     </details>
+    <details id="crCond"><summary>Blocking, overshadowing and latent inhibition</summary>
+      <p>Animals face the same credit assignment problem, and they show three famous ways of handing out credit. All three come from learning by <b>prediction error</b>: a sign only gets credit for the part of the reward that was not already predicted.</p>
+      <p><b>Blocking.</b> If scent already predicts the prey perfectly, and later glow starts to come along with scent, the animal learns almost nothing about glow. The reward was no surprise, so there is no error left to hand out. The earlier sign blocks the new one.</p>
+      <p><b>Overshadowing.</b> If two signs arrive together from the start, the stronger or more noticeable one takes most of the credit, and the weaker one is learned less than it would be on its own. A strong vibration can overshadow a faint scent.</p>
+      <p><b>Latent inhibition.</b> A sign the animal has met many times with nothing following it, like the salinity that is everywhere, is slow to get credit later, even when it starts to matter. The brain has learned to ignore it.</p>
+      <p>Your distance net shows the same thing. Teach it in caverns where two senses always move together and it leans on one of them. Then go somewhere they disagree, and it is surprised.</p>
+    </details>
     <div class="field" style="margin:8px 0 0;align-items:center"><button class="primary" id="crGo" type="button">Let the AI hunt</button><button id="crTeach" type="button">Teach the AI my credit</button><button id="crUndo" type="button" hidden>Undo these lessons</button><button id="crNext" type="button">Next short cavern</button>
       <span class="row spd" title="Explore-exploit dial. Exploit: the AI always takes its own pick. Explore: it takes a random open move this often instead."><label for="crExplore">Exploit</label><input type="range" id="crExplore" min="0" max="100" step="5" value="0" aria-label="Explore-exploit dial: how often the AI takes a random move"><span>Explore</span><b id="crExploreVal">exploit</b></span></div>
     <p class="note" id="crStatus" role="status" style="margin:6px 0 0"></p>
@@ -656,7 +676,7 @@ textarea{width:100%;font-family:ui-monospace,Menlo,Consolas,monospace;font-size:
       <li>With <b>Advanced controls</b> on in Settings, "From this turn it should go" lets you simply tell the actor the right move, and the sliders can set its weights by hand.</li>
     </ul>
     <h3>What the actor can see</h3>
-    <p>For each move: how the answer changed the last time the animal went along that line (<b>Change</b>, and whether that is <b>Known</b>), the same from longer ago (<b>Older change</b>, <b>Older known</b>, <b>Age</b>), whether the move keeps going <b>Straight</b>, whether it goes up or down (<b>Vertical</b>), and whether the animal has <b>Been there</b> already. It cannot see the prey or the walls beyond the next cell.</p>
+    <p>For each move: how the answer changed the last time the animal went along that line (<b>Change</b>, and whether that is <b>Known</b>), the same from longer ago (<b>Older change</b>, <b>Older known</b>, <b>Age</b>), whether the move keeps going <b>Straight</b>, whether it goes up or down (<b>Vertical</b>), and whether the animal has <b>Been there</b> already. It cannot see the prey or the walls beyond the next meter.</p>
     <h3>Using it well</h3>
     <ul>
       <li><b>Keep the critic honest.</b> The actor learns from the critic's answers, so a wrong critic teaches it wrong habits. That is why the test came first. Keep giving number lessons.</li>
@@ -823,24 +843,25 @@ body.onland #hud{background:rgba(3,15,19,.62);border-radius:8px;padding:6px 9px;
     <h1 id="helpTitle">How to play</h1>
     <p>You are the brain of one of the very first animals, in a cave system deep under the sea, more than half a billion years ago. Food is hidden in water too murky to see across. Find it, and train a small AI (your animal's brain) to find it without you. Every meal opens the way to the next cavern. The caves climb toward the surface, and in the end they lead out onto land.</p>
     <ol>
-      <li><b>Move.</b> Five moves, all relative to your animal: after <b>Up</b> it faces up, so <b>Straight</b> keeps climbing. A move labelled "rock" is blocked. Drag the view to look around. Your first body is radial, like a jellyfish, so moves often go some other way than you meant. The body plan test shows why a body with a head end and two matching sides works better.</li>
-      <li><b>Watch the AI.</b> Its <b>distance net</b> reads four senses and says how many moves are left to food. A fixed rule then picks a move from how that answer has been changing. That move lights up, and you can ignore it.</li>
-      <li><b>Train it.</b> Each move toward the food should lower the distance answer by 1. Press <b>Back</b> to rewind, type what it should have said, and press <b>Teach</b>. Each press moves the answer part of the way.</li>
+      <li><b>Move.</b> Five moves, all relative to your animal: after <b>Up</b> it faces up, so <b>Straight</b> keeps climbing. Each move is one meter. A grayed button that says "rock" means that if you went that way you would hit rock: you can, but the animal bumps the rock and loses a little health. Drag the view to look around.</li>
+      <li><b>Watch the AI.</b> Every turn your AI predicts two things: the <b>distance</b> to food (how many moves are left) and the <b>direction</b> to go. The distance comes from its <b>distance net</b>, which reads your four senses. At first the direction comes from a fixed rule that looks at how the distance has been changing. The move it picks lights up, and you can ignore it. Its predictions are kept as they were, so you can compare them with what it says after you teach it.</li>
+      <li><b>Train it.</b> This is the heart of the game: the AI only improves from your lessons, and a better AI finds food in fewer moves. Each move toward the food should lower the distance answer by 1. Pick a turn (press <b>Back</b>, or click the turn on the chart), type what it should have said there, and press <b>Teach</b>. Each lesson moves the answer part of the way. For <b>quick teaching</b>, drag a line across the chart: <b>Teach line</b> teaches the value of the line at every turn it crosses.</li>
       <li><b>Food and time.</b> Moving uses time and food. A meal gives food. Each day has 300 minutes of daylight. Time and food you do not need for hunting can go into practising skills in <b>Evolution</b> (key <kbd>-</kbd>). The food-rate dial sets how hard you practise: 3× the progress uses 5× the food, and 0.5× the progress uses about a third.</li>
-      <li><b>Take the tests.</b> Open <b>Tests and diagnostics</b>. Each test unlocks something new: a bilateral body and better eyes, a steering network, an inner map, smell that the brain can trust, recognising things on the floor, a sense of time, and on land, simulation.</li>
+      <li><b>Take the tests.</b> Open <b>Tests and diagnostics</b>. Each test unlocks something new: a steering network, an inner map, smell that the brain can trust, recognising things on the floor, a sense of time, and on land, simulation.</li>
       <li><b>The brain has limits.</b> Every part of the brain costs computing power, and the brain only has so much. Being at a comfortable temperature raises what it can do. Practise <b>Brain capacity</b> or <b>Lighter thinking</b> to fit more in. Simulation is the heaviest of all.</li>
       <li><b>Good and bad.</b> Predators live in the caves from Cavern 4 on. They smell a lot like food. A second network, <b>affect</b>, turns smells into feelings: fear, unease, calm, interest, eagerness. Teach it in the <b>Senses lab</b> (key <kbd>'</kbd>). Once it passes the smell test, fear switches off what the body can do without (healing, practice, curiosity) and pulls the AI away from danger.</li>
       <li><b>Race and dress up.</b> <b>Race a rival</b> sends your AI alone through three very large caverns against another animal. Each win unlocks a new body shape in <b>Skins</b> and a tougher rival. Medals, achievements and fin upgrades are kept in the <b>Logbook</b>.</li>
       <li><b>Compete.</b> <b>Export / import AI</b> sends your AI to hunt alone in new caverns. The teacher runs it from <b>Menu → Host a competition</b>. Most food wins. Ties go to the fewest moves per meal, then the smallest distance prediction error.</li>
     </ol>
+    <p style="margin:10px 0 4px"><b>You have four senses:</b></p>
     <div class="sig">
       <b style="color:var(--sound)">Vibration</b><span>The prey's movements shake the water and the rock, so this passes through rock: straight-line distance.</span>
-      <b style="color:var(--light)">Glow</b><span>The prey glows faintly. Only with a clear line to it, within about 10 moves.</span>
-      <b style="color:var(--warm)">Scent</b><span>Drifts along the water, so it tracks the real route. Tops out about 5 moves away.</span>
+      <b style="color:var(--light)">Glow</b><span>The prey glows faintly. Only with a clear line to it, within about 10 meters.</span>
+      <b style="color:var(--warm)">Scent</b><span>Drifts along the water, so it tracks the real route. Tops out about 5 meters away.</span>
       <b style="color:#c79bff">Salinity</b><span>How salty the water is around your animal.</span>
     </div>
     <p class="note">Readings wobble a little, and not every sense is equally useful.</p>
-    <p class="note keys keysOnly"><b>Keys.</b> Every button shows its key in a small cap. Move <kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd><kbd>Space</kbd> · undo a move <kbd>U</kbd> · rewind <kbd>Q</kbd><kbd>E</kbd><kbd>R</kbd> · number box <kbd>T</kbd> then <kbd>Enter</kbd> · undo a lesson <kbd>Z</kbd> · teach your line <kbd>3</kbd> · clear it <kbd>4</kbd> · routes <kbd>5</kbd> · challenges <kbd>6</kbd> · let the AI try <kbd>7</kbd> · recenter <kbd>C</kbd> · restart <kbd>B</kbd> · keep hunting <kbd>N</kbd> · menu <kbd>Esc</kbd> · cavern list <kbd>L</kbd> · networks <kbd>1</kbd><kbd>2</kbd> · race a rival <kbd>O</kbd> · skins <kbd>K</kbd> · logbook <kbd>8</kbd> · how Teach works <kbd>/</kbd> · tests <kbd>I</kbd> · steering guide <kbd>9</kbd> · mutation lab <kbd>0</kbd> · evolution and skills <kbd>-</kbd> · senses lab <kbd>'</kbd> · simulate <kbd>=</kbd> · curiosity <kbd>{</kbd><kbd>}</kbd> · host a competition <kbd>Y</kbd> · settings <kbd>P</kbd> · this page <kbd>H</kbd> · export <kbd>X</kbd> · close <kbd>Esc</kbd></p>
+    <p class="note keys keysOnly"><b>Keys.</b> Every button shows its keyboard shortcut in small caps. Move <kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd><kbd>Space</kbd> · undo a move <kbd>U</kbd> · rewind <kbd>Q</kbd><kbd>E</kbd><kbd>R</kbd> · number box <kbd>T</kbd> then <kbd>Enter</kbd> · undo a lesson <kbd>Z</kbd> · teach your line <kbd>3</kbd> · clear it <kbd>4</kbd> · routes <kbd>5</kbd> · challenges <kbd>6</kbd> · let the AI try <kbd>7</kbd> · recenter <kbd>C</kbd> · restart <kbd>B</kbd> · keep hunting <kbd>N</kbd> · menu <kbd>Esc</kbd> · cavern list <kbd>L</kbd> · networks <kbd>1</kbd><kbd>2</kbd> · race a rival <kbd>O</kbd> · skins <kbd>K</kbd> · logbook <kbd>8</kbd> · how Teach works <kbd>/</kbd> · tests <kbd>I</kbd> · steering guide <kbd>9</kbd> · mutation lab <kbd>0</kbd> · evolution and skills <kbd>-</kbd> · senses lab <kbd>'</kbd> · simulate <kbd>=</kbd> · curiosity <kbd>{</kbd><kbd>}</kbd> · host a competition <kbd>Y</kbd> · settings <kbd>P</kbd> · this page <kbd>H</kbd> · export <kbd>X</kbd> · close <kbd>Esc</kbd></p>
     <h2>Tips and tricks</h2>
     <ul class="helpCols">
       <li>On your first hunt, steer yourself to the food. Use the moves you took as your first training examples.</li>
@@ -884,7 +905,7 @@ body.onland #hud{background:rgba(3,15,19,.62);border-radius:8px;padding:6px 9px;
     </div>
     <div class="pane" id="evBody" hidden>
       <div class="bodyGrid">
-        <div><h3>Body plan</h3><p id="bodyPlanText"></p><button id="bodyTestBtn" type="button">Body plan test</button></div>
+        <div><h3>Body plan</h3><p id="bodyPlanText"></p><button id="bodyTestBtn" type="button" hidden>Body plan test</button></div>
         <div><h3>Blood</h3><p id="bloodText"></p><div class="row"><button id="bloodCold" type="button">Cold-blooded</button><button id="bloodWarm" type="button">Warm-blooded</button></div></div>
         <div style="grid-column:1/-1"><h3>Temperature and thermal comfort</h3><p id="tempText"></p><canvas id="tempChart" aria-label="Water and body temperature over the last moves"></canvas></div>
       </div>
@@ -896,7 +917,7 @@ body.onland #hud{background:rgba(3,15,19,.62);border-radius:8px;padding:6px 9px;
 <div class="dlg" id="sensesDlg" role="dialog" aria-labelledby="sensesTitle">
   <div class="card">
     <h2 id="sensesTitle">Senses lab</h2>
-    <div class="tabs" role="tablist"><button type="button" class="on" data-pane="snSmell">Smell and affect</button><button type="button" data-pane="snSee">Recognition</button></div>
+    <div class="tabs" role="tablist"><button type="button" class="on" data-pane="snSmell">Smell and affect</button><button type="button" data-pane="snSee">Recognition</button><button type="button" data-pane="snPred">Prediction</button></div>
     <div class="pane" id="snSmell">
       <p class="note" style="margin:0"><b>Affect</b> is how good or bad something feels. Your animal has a second small network for it: four odours go in, one feeling comes out, from fear (−1) to eagerness (+1). Food and predators both give off a lot of amines, so the strength of a smell says little. What matters is the mix. A faint predator and a strong meal can even give the same amine reading: the smell version of the invariance problem. Sniff, then tell the AI how this smell should feel. It studies all your smell lessons again each time.</p>
       <div class="lab2" style="margin-top:8px">
@@ -915,7 +936,34 @@ body.onland #hud{background:rgba(3,15,19,.62);border-radius:8px;padding:6px 9px;
       <div class="btns"><span class="note" style="align-self:center">It really is</span><button data-cls="0" type="button">Prey's droppings</button><button data-cls="1" type="button">Prey's moulted shell</button><button data-cls="2" type="button">Predator's droppings</button><button data-cls="3" type="button">Predator's shed spine</button><button id="rgNext" type="button">Look at something else</button><button id="rgUndo" type="button">Undo lesson</button></div>
       <p class="note" id="rgNote" role="status"></p>
     </div>
+    <div class="pane" id="snPred" hidden>
+      <p class="note" style="margin:0">Your animal's brain does not just react to its senses. A small <b>prediction net</b> guesses what each sense will read after every move, from what they read now and the move it is about to make. After the move it compares the guess with what really came. A small error teaches the net a little. A big error is a <b>surprise</b>: something it did not predict. The animal startles, stops to take stock and moves more slowly for a moment, and a big surprise goes in the day's logbook.</p>
+      <p class="note">This is why the expected fades into the background and the unexpected grabs attention. A familiar cave is quiet to the brain because almost everything in it is predicted. A sudden smell of a predator, or food that was not where the clock said it would be, is loud. Slowing down after a surprise is useful: the world has just done something the brain cannot explain, so it is the worst moment to rush. Prediction error is also how the brain learns what goes with what, which is where blocking and overshadowing come from (see Credit assignment).</p>
+      <canvas id="predCv" aria-label="What each sense really read, and what the prediction net expected, over the last moves"></canvas>
+      <p class="note" id="predNote" role="status"></p>
+    </div>
     <div class="field" style="margin-bottom:0"><button id="sensesClose" type="button" data-k="Esc">Back to the hunt</button></div>
+  </div>
+</div>
+
+<div class="dlg" id="sleepDlg" role="dialog" aria-labelledby="slTitle">
+  <div class="card widecard">
+    <h2 id="slTitle">Sleep</h2>
+    <div id="slText"></div>
+    <div class="note">Highlights of the day: the route, replayed fast</div>
+    <canvas id="slReel" aria-label="The day's route seen from above, replayed fast"></canvas>
+    <div class="lab2"><div><div class="note"><b>Short-term memory</b> (today)</div><div class="memList" id="slShort"></div></div><div><div class="note"><b>Long-term memory</b></div><div class="memList" id="slLong"></div></div></div>
+    <div class="field" style="margin-bottom:0"><button class="primary" id="slGo" type="button">Sleep here</button><button id="slAwake" type="button" data-k="Esc">Stay awake</button><button class="primary" id="slWake" type="button" hidden>Wake up</button></div>
+  </div>
+</div>
+
+<div class="dlg" id="memDlg" role="dialog" aria-labelledby="memTitle">
+  <div class="card widecard">
+    <h2 id="memTitle">Memory</h2>
+    <p class="note" style="margin:0">Your animal keeps two logbooks. Everything that happens goes first into <b>short-term memory</b>: it is small, and things fade from it if they stay too long. <b>Sleep</b> moves the day's short-term memory into <b>long-term memory</b>, which keeps it. Skip sleep and the oldest things are lost before they are saved.</p>
+    <p class="note" id="memNote"></p>
+    <div class="lab2"><div><div class="note"><b>Short-term memory</b> (today)</div><div class="memList" id="memShort"></div></div><div><div class="note"><b>Long-term memory</b></div><div class="memList" id="memLong"></div></div></div>
+    <div class="field" style="margin-bottom:0"><button id="memClose" type="button" data-k="Esc">Close</button></div>
   </div>
 </div>
 
@@ -933,7 +981,7 @@ body.onland #hud{background:rgba(3,15,19,.62);border-radius:8px;padding:6px 9px;
 #tour{position:fixed;inset:0;z-index:20}
 #tour[hidden]{display:none}
 #tourBlock{position:absolute;inset:0}
-#tourSpot{position:absolute;border:2px solid var(--light);border-radius:10px;box-shadow:0 0 0 200vmax rgba(3,12,15,.76),0 0 22px rgba(255,226,122,.55);pointer-events:none;transition:left .28s ease,top .28s ease,width .28s ease,height .28s ease}
+#tourSpot{position:absolute;border:2px solid var(--light);border-radius:14px;box-shadow:0 0 0 200vmax rgba(3,12,15,.76),0 0 22px rgba(255,226,122,.55);pointer-events:none;transition:left .28s ease,top .28s ease,width .28s ease,height .28s ease}
 #tourSpot.none{border-color:transparent;box-shadow:0 0 0 200vmax rgba(3,12,15,.76)}
 #tourCard{position:absolute;width:min(330px,calc(100% - 24px));background:var(--panel);border:1px solid var(--light);border-radius:10px;padding:13px 15px;box-shadow:0 8px 28px rgba(0,0,0,.5);transition:left .28s ease,top .28s ease}
 #tourCard .tag{font:600 10.5px var(--display);letter-spacing:.09em;text-transform:uppercase;color:var(--muted)}
@@ -1621,6 +1669,10 @@ const Evo = (() => {
     { id: 'mapping', name: 'Spatial mapping', unlock: 'test1', what: 'A better inner map, and a better vestibular sense (the balance organ that feels each turn). The map drifts less and holds more.' },
     { id: 'clock', name: 'Time sense', unlock: 'long', what: 'A steadier inner clock, so the AI knows better when it expected food and when that moment has passed.' },
     { id: 'heat', name: 'Heat efficiency', unlock: 'warm', what: 'Warm blood that wastes less heat, so keeping warm costs less food.' },
+    { id: 'memory', name: 'Memory', unlock: 'body', what: 'More short-term memory: the day\'s logbook holds more, and keeps things longer before they fade if you do not sleep.' },
+    { id: 'perceive', name: 'Perception net', unlock: 'perc', gen: true, what: 'The part of the brain that builds what you see. It makes up for the eye\'s delay, fills the gaps and filters out noise. It runs on predictions, so it costs sleep, and pushed past what the eyes can back up it makes things up.' },
+    { id: 'smell', name: 'Smell acuity', unlock: 'smell', what: 'A sharper nose: smell readings carry less noise, so affect can tell food from predators more surely.' },
+    { id: 'fill', name: 'Filling in', unlock: 'cross', gen: true, what: 'Spare brain areas take over from a weak sense. With a good nose, the brain works out what things look like before the eyes can see them. It costs sleep, and pushed further than smell acuity can support, it hallucinates.' },
   ];
   const MAXL = 10;
   const need = l => 6 + 3 * l;      // practice points to go from level l to l + 1
@@ -1629,6 +1681,9 @@ const Evo = (() => {
     test1: 'Pass the test',
     long: 'Pass the long hunt test',
     warm: 'Become warm-blooded (shallow water, Cavern 13 on)',
+    perc: 'Reach Cavern 6',
+    smell: 'Pass the smell test',
+    cross: 'Reach Cavern 22, in shallow water',
   };
   // what each level of a skill does
   const fx = {
@@ -1642,6 +1697,11 @@ const Evo = (() => {
     memory: l => 40 + 30 * l,      // how many spots the map can hold
     clockErr: l => 0.3 * (1 - l / 12),
     heat: l => 1 + 0.2 * l,
+    stm: l => 6 + 3 * l,      // entries the short-term logbook holds
+    stmLife: l => 260 + 50 * l,      // awake minutes before an entry fades, if there has been no sleep
+    perceive: l => Math.min(1, 0.12 + 0.088 * l),      // how much of the eye's delay, gaps and noise the perception net makes up for
+    smellNoise: l => 1 / (1 + 0.35 * l),
+    fillRange: l => 0.6 * l,      // extra meters at which things are known by their smell
   };
 
   /* ---------- the brain: what each part costs to run, and what fits ----------
@@ -2896,7 +2956,7 @@ const clampS = s => s.map(v => Math.fround(clamp(v, -8, 8)));
 const validLesson = l => l && (l.a === undefined || Number.isFinite(l.a)) && Number.isInteger(l.t) && l.t >= 0 && l.t < 5 && Array.isArray(l.X) && l.X.length === 5 && Array.isArray(l.X[l.t]) && l.X.every(u => u === null || (Array.isArray(u) && u.length === Core.SI && u.every(Number.isFinite)));
 const SPEEDS = [0.5, 1, 2, 4, 8];
 const SKINS = {      // body shapes for the animal (the ids are kept from older saves). The flatworm is free; each of the others is won by beating one of the rival animals.
-  classic: { name: 'Flatworm', hull: '#e8a34a', trim: '#5a2e1a', glow: '#4fd8ff' },
+  classic: { name: 'Eel', hull: '#8a7a52', trim: '#3a3020', glow: '#ffe9a0' },
   research: { name: 'Lancelet', hull: '#e9efe6', trim: '#ff7a1a', glow: '#9dffb0' },
   shark: { name: 'Early shark', hull: '#6f8798', trim: '#e7eef2', glow: '#ff5a4a' },
   nuclear: { name: 'Trilobite', hull: '#6b5a48', trim: '#2a211a', glow: '#fff3c4' },
@@ -2959,7 +3019,7 @@ const ACH = [
   { id: 'bot5', t: 'Champion', how: 'Beat all five bots' },
   { id: 'evo5', t: 'Natural selection', how: 'Keep 5 perturbed copies', engine: true },
   { id: 'credit', t: 'Credit where due', how: 'Teach 10 short caverns in the credit assignment level' },
-  { id: 'bilateral', t: 'Head and tail', how: 'Evolve a bilateral body after the body plan test', engine: true },
+  { id: 'bilateral', t: 'First skill', how: 'Raise a skill to level 1 by practising in Evolution', engine: true },
   { id: 'smell', t: 'Gut feeling', how: 'Pass the smell test: affect tells food from predators' },
   { id: 'recog', t: 'Any way up', how: 'Pass the recognition test' },
   { id: 'long', t: 'Homing instinct', how: 'Pass the long hunt test with an inner map' },
@@ -3045,7 +3105,7 @@ const SK = Object.fromEntries(Evo.SKILLS.map(q => [q.id, q]));
 const J = (() => {
   const d = {
     mode: 'journey', F: 1, eaten: [], hunt: 0, kind: 'new', goal: null, pose: null, chamber: 0, visited: '',
-    food: 60, day: 1, minute: 0, health: 100, body: 'radial', blood: 'cold', temp: 4, acclim: 4,
+    food: 60, day: 1, minute: 0, health: 100, body: 'bilateral', blood: 'cold', temp: 4, acclim: 4,
     skills: {}, unl: {}, aw: Evo.INIT_A.slice(), al: [], rw: null, rl: 0, tw: null, rate: 1, curio: 0.3, off: {}, simOn: false,
     meant: 0, tried: 0, tips: {}, tipsOff: false, spots: [], meals: [], hist: [], best: {},
   };
@@ -3060,12 +3120,13 @@ const J = (() => {
   for (const q of Evo.SKILLS) { const s = d.skills[q.id]; d.skills[q.id] = s && Number.isFinite(s.l) ? { l: clamp(s.l | 0, 0, Evo.MAXL), pts: Math.max(0, +s.pts || 0) } : { l: 0, pts: 0 }; }
   d.al = Array.isArray(d.al) ? d.al.filter(l => l && Array.isArray(l.s) && l.s.length === 4 && Number.isFinite(l.want)).slice(-200) : [];
   if (!d.rw) d.rw = Evo.INIT_R.slice();
+  d.body = 'bilateral';      // the animal is a worm-like swimmer from the start (older saves had a radial phase)
   return d;
 })();
 const lvl = id => J.skills[id].l;
 // what the animal can use. 'body' = bilateral; 'test1' = the first test; 'smell' = smell test; 'recog' = recognition test; 'long' = long hunt test; 'land' = land test; 'warm' = warm blood chosen
 const has = id => prog.teacher || (id === 'test1' ? unlocked : id === 'warm' ? J.blood === 'warm' : id === 'body' ? J.body === 'bilateral' : !!J.unl[id]);
-const skillOpen = q => has(q.unlock);
+const skillOpen = q => q.unlock === 'perc' || q.unlock === 'cross' ? has2(q.unlock) : has(q.unlock);
 // the visited spots of the whole journey, packed as bits over Evo's fixed numbering of cells
 const visited = (() => {
   const set = new Set(), lay = Evo.layout();
@@ -3145,7 +3206,7 @@ function startJourney() {
 function huntDone() {
   if (S.rewarded) return S.rewarded;
   const end = S.hist[last()].pose, k = Evo.chamberAt(end.p), out = { news: [], opened: null, kind: J.kind, chamber: k };
-  J.food = Math.min(Evo.FOOD_MAX, J.food + Evo.MEAL * S.level.count); J.meals.push(Evo.K(end.p)); J.meals = J.meals.slice(-20);
+  J.food = Math.min(Evo.FOOD_MAX, J.food + Evo.MEAL * S.level.count); J.meals.push(Evo.K(end.p)); J.meals = J.meals.slice(-20); memo(`Ate after ${last()} moves`);
   J.hist.push({ h: J.hunt, m: last(), k }); J.best[k] = J.best[k] === undefined ? last() : Math.min(J.best[k], last());
   if (MAPI) Evo.mapMeal(MAPI, end.p);
   // the time head learns from this hunt how long the meal really took to come
@@ -3153,7 +3214,7 @@ function huntDone() {
   if (J.kind === 'new' && k === J.F - 1 && !J.eaten[k]) {
     J.eaten[k] = true;
     if (k < 24) { prog.best[k] = prog.best[k] === undefined ? last() : prog.best[k]; }
-    if (J.F < Evo.layout().total) { J.F++; out.opened = J.F - 1; }
+    if (J.F < Evo.layout().total) { J.F++; out.opened = J.F - 1; memo(`Found the way into ${Evo.layout().ch[J.F - 1].name}`); }
     const found = reachedCount(); award('first'); if (found >= 5) award('five'); if (found >= 10) award('ten'); if (found >= LEVELS.practice.length) award('all');
     if (out.opened === 12) toast('Shallower water', 'From here on the water temperature changes more and more from place to place. Warm blood is now possible: see Evolution → Body.');
     if (out.opened === 24) { award('landfall'); toast('Land ahead', 'The next cave opens onto the shore. On land you can see far, so simulation becomes possible (after the land test).'); }
@@ -3176,23 +3237,24 @@ const reachedCount = () => { const s = new Set(Object.keys(prog.best).map(Number
 function nextHunt() { if (!S || S.kind !== 'journey') return startJourney(); if (!S.found) return; startJourney(); }
 
 /* ---------- every move: time, food, body heat, senses, feelings ---------- */
-const minutesPerMove = () => { const plan = brain(); return Evo.fx.minutes(lvl('reaction')) * Math.max(1, plan.load / Math.max(0.1, plan.cap)) * (J.health < 50 ? 1.25 : 1); };
+const minutesPerMove = () => { const plan = brain(), e = S && S.hist[last()]; return Evo.fx.minutes(lvl('reaction')) * Math.max(1, plan.load / Math.max(0.1, plan.cap)) * (J.health < 50 ? 1.25 : 1) * (e && e.startle ? 1.5 : 1) * (nauseous() ? 1.3 : 1); };
 function spendTime(minutes, extraFood) {
-  let night = false;
+  let dawn = false;
   J.minute += minutes;
-  while (J.minute >= Evo.DAY) { J.minute -= Evo.DAY; J.day++; J.food = Math.max(0, J.food - Evo.NIGHT_FOOD); night = true; }
+  // after the daylight comes the night (NIGHT minutes). The animal sleeps only when you choose to; a night spent awake still burns the night's food
+  while (J.minute >= Evo.DAY + NIGHT) { J.minute -= Evo.DAY + NIGHT; J.day++; J.food = Math.max(0, J.food - Evo.NIGHT_FOOD); dawn = true; }
   J.food = Math.max(0, J.food - extraFood);
-  return night;
+  return dawn;
 }
 function smellAt(L, p, got) {
   const W = L.world, cf = Math.exp(-Math.max(0, (L.steps(p, got || 0) || 60) - 1) / 8), cp = W ? Evo.predScent(W, p) : 0;
-  return { cf, cp, s: Evo.smellMix(cf, cp, Math.random) };
+  const n = Evo.fx.smellNoise(lvl('smell')); return { cf, cp, s: Evo.smellMix(cf, cp, () => 0.5 + (Math.random() - 0.5) * n) };
 }
 const feel = s => Evo.affect(J.aw, s).y;
 // runs for every new turn (pushState): locks in the AI's final call and its feelings for this turn
 function evOnPush(s, e) {
   e.act = e.pick; e.actWhy = '';
-  if (s.kind !== 'journey') { if (J.body === 'radial') e.radial = true; return; }
+  if (s.kind !== 'journey') return;
   const L = s.level, p = e.pose.p, sm = smellAt(L, p, e.pose.got);
   e.smell = sm.s; e.cp = sm.cp;
   e.clock = s.hist.length > 1 ? s.hist[s.hist.length - 2].clock + (s.hist[s.hist.length - 2].mins || 1) : 0;
@@ -3201,7 +3263,7 @@ function evOnPush(s, e) {
   nudged = new Set(); if (e.feel !== null && has('smell') && e.feel < -0.3) for (const id of ['heal', 'curio', 'clock']) nudged.add(id);
   if (e.feel !== null && sm.cp > 0.25 && !J.unl.metPred) { J.unl.metPred = true; tipNow('pred'); }
   // things on the floor that the animal can see
-  const range = Evo.fx.sightRange(lvl('sight'), Evo.zoneOf(Evo.chamberAt(p)));
+  const range = Evo.fx.sightRange(lvl('sight'), Evo.zoneOf(Evo.chamberAt(p))) * (isNight() ? 0.6 : 1) + (has2('cross') ? Evo.fx.fillRange(lvl('fill')) : 0);      // at night it sees less; filling in lets smell show what things look like further off
   e.seen = (s.items || []).filter(it => Evo.sees(L, p, it.p, range)).map(it => ({ id: it.id, guess: Evo.recog(J.rw, it.img) }));
   if (e.seen.length && !J.unl.metItem) { J.unl.metItem = true; tipNow('items'); }
   // the final call: the steering pick, nudged by fear, by what it sees, by its map, and by simulation
@@ -3229,14 +3291,8 @@ function evOnPush(s, e) {
   e.act = best; if (best !== e.pick && why.length) e.actWhy = why.join('; ');
   noteFull(plan);
 }
-// the move the animal really makes: a radial body often goes another way than the brain meant
-function evBodyMove(m) {
-  if (J.body !== 'radial' || prog.teacher) return m;
-  const done = Evo.slipMove(S.level, S.hist[last()].pose, m, Math.random);
-  J.tried++; if (done === m) J.meant++;
-  if (done !== m && !J.tips.slipped) { J.tips.slipped = true; toast('Your body went ' + LABEL[done] + ', not ' + LABEL[m], 'A radial body has no front or sides, so the brain cannot say which way "left" is. See the body plan test.'); }
-  return done;
-}
+// the move the animal makes is the one meant (an older version had a radial body that slipped)
+function evBodyMove(m) { return m; }
 // after a move in the journey: time, food, temperature, bites, disappointment, the map
 function evAfterMove(e, prev) {
   if (S.kind !== 'journey') return;
@@ -3246,7 +3302,7 @@ function evAfterMove(e, prev) {
   let extra = mins * Evo.BASE_BURN + heat;
   if (plan.on.has('heal') && J.health < 100) { J.health = Math.min(100, J.health + 2); extra += 0.1; }
   e.mins = mins; e.water = water; e.temp = J.temp;
-  if (spendTime(mins, extra)) toast('Night falls', `Your animal sleeps until morning. The night used ${Evo.NIGHT_FOOD} food. Day ${J.day} begins.`);
+  if (spendTime(mins, extra)) { toast('Dawn, without sleep', `Your animal stayed awake all night. The night used ${Evo.NIGHT_FOOD} food. Day ${J.day} begins, and its brain is still out of balance: sleep soon.`); memo('Stayed awake all night'); }
   if (!visited.has(Evo.K(p))) { visited.add(Evo.K(p)); }
   J.spots.push(Evo.K(p)); if (J.spots.length > 400) J.spots.splice(0, J.spots.length - 400);
   if (MAPI && plan.on.has('map')) { const before = MAPI.felt.slice(); Evo.mapMove(MAPI, e.pose); MAPI.trail.push(MAPI.felt.slice()); if (MAPI.trail.length > 400) MAPI.trail.shift(); MAPI.trueOf.set(Evo.K(MAPI.felt), Evo.K(p)); if (before[0] + e.pose.f[0] !== MAPI.felt[0] || before[1] + e.pose.f[1] !== MAPI.felt[1] || before[2] + e.pose.f[2] !== MAPI.felt[2]) e.vestSlip = true; }
@@ -3285,16 +3341,16 @@ function teachTime(x, want, rate) { if (!J.tw) return; const o = Core.forward(ex
 /* ---------- the HUD ---------- */
 function evHud() {
   const el = $('hudEvo'); if (!el) return;
-  if (!S || S.kind !== 'journey') { el.innerHTML = `<div>Training cavern: <b>no food or time used</b></div>` + (J.body === 'radial' ? `<div>Radial body: <b class="num">${J.meant}</b> of ${J.tried} moves went where meant</div>` : ''); return; }
-  const plan = brain(), e = S.hist[S.view], hh = Math.floor((Evo.DAY - J.minute) / 60), mm = Math.floor((Evo.DAY - J.minute) % 60);
+  const hp = `<div>Health<span class="bar${J.health < 40 ? ' low' : ''}"><i style="width:${clamp(J.health, 0, 100)}%;background:${J.health < 40 ? 'var(--neg)' : '#5be08f'}"></i></span><b class="num">${Math.round(J.health)}</b></div>`;
+  if (!S || S.kind !== 'journey') { el.innerHTML = `<div>Training cavern: <b>no food or time used</b></div>` + hp; return; }
+  const plan = brain(), e = S.hist[S.view];
   const bar = (v, max, low) => `<span class="bar${low ? ' low' : ''}"><i style="width:${clamp(v / max, 0, 1) * 100}%"></i></span>`;
-  let h = `<div>Food${bar(J.food, Evo.FOOD_MAX, J.food < Evo.RESERVE)}<b class="num">${Math.round(J.food)}</b> · Day <b class="num">${J.day}</b></div><div>Daylight <b class="num">${hh}h ${String(mm).padStart(2, '0')}m</b> left</div>`;
+  let h = `<div>Food${bar(J.food, Evo.FOOD_MAX, J.food < Evo.RESERVE)}<b class="num">${Math.round(J.food)}</b> · Day <b class="num">${J.day}</b></div><div>${isNight() ? '<b style="color:#c79bff">Night</b>, ' : ''}<b class="num">${dayText().replace(/^night, /, '')}</b></div>`;
   h += `<div>Body <b class="num">${J.temp.toFixed(1)}°C</b>${J.blood === 'warm' ? ' warm' : ''} · comfort <b class="num">${Math.round(plan.comfort * 100)}%</b></div><div>Brain in use <b class="num">${plan.load.toFixed(1)}</b> of ${plan.cap.toFixed(1)}</div>`;
   const bits = [];
   if (e.feel !== null && e.feel !== undefined) { const c = e.feel < -0.2 ? 'var(--neg)' : e.feel > 0.2 ? '#5be08f' : 'var(--ink)'; bits.push(`Feeling <b class="feel" style="color:${c}">${Evo.feelWord(e.feel)}</b>`); }
-  if (J.health < 100) bits.push(`Health <b class="num">${Math.round(J.health)}</b>`);
   if (bits.length) h += `<div>${bits.join(' · ')}</div>`;
-  if (J.body === 'radial') h += `<div>Radial body: <b class="num">${J.meant}</b> of ${J.tried} moves went where meant</div>`;
+  h += hp + evHud2();
   el.innerHTML = h;
 }
 function evDecision() {      // extra lines in the AI's call box
@@ -3305,29 +3361,34 @@ function evDecision() {      // extra lines in the AI's call box
   if (e.seen && e.seen.length && S.kind === 'journey') { const g = e.seen[0].guess; if (!has('recog')) out.push(`It sees something on the floor and thinks it is ${Evo.ITEMS[g.cls].name} (it does not act on it until it passes the recognition test).`); }
   return out.join(' ');
 }
+const senseFacing = () => prog.teacher || window.__evoLegacy || has('test1');      // the vestibular sense, which comes with the inner map
+const senseDepth = () => prog.teacher || window.__evoLegacy || J.F >= 9;      // a pressure sense, evolved on the way up into mid water
 const evDepth = pose => S && S.kind === 'journey' ? (Evo.layout().ch[Evo.chamberAt(pose.p)].land ? 'on land' : Evo.depthAt(pose.p) + ' m') : (Math.round(900 * Math.pow(1 - S.idx / 24, 1.5)) + (S.level.size[1] - 1 - pose.p[1]) * 3) + ' m';
 
 /* ---------- tips: the How to play text, a little at a time ---------- */
 const TIPS = [
-  { id: 'move', ready: () => true, t: 'Move', x: 'Five moves, all relative to your animal: after Up it faces up, so Straight keeps climbing. A move labelled "rock" is blocked. Drag the view to look around. Keys: W A S D and Space.' },
-  { id: 'aicall', ready: () => S && last() >= 3, t: "The AI's call", x: 'At the top: its distance net reads four senses and says how many moves are left to food. A fixed rule then picks a move from how that answer has been changing. That move lights up on the pad, and you can ignore it.' },
-  { id: 'radial', ready: () => J.body === 'radial' && J.tried >= 5, t: 'A radial body', x: 'Your animal is radial, like a jellyfish: it has no front, back or sides. So "left" means nothing to it, and moves often go another way than you or the AI meant. Count how often it goes where meant, top left.' },
-  { id: 'senses', ready: () => S && last() >= 7, t: 'Four senses', x: 'Vibration passes through rock: straight-line distance. Glow needs a clear line, within about 10 moves. Scent drifts along the water, so it tracks the real route. Salinity is how salty the water is. Not every sense is equally useful.' },
-  { id: 'teach0', ready: () => S && S.found && prog.lessons === 0, t: 'Teach it', x: 'You reached food. Type 0 in "This turn should say" and press Teach. Then press Back once and teach 1, Back again and teach 2, and keep counting back to the first turn. Each press moves the answer part of the way.' },
-  { id: 'line', ready: () => prog.lessons >= 3, t: 'Quicker teaching', x: 'Drag across the chart from the first turn down to 0 at the food, and press Teach line. Hold Shift while you drag for a straight line.' },
+  { id: 'move', ready: () => true, t: 'Move', x: 'Five moves, all relative to your animal: after Up it faces up, so Straight keeps climbing. Each move is one meter. A grayed button that says "rock" means you would hit rock that way: you can, but it costs a little health. Drag the view to look around. Keyboard shortcuts: W A S D and Space.' },
+  { id: 'learn', ready: () => S && last() >= 2, t: 'Why teaching matters', x: 'Your animal\'s brain is a small AI. Every turn it predicts two things: the distance to food and the direction to go. It starts out guessing. It only gets better when you teach it, by going back over a hunt and telling it what it should have said. A better AI finds food in fewer moves, which saves food and daylight for evolving, and later tests make it hunt on its own.' },
+  { id: 'aicall', ready: () => S && last() >= 4, t: "The AI's two predictions", x: 'At the top: the distance (how many moves it thinks are left to food) and the direction (the move it would make, which lights up on the pad). The distance comes from a small network that reads your four senses. The direction comes from how that distance has been changing. They are kept as they were when it decided, so you can compare them with what it says after you teach it. You are free to ignore its pick.' },
+  { id: 'rock', ready: () => S && S.hist.length > 1 && Core.MOVES.some(m => Core.blocked(S.level, S.hist[last()].pose, m)), t: 'Grayed means rock', x: 'A grayed button that says "rock" means that if you went that way you would hit rock. You can still press it: the animal bumps into the rock, stays where it is and loses a little health. Health comes back slowly.' },
+  { id: 'senses', ready: () => S && last() >= 7, t: 'You have four senses', x: 'You have four senses. Vibration passes through rock: it tells straight-line distance. Glow needs a clear line, within about 10 meters. Scent drifts along the water, so it follows the real route. Salinity is how salty the water is. Not every sense is equally useful, and the AI has to learn which ones to trust.' },
+  { id: 'teach0', ready: () => S && S.found && prog.lessons === 0, t: 'Teach it', x: 'You reached food, so on this last turn the right answer is 0. First pick the turn to teach: it is the one shown under "The turn you are looking at". Type 0 in the box and press Teach. Then press Back to pick the turn before and teach 1, then 2, and so on back to the first turn. You can also pick any turn by clicking it on the chart.' },
+  { id: 'line', ready: () => prog.lessons >= 3, t: 'Quicker teaching', x: 'Teaching one turn at a time is slow. Instead, drag across the chart to draw a line: what the AI should have said on every turn, for example from the first turn down to 0 at the food. Teach line then teaches the value of the line to the AI at every point, all at once. Hold Shift while you drag for a straight line.' },
   { id: 'food', ready: () => J.hunt >= 1, t: 'Food and time', x: 'Moving uses time and food, and a meal gives food. Each day has 300 minutes of light. Food and time you do not need for hunting can go into practising skills in Evolution (key -).' },
-  { id: 'bodytest', ready: () => J.hunt >= 1 && J.body === 'radial', t: 'The body plan test', x: 'Open Tests and diagnostics (key I) and run the body plan test. It shows the same brain driving a radial body and a bilateral one. Passing it gives your animal a head end, eyes and two matching sides.' },
-  { id: 'rate', ready: () => J.body === 'bilateral' && J.hunt >= 2, t: 'Practice and the food-rate dial', x: 'In Evolution, pick a skill and practise. The food-rate dial runs from 0.5× to 3×. 3× the progress uses 5× the food, so slow practice is cheaper in food and fast practice saves time.' },
+  { id: 'step', ready: () => stepOpen() && !window.__evoLegacy, t: 'Teaching strength', x: 'A new control under Teach: teaching strength. It sets how far one lesson moves the AI toward your number. Strong lessons learn fast but can undo older lessons; gentle ones are slower but steadier.' },
+  { id: 'dirs', ready: () => dirOpen() && !window.__evoLegacy, t: 'Telling it the way', x: 'A new row under Teach: "From this turn it should go". It teaches the steering network directly: pick a turn, then press the move it should have made.' },
+  { id: 'rate', ready: () => J.hunt >= 2, t: 'Practice and the food-rate dial', x: 'In Evolution, pick a skill and practise. The food-rate dial runs from 0.5× to 3×. 3× the progress uses 5× the food, so slow practice is cheaper in food and fast practice saves daylight.' },
   { id: 'td', ready: () => prog.lessons >= 12, t: 'TD learning', x: 'Once its answers are useful, use them. If the AI says 4 moves remain after a step, teach the turn before it 5 (1 step + 4 remaining).' },
   { id: 'tests', ready: () => reachedCount() >= 3, t: 'Take the tests', x: 'Tests and diagnostics (key I) has the original test and the evolution tests. Each one unlocks something new. The first test sends your AI through Caverns 1 to 20 alone, against the clock, and unlocks a steering network and an inner map.' },
   { id: 'follow', ready: () => reachedCount() >= 4, t: 'Follow the AI', x: 'As the AI improves, try following its picks to the food. You can take over at any time.' },
   { id: 'pred', ready: () => false, t: 'Something smells wrong', x: 'Predators live in these caves, and they smell a lot like food. Watch the Feeling line top left. Teach your animal what should feel good and bad in the Senses lab (key \'). When affect passes the smell test, fear starts to steer it and switches off what it can do without.' },
   { id: 'items', ready: () => false, t: 'Things on the floor', x: 'Your animal sees something lying on the floor. The prey leaves droppings and moulted shells; predators leave big pellets and spines. They land at random angles. Teach the AI to tell them apart in the Senses lab, Recognition tab.' },
   { id: 'brainfull', ready: () => false, t: 'The brain is full', x: 'Your brain cannot run everything at once, so some parts have switched off by themselves. Evolution → Brain shows what each part costs. Practise Brain capacity or Lighter thinking, or keep comfortable: temperature changes what the brain can do.' },
-  { id: 'map', ready: () => has('test1'), t: 'An inner map', x: 'Your animal can now keep a map (button Map, key M). It is built from the vestibular sense, which feels each turn, and that sense is not always right, so the map drifts. Practising Spatial mapping makes it better.' },
+  { id: 'map', ready: () => has('test1'), t: 'An inner map', x: 'Your animal can now keep a map (button Map, key M), and it has a sense of which way it is facing (top left). It is built from the vestibular sense, which feels each turn, and that sense is not always right, so the map drifts. Practising Spatial mapping makes it better.' },
+  { id: 'depth', ready: () => J.F >= 9 && !window.__evoLegacy, t: 'A pressure sense', x: 'Your animal has evolved a sense of water pressure, so it can now tell how deep it is (top left). The caves climb toward the surface.' },
   { id: 'shallow', ready: () => J.F >= 13, t: 'Shallow water', x: 'The water now changes temperature from place to place. A cold-blooded brain works best at the temperature it is used to, so it loses comfort here. Warm blood keeps the brain at 37°C, at a cost in food. Evolution → Body.' },
   { id: 'land', ready: () => onLand(), t: 'On land', x: 'You can see a long way here. Pass the land test, and your animal can simulate: imagine where each move would lead before it moves. Simulation is the heaviest thing a brain can do.' },
-  { id: 'keys', ready: () => S && last() >= 12 && keysOn, t: 'Keys', x: 'Every button shows its key in a small cap. Q E R rewind, T then Enter teaches, Z undoes a lesson, Esc opens the menu. Menu → How to play lists them all.' },
+  { id: 'keys', ready: () => S && last() >= 12 && keysOn, t: 'Keyboard shortcuts', x: 'Every button shows its keyboard shortcut in small caps. Q E R rewind, T then Enter teaches, Z undoes a lesson, Esc opens the menu. Menu → How to play lists them all.' },
 ];
 let tipAt = null;
 function tipNow(id) { const t = TIPS.find(q => q.id === id); if (t && !J.tips[id]) t.force = true; tipCheck(); }
@@ -3345,7 +3406,7 @@ function openEvo(pane) { if (S) { S.auto = false; clearTimeout(autoTimer); } evo
 function evoTab(id) { document.querySelectorAll('#evoDlg .tabs button').forEach(b => b.classList.toggle('on', b.dataset.pane === id)); for (const p of ['evSkills', 'evBrain', 'evBody']) $(p).hidden = p !== id; fillEvo(); }
 let prSkill = null;
 function fillEvo() {
-  $('evoIntro').textContent = `Day ${J.day}, ${Math.floor((Evo.DAY - J.minute) / 60)}h ${Math.floor((Evo.DAY - J.minute) % 60)}m of light left. Food ${Math.round(J.food)} of ${Evo.FOOD_MAX}; practice never uses the last ${Evo.RESERVE}.`;
+  $('evoIntro').textContent = `Day ${J.day}, ${dayText()}. Food ${Math.round(J.food)} of ${Evo.FOOD_MAX}; practice never uses the last ${Evo.RESERVE}.`;
   const grid = $('skillGrid'); grid.textContent = '';
   if (!prSkill || !skillOpen(SK[prSkill])) prSkill = (Evo.SKILLS.find(skillOpen) || {}).id || null;
   for (const q of Evo.SKILLS) {
@@ -3361,7 +3422,7 @@ function fillEvo() {
 }
 function skillEffect(id) {
   const l = lvl(id);
-  return { sight: `Now: sees things up to ${Evo.fx.sightRange(l, 'deep').toFixed(1)} cells away in deep water.`, reaction: `Now: a move takes ${Evo.fx.minutes(l).toFixed(2)} min; dodges ${Math.round(Evo.fx.dodge(l) * 100)}% of lunges.`, brain: `Now: capacity ${Evo.fx.capacity(l).toFixed(1)} at full comfort.`, lighter: `Now: every part costs ${Math.round(Evo.fx.lighter(l) * 100)}% of its full load.`, mapping: `Now: the vestibular sense errs on ${Math.round(Evo.fx.slip(l) * 100)}% of moves; the map holds ${Evo.fx.memory(l)} spots.`, clock: `Now: the inner clock is off by up to ${Math.round(Evo.fx.clockErr(l) * 100)}%.`, heat: `Now: keeping warm costs ${Math.round(100 / Evo.fx.heat(l))}% of the food it did.` }[id] || '';
+  return { sight: `Now: sees things up to ${Evo.fx.sightRange(l, 'deep').toFixed(1)} meters away in deep water.`, reaction: `Now: a move takes ${Evo.fx.minutes(l).toFixed(2)} min; dodges ${Math.round(Evo.fx.dodge(l) * 100)}% of lunges.`, brain: `Now: capacity ${Evo.fx.capacity(l).toFixed(1)} at full comfort.`, lighter: `Now: every part costs ${Math.round(Evo.fx.lighter(l) * 100)}% of its full load.`, mapping: `Now: the vestibular sense errs on ${Math.round(Evo.fx.slip(l) * 100)}% of moves; the map holds ${Evo.fx.memory(l)} spots.`, clock: `Now: the inner clock is off by up to ${Math.round(Evo.fx.clockErr(l) * 100)}%.`, heat: `Now: keeping warm costs ${Math.round(100 / Evo.fx.heat(l))}% of the food it did.`, memory: `Now: the day's logbook holds ${Evo.fx.stm(l)} things, each for up to ${Evo.fx.stmLife(l)} awake minutes.`, perceive: `Now: makes up for ${Math.round(Evo.fx.perceive(l) * 100)}% of the eye's delay, gaps and noise.${l > lvl('sight') + 3 ? ' This is more than the eyes can back up (Sight + 3): your animal hallucinates.' : ''}`, smell: `Now: smell noise is ${Math.round(Evo.fx.smellNoise(l) * 100)}% of what it was.`, fill: `Now: knows what things look like from their smell ${Evo.fx.fillRange(l).toFixed(1)} meters further than it can see.${l > lvl('smell') ? ' This is further than Smell acuity supports: your animal hallucinates.' : ''}` }[id] || '';
 }
 function fillPractice() {
   const q = prSkill && SK[prSkill], st = q && J.skills[q.id], r = J.rate, ff = Evo.foodFactor(r);
@@ -3396,10 +3457,10 @@ function practiceTick(now) {
   const q = SK[prSkill], st = J.skills[q.id], r = J.rate, food = Evo.PRACTICE.food * Evo.foodFactor(r) * dtm;
   let stop = '';
   if (J.food - food <= Evo.RESERVE) stop = `Stopped: only the reserve of ${Evo.RESERVE} food is left.`;
-  else if (J.minute + dtm >= Evo.DAY) stop = 'Stopped: night is falling. Hunt tomorrow, or rest.';
+  else if (J.minute + dtm >= Evo.DAY) stop = 'Stopped: it is night. Sleep (key `), then practise tomorrow.';
   if (!stop) {
     J.food -= food; J.minute += dtm; st.pts += Evo.PRACTICE.points * r * dtm;
-    while (st.l < Evo.MAXL && st.pts >= Evo.need(st.l)) { st.pts -= Evo.need(st.l); st.l++; toast(q.name + ' level ' + st.l, skillEffect(q.id)); if (q.id === 'mapping' && MAPI) MAPI.lvl = st.l; }
+    while (st.l < Evo.MAXL && st.pts >= Evo.need(st.l)) { st.pts -= Evo.need(st.l); st.l++; award('bilateral'); toast(q.name + ' level ' + st.l, skillEffect(q.id)); memo(`Practised ${q.name} to level ${st.l}`); if (q.id === 'mapping' && MAPI) MAPI.lvl = st.l; }
     if (st.l >= Evo.MAXL) { st.pts = 0; stop = 'This skill is at its top level.'; }
   }
   fillPractice(); evHud();
@@ -3423,7 +3484,7 @@ function fillBrain() {
   }
 }
 function fillBody() {
-  $('bodyPlanText').textContent = J.body === 'radial' ? `Radial, like a jellyfish. ${J.meant} of ${J.tried} moves went where they were meant. Run the body plan test to see why a bilateral body steers better.` : 'Bilateral: a head end with eyes, a tail end, and two matching sides. Moves go where the brain means them to.';
+  $('bodyPlanText').textContent = 'A long, worm-like swimmer: a head end with eyes and a mouth, a tail end, and two matching sides, so moves go where the brain means them to. Its eyes, nerves and brain can all be improved by practice.';
   const warmOpen = J.F >= 13 || prog.teacher;
   $('bloodText').textContent = (J.blood === 'warm' ? 'Warm-blooded. Your body stays at 37°C whatever the water does, so the brain is always comfortable. Keeping warm costs food, more in cold water. Practise Heat efficiency to waste less.' : 'Cold-blooded. Your body takes the temperature of the water. The brain works best at the temperature it is used to. In deep water that hardly changes, so this is cheap and fine.') + (warmOpen ? '' : ' Warm blood becomes possible in shallow water, from Cavern 13.');
   $('bloodCold').classList.toggle('on', J.blood === 'cold'); $('bloodWarm').classList.toggle('on', J.blood === 'warm'); $('bloodWarm').disabled = !warmOpen;
@@ -3445,7 +3506,7 @@ function setBlood(b) { if (b === 'warm' && !(J.F >= 13 || prog.teacher)) return;
 /* ---------- the senses lab: smell and affect, and recognition ---------- */
 let SN = null, RG = null;
 function openSenses(pane) { if (S) { S.auto = false; clearTimeout(autoTimer); } sensesTab(pane || 'snSmell'); openDlg('sensesDlg'); }
-function sensesTab(id) { document.querySelectorAll('#sensesDlg .tabs button').forEach(b => b.classList.toggle('on', b.dataset.pane === id)); for (const p of ['snSmell', 'snSee']) $(p).hidden = p !== id; if (id === 'snSmell') { if (!SN) sniff(); drawSmell(); } else { if (!RG) look(); drawItem(); } }
+function sensesTab(id) { document.querySelectorAll('#sensesDlg .tabs button').forEach(b => b.classList.toggle('on', b.dataset.pane === id)); for (const p of ['snSmell', 'snSee', 'snPred']) $(p).hidden = p !== id; if (id === 'snSmell') { if (!SN) sniff(); drawSmell(); } else if (id === 'snPred') drawPred(); else { if (!RG) look(); drawItem(); } }
 function sniff(sample) {
   if (sample) SN = sample;
   else if (S && S.kind === 'journey' && S.hist[S.view].smell && !SN) SN = { s: S.hist[S.view].smell, where: 'This is what your animal smells right now, on the turn you are looking at.' };
@@ -3486,7 +3547,7 @@ function recogLesson(cls) { const before = J.rw.slice(), o = Evo.recog(J.rw, RG.
 
 /* ---------- the evolution tests ---------- */
 const EVT = [
-  { id: 'body', t: 'Body plan test', x: 'The same brain drives Caverns 1 to 6 with a radial body, then with a bilateral one. Unlocks a bilateral body, and with it Sight, Reaction time, Brain capacity and Lighter thinking.', ready: () => true },
+  { id: 'body', hidden: true, t: 'Body plan test', x: 'The same brain drives Caverns 1 to 6 with a radial body, then with a bilateral one. Unlocks a bilateral body, and with it Sight, Reaction time, Brain capacity and Lighter thinking.', ready: () => true },
   { id: 'smell', t: 'Smell test', x: `20 smells. Affect has to feel food as good and predators as bad, ${Evo.SMELL_PASS} or more right. Unlocks fear and relief: they switch off what the body can do without and steer the AI away from danger. Also disappointment.`, ready: () => J.F >= 4 || J.unl.metPred || prog.teacher },
   { id: 'recog', t: 'Recognition test', x: `24 things on the floor, at random angles. ${Evo.RECOG_PASS} or more must be put in the right group (prey or predator). Unlocks acting on what it sees.`, ready: () => J.F >= 6 || J.unl.metItem || prog.teacher },
   { id: 'long', t: 'Long hunt test', x: 'Several hundred moves in Caverns 1 to 5. After a tour past four feeding spots, the prey returns to them in a new order, each too far to smell from the last. Needs a good inner map. Unlocks a sense of time.', ready: () => has('test1') },
@@ -3495,6 +3556,7 @@ const EVT = [
 function fillEvoTests() {
   const box = $('evoTests'); if (!box) return; box.textContent = '';
   for (const q of EVT) {
+    if (q.hidden) continue;
     const d = document.createElement('div'); d.className = 'et' + (J.unl[q.id] || (q.id === 'body' && J.body === 'bilateral') ? ' passed' : '');
     d.innerHTML = '<b></b><small></small>'; d.querySelector('b').textContent = q.t; d.querySelector('small').textContent = q.x + (q.ready() ? '' : ' Locked: ' + ({ smell: 'reach Cavern 4', recog: 'reach Cavern 6', long: 'pass the test first', land: 'reach the land' }[q.id]) + '.');
     const b = document.createElement('button'); b.type = 'button'; b.textContent = 'Run'; b.disabled = !q.ready(); b.addEventListener('click', () => runEvoTest(q.id)); d.appendChild(b); box.appendChild(d);
@@ -3516,24 +3578,24 @@ function runEvoTest(id) {
     const r = Evo.smellTest(J.aw); cv.style.display = 'none';
     $('evtText').innerHTML = `<p><b>${r.score} of 20</b> right. ${r.pass ? 'Passed.' : `To pass: ${Evo.SMELL_PASS}. Teach more smells in the Senses lab.`}</p><p class="note">Each row is one smell: how much was food and how much predator, and what affect made of it. Watch the ones where the amines are high: they can be either.</p>`;
     fillTable(['Food', 'Predator', 'Amines', 'Sugars', 'Sulphur', 'Musk', 'Feeling', ''], r.rows.map(x => [x.q.cf.toFixed(2), x.q.cp.toFixed(2), ...x.q.s.map(v => v.toFixed(2)), Evo.feelWord(x.y) + ' ' + x.y.toFixed(2), x.ok ? '✓' : '✗']));
-    if (r.pass && !J.unl.smell) { J.unl.smell = true; award('smell'); save(); toast('Smell test passed', 'Fear and relief now steer your animal. Fear switches off healing, curiosity and the time sense, and blocks practice, until it is safe again.'); }
+    if (r.pass && !J.unl.smell) { J.unl.smell = true; award('smell'); memo('Passed the smell test'); save(); toast('Smell test passed', 'Fear and relief now steer your animal. Fear switches off healing, curiosity and the time sense, and blocks practice, until it is safe again.'); }
   } else if (id === 'recog') {
     const r = Evo.recogTest(J.rw); cv.style.display = 'none';
     $('evtText').innerHTML = `<p><b>${r.score} of 24</b> put in the right group. ${r.pass ? 'Passed: in the caves your animal now follows prey signs and keeps away from predator signs.' : `To pass: ${Evo.RECOG_PASS}. Teach more in the Senses lab, Recognition tab, especially things lying at odd angles.`}</p>`;
     fillTable(['Really', 'Angle', 'The AI thought', 'Sure', ''], r.rows.map(x => [Evo.ITEMS[x.q.cls].name, Math.round(x.q.angle * 180 / Math.PI) + '°' + (x.q.flip ? ', flipped' : ''), Evo.ITEMS[x.o.cls].name, Math.round(x.o.conf * 100) + '%', x.ok ? '✓' : '✗']));
-    if (r.pass && !J.unl.recog) { J.unl.recog = true; award('recog'); save(); }
+    if (r.pass && !J.unl.recog) { J.unl.recog = true; award('recog'); memo('Passed the recognition test'); save(); }
   } else if (id === 'long') {
     const r = Evo.longHunt(predict, s, has('test1') ? lvl('mapping') : null, J.curio);
     $('evtText').innerHTML = `<p>Food found at <b>${r.found} of 4</b> feeding spots in ${r.total} moves (limit ${r.cap}; the shortest routes add up to ${r.best}). ${r.pass ? 'Passed.' : 'Not passed.'}</p><p class="note">Your animal was led past the four spots first, and its vestibular sense got ${r.slips} moves wrong on the way, so its map drifted. Spatial mapping level ${lvl('mapping')}: practise it in Evolution to make the map steadier and bigger. Curiosity (the dial under Hands off) is ${Math.round(J.curio * 100)}%. The map below shows the real route in teal and where the AI felt it was in orange.</p>`;
     fillTable(['Return trip', 'Shortest', 'Moves', ''], r.legs.map((l, i) => ['Feeding spot ' + (i + 1), l.best || '', l.found ? l.moves : (l.moves ? l.moves + ' (gave up)' : 'not tried'), l.found ? '✓' : '✗']));
     drawLong(r);
-    if (r.pass && !J.unl.long) { J.unl.long = true; award('long'); if (!J.tw) J.tw = myW.slice(Core.O2, Core.OB + 1); save(); toast('Long hunt test passed', 'Your AI now has a sense of time: it predicts how many minutes until food, and is disappointed when that moment passes with no food.'); }
+    if (r.pass && !J.unl.long) { J.unl.long = true; award('long'); memo('Passed the long hunt test'); if (!J.tw) J.tw = myW.slice(Core.O2, Core.OB + 1); save(); toast('Long hunt test passed', 'Your AI now has a sense of time: it predicts how many minutes until food, and is disappointed when that moment passes with no food.'); }
   } else if (id === 'land') {
     const r = Evo.landTest(predict, s), sum = r.reduce((n, x) => n + (x.found ? x.moves : x.cap), 0), best = r.reduce((n, x) => n + x.L.optimal, 0), pass = r.every(x => x.found) && sum <= best * 2;
     $('evtText').innerHTML = `<p>Food in <b>${r.filter(x => x.found).length} of 4</b> land areas, ${sum} moves in all. To pass: all four within ${best * 2} moves (twice the shortest). ${pass ? 'Passed: simulation is unlocked. On land, switch it on with Simulate (key =).' : ''}</p>`;
     fillTable(['Area', 'Shortest', 'Moves'], r.map((x, i) => ['Shore ' + (i + 1), x.L.optimal, x.found ? x.moves : 'not found']));
     drawRuns(r.slice(0, 2).map(x => ({ L: x.L, trace: x.trace, col: '#45e0c4' })).slice(0, 1), r.slice(1, 2).map(x => ({ L: x.L, trace: x.trace, col: '#45e0c4' })));
-    if (pass && !J.unl.land) { J.unl.land = true; award('sim'); save(); }
+    if (pass && !J.unl.land) { J.unl.land = true; award('sim'); memo('Passed the land test'); save(); }
   }
   fillEvoTests(); openDlg('evtDlg'); if (S) refreshAll();
 }
@@ -3604,7 +3666,7 @@ function evFrame(now, dt) {
     if (land) { if (!sunL) { sunL = new T3.DirectionalLight(0xfff2d0, 1.1); sunL.position.set(3, 10, 2); } scene.add(sunL); } else if (sunL) scene.remove(sunL);
     if (snow) snow.visible = !land; if (bubbles) bubbles.visible = !land;
   }
-  if (scene.fog) scene.fog.density = Evo.fx.fog(J.body === 'bilateral' ? lvl('sight') : 0, zone) * (J.body === 'radial' ? 1.15 : 1);
+  if (scene.fog) scene.fog.density = Evo.fx.fog(J.body === 'bilateral' ? lvl('sight') : 0, zone) * 1;
   if (land) { fogNow.setRGB(0.62, 0.78, 0.86); }
   else if (zone === 'shallow') fogNow.lerp(new T3.Color(0x1f6f78), 0.05); else if (zone === 'mid') fogNow.lerp(new T3.Color(0x0b4048), 0.03);
   for (const m of evPreds) { const h = m.userData.home; m.position.y = h[1] + Math.sin(now * 0.0012 + h[2]) * 0.08; m.rotation.y = Math.sin(now * 0.0004 + h[0]) * 1.2; }
@@ -3655,7 +3717,7 @@ function evoBoot() {
   $('simBtn').addEventListener('click', simulateNow);
   $('curio').value = Math.round(J.curio * 100); $('curioVal').textContent = Math.round(J.curio * 100) + '%';
   $('curio').addEventListener('input', () => setCurio(+$('curio').value / 100)); $('curio').addEventListener('change', () => $('curio').blur());
-  fillEvoTests();
+  fillEvoTests(); evo2Boot();
   setInterval(() => { if (!dead) tipCheck(); }, 2500);
 }
 function setCurio(v) { J.curio = clamp(Math.round(v * 20) / 20, 0, 1); $('curio').value = Math.round(J.curio * 100); $('curioVal').textContent = Math.round(J.curio * 100) + '%'; save(); }
@@ -3693,7 +3755,7 @@ const evNeedsBuild = () => !!(S && S.kind === 'journey' && evBuilt && !evBuilt.h
 function journeyCard() {
   const r = huntDone(), lay = Evo.layout(), bits = [];
   if (r.opened !== null) bits.push(`${lay.ch[r.opened].name} is open: the caves go on ${lay.ch[r.opened].land ? 'onto the land' : 'toward the surface'}.`);
-  bits.push(`Food is now ${Math.round(J.food)} of ${Evo.FOOD_MAX}. Day ${J.day}, ${Math.floor((Evo.DAY - J.minute) / 60)}h ${String(Math.floor((Evo.DAY - J.minute) % 60)).padStart(2, '0')}m of light left.`);
+  bits.push(`Food is now ${Math.round(J.food)} of ${Evo.FOOD_MAX}. Day ${J.day}, ${dayText()}.`);
   bits.push(J.kind === 'new' ? `The next meal is somewhere in ${lay.ch[J.F - 1].name}.` : 'The next meal could be anywhere you have explored, or a little way ahead.');
   bits.push('You can still rewind and teach the AI from this hunt before you go on, or spend spare food on practice in Evolution.');
   $('foundTitle').textContent = `Fed after ${last()} moves` + (r.news.length ? ' · ' + r.news.join(', ') : '');
@@ -3702,6 +3764,330 @@ function journeyCard() {
   $('f-next').textContent = 'Keep hunting'; $('f-replay').textContent = 'Evolution'; $('f-try').hidden = true;
   $('foundCard').style.display = 'block'; evHud(); setTimeout(tipCheck, 900);
 }
+
+/* ---------- bumping into rock ---------- */
+let bumpT = 0;
+function bump(m) {
+  if (!S || busy || S.found || S.view !== last()) return;
+  const pose = S.hist[last()].pose, f = Core.moveDir(pose, m).f, now = performance.now();
+  if (now - bumpT < 350) return; bumpT = now;
+  J.health = Math.max(0, J.health - 4);
+  if (S.kind === 'journey') { spendTime(minutesPerMove(), 0.3); }
+  if (J.health <= 0) { J.health = 40; if (S.kind === 'journey') J.food = Math.max(0, J.food - 20); toast('Badly hurt', 'Your animal hid and recovered' + (S.kind === 'journey' ? ', but it cost 20 food.' : '.')); }
+  else if (!J.tips.bumped) { J.tips.bumped = true; toast('Bumped into rock', 'That way was rock, so the animal stayed where it was and lost a little health. Grayed buttons that say "rock" show where this would happen.'); }
+  bumpAnim = { t0: now, d: f.slice() }; save(); evHud();
+}
+let bumpAnim = null;
+function bumpFrame(now) {
+  if (!bumpAnim) return; const u = (now - bumpAnim.t0) / 260; if (u >= 1) { bumpAnim = null; hull.position.x = hull.position.z = 0; return; }
+  const k = Math.sin(u * Math.PI) * 0.22, q = sub.quaternion.clone().invert(), v = new T3.Vector3(bumpAnim.d[0], bumpAnim.d[1], bumpAnim.d[2]).applyQuaternion(q).multiplyScalar(k);
+  hull.position.x = v.x; hull.position.z = v.z; hull.position.y += v.y;
+}
+// health comes back slowly, a little each move
+function healStep() { if (J.health < 100 && !(S && S.kind === 'journey')) J.health = Math.min(100, J.health + 1); }
+
+/* ---------- what is on offer grows as the player goes ---------- */
+const stepOpen = () => advanced || prog.teacher || reachedCount() >= 8 || prog.lessons >= 30;      // teaching strength: before the 15th cavern
+const dirOpen = () => advanced || (steerOpen() && (prog.teacher || reachedCount() >= 12));
+const MENU_GATE = {
+  'm-evo': () => J.hunt >= 1, 'm-senses': () => J.F >= 4 || J.unl.metPred || J.unl.metItem, 'm-test': () => reachedCount() >= 3 || !!prog.lastTest,
+  'm-routes': () => reachedCount() >= 3, 'm-bp': () => prog.lessons >= 5, 'm-race': () => reachedCount() >= 6 || beaten > 0, 'm-chal': () => reachedCount() >= 6 || !!chal,
+  'm-export': () => reachedCount() >= 6, 'm-guide': () => unlocked, 'm-credit': () => crOpen(), 'm-lab': () => unlocked2, 'm-sleep': () => J.hunt >= 2, 'm-memory': () => J.hunt >= 2,
+};
+function gateMenu() {
+  const all = prog.teacher || window.__evoLegacy;
+  for (const id in MENU_GATE) { const el = $(id); if (el) el.hidden = !all && !MENU_GATE[id](); }
+  document.body.classList.toggle('g-step', stepOpen()); document.body.classList.toggle('g-dir', dirOpen());
+}
+const menuOk = id => !$(id) || !$(id).hidden;
+/* ====================================================================================================================
+   The late-game brain: sleep and the two logbooks, the perception net (what the brain thinks it sees), the prediction
+   net and surprise, filling in from other senses, counterfactual learning and remorse. Put into ui.js after evoui.js.
+   ==================================================================================================================== */
+{
+  const v = store.evo && typeof store.evo === 'object' ? store.evo : {};
+  const extra = { awake: 0, imb: 0, stm: [], ltm: [], pw: null, view: 'mind', remorse: 0, slept: 0, dayTrail: [], cfDone: {} };
+  for (const k in extra) J[k] = v[k] !== undefined && v[k] !== null && typeof v[k] === typeof extra[k] && Array.isArray(v[k]) === Array.isArray(extra[k]) ? v[k] : extra[k];
+  J.stm = J.stm.filter(q => q && typeof q.text === 'string').slice(-40); J.ltm = J.ltm.filter(q => q && typeof q.text === 'string').slice(-300);
+  if (!(Array.isArray(J.pw) && J.pw.length === 40 && J.pw.every(Number.isFinite))) { J.pw = new Array(40).fill(0); for (let o = 0; o < 4; o++) J.pw[o * 10 + o] = 1; }
+  if (!['mind', 'raw', 'real'].includes(J.view)) J.view = 'mind';
+  J.dayTrail = J.dayTrail.filter(p => Array.isArray(p) && p.length === 3).slice(-800);
+}
+const NIGHT = 200;      // minutes of darkness after the daylight
+const evHooks = {};      // functions from inside boot(), filled in there
+const isNight = () => J.minute >= Evo.DAY;
+const dayText = () => isNight() ? `night, ${Math.max(0, Math.round(Evo.DAY + NIGHT - J.minute))} min to dawn` : `${Math.floor((Evo.DAY - J.minute) / 60)}h ${String(Math.floor((Evo.DAY - J.minute) % 60)).padStart(2, '0')}m of daylight left`;
+const genLevels = () => Evo.SKILLS.filter(q => q.gen).reduce((n, q) => n + lvl(q.id), 0);
+const has2 = id => prog.teacher || (id === 'perc' ? J.F >= 6 : id === 'cross' ? J.F >= 22 : id === 'cf' ? (steerOpen() && (J.F >= 16 || unlocked2)) : id === 'smell' ? !!J.unl.smell : false);
+
+/* ---------- the two logbooks ---------- */
+function memo(text) {
+  if (!S || S.kind !== 'journey') return;
+  const k = Evo.chamberAt(S.hist[last()].pose.p);
+  J.stm.push({ at: J.awake, day: J.day, text: `${Evo.layout().ch[k].name}: ${text}` });
+  const cap = Evo.fx.stm(lvl('memory'));
+  while (J.stm.length > cap) { J.stm.shift(); if (!J.tips.squeezed) { J.tips.squeezed = true; toast('Short-term memory is full', 'The oldest thing in today\'s logbook was pushed out. Sleep moves the logbook into long-term memory; the Memory skill makes room for more.'); } }
+}
+function fadeMemory() {
+  const life = Evo.fx.stmLife(lvl('memory')), before = J.stm.length;
+  J.stm = J.stm.filter(q => J.awake - q.at <= life);
+  if (J.stm.length < before && !J.tips.faded) { J.tips.faded = true; toast('Something was forgotten', 'Things stay in short-term memory only so long without sleep. Sleep moves them into long-term memory.'); }
+}
+
+/* ---------- the balance between the generative and recognition parts of the brain ---------- */
+// Awake, the networks mostly recognise (a forward sweep, senses to answer). Predicting and imagining run them
+// generatively (a backward sweep, answer to senses). The two drift apart the longer the animal is awake; sleep re-aligns them.
+const imbRate = () => (1 + 0.07 * genLevels()) / (Evo.DAY * 1.15);
+function awakeStep(minutes) {
+  J.awake += minutes;
+  J.imb = Math.max(0, J.imb + minutes * imbRate() * (isNight() ? 1.6 : 1));
+  fadeMemory();
+  if (J.imb >= 0.8 && !J.tips.nausea) { J.tips.nausea = true; toast('Nausea', 'Your animal has been awake too long. The generative and recognition halves of its brain are out of balance: it feels sick, moves are slower, and soon it will start to see things that are not there. Sleep (key `).'); }
+  if (J.imb >= 1 && !J.tips.halluc) { J.tips.halluc = true; toast('Hallucinating', 'Without sleep the generative half of the brain runs unchecked and makes up things to see. Press \\ to compare with what is really there.'); }
+}
+const nauseous = () => J.imb >= 0.8;
+// how strongly the animal is hallucinating, and why
+function hallucination() {
+  const why = [];
+  let h = 0;
+  const p = lvl('perceive') - lvl('sight') - 3; if (p > 0 && has2('perc')) { h += p; why.push('the perception net predicts more than the eyes can back up'); }
+  const f = lvl('fill') - lvl('smell'); if (f > 0 && has2('cross')) { h += f; why.push('filling in has gone further than smell acuity supports'); }
+  const s = (J.imb - 1) * 5; if (s > 0) { h += s; why.push('no sleep'); }
+  return { h, why };
+}
+
+/* ---------- sleep ---------- */
+let SLEEP = null;
+function sleepRisk() {
+  if (!S || S.kind !== 'journey' || J.F < 10) return { p: 0, d: 99 };
+  const d = S.level.world.pred.get(Evo.K(S.hist[last()].pose.p)) ?? 99;
+  return { p: Math.min(0.6, 0.55 * Math.exp(-(d - 1) / 3)), d };
+}
+function openSleep() {
+  if (S) { S.auto = false; clearTimeout(autoTimer); }
+  if (!S || S.kind !== 'journey') { toast('Nothing to sleep off here', 'In the training caverns no time passes. Sleep on the journey.'); return; }
+  SLEEP = { phase: 'ask' }; const r = sleepRisk();
+  $('slText').innerHTML = `<p>Awake for <b>${Math.round(J.awake)}</b> minutes. Balance between the generative and recognition halves of the brain: <b>${Math.round(Math.max(0, 1 - J.imb) * 100)}%</b>${J.imb >= 0.8 ? ' (out of balance)' : ''}. ${isNight() ? 'It is night.' : 'It is still day: sleeping now gives up the daylight that is left.'}</p>` +
+    `<p>In sleep the brain replays the day, running its networks <b>backwards</b> (generating, from an answer to the senses that would give it) to line them up again with the way they run <b>forwards</b> when awake (recognising, from the senses to an answer). The day's short-term logbook goes into long-term memory. Sleep also heals, and stops the nausea.</p>` +
+    (r.p > 0 ? `<p class="warn">A predator smell is ${r.d} meters away. There is about a <b>${Math.round(r.p * 100)}%</b> chance of being attacked in your sleep here. Further from predators is safer.</p>` : `<p class="note">No predator is close. It is safe to sleep here.</p>`);
+  $('slGo').hidden = false; $('slAwake').hidden = false; $('slWake').hidden = true; $('slTitle').textContent = 'Sleep';
+  fillMemLists('slShort', 'slLong'); drawReel(0); openDlg('sleepDlg');
+}
+function doSleep() {
+  SLEEP = { phase: 'reel', t0: performance.now(), moved: 0, stm: J.stm.slice() };
+  $('slGo').hidden = true; $('slAwake').hidden = true; $('slTitle').textContent = 'Asleep: the day, replayed';
+  requestAnimationFrame(sleepTick);
+}
+function sleepTick(now) {
+  if (!SLEEP || SLEEP.phase !== 'reel' || dead) return;
+  const u = Math.min(1, (now - SLEEP.t0) / (reduce ? 1500 : 6000));
+  drawReel(u);
+  if (!NET.back) NET.back = { t0: now, dur: 1300 };      // dreaming: the network runs backwards, over and over
+  const n = Math.floor(u * SLEEP.stm.length + 0.0001);
+  while (SLEEP.moved < n && J.stm.length) { J.ltm.push(J.stm.shift()); SLEEP.moved++; fillMemLists('slShort', 'slLong'); }
+  if (u < 1) { requestAnimationFrame(sleepTick); return; }
+  wakeUp();
+}
+function wakeUp() {
+  while (J.stm.length) J.ltm.push(J.stm.shift());
+  J.ltm = J.ltm.slice(-300);
+  const r = sleepRisk(), bitten = Math.random() < r.p;
+  const night = Evo.NIGHT_FOOD;
+  J.day++; J.minute = 0; J.awake = 0; J.imb = 0; J.slept++; J.food = Math.max(0, J.food - night); J.health = Math.min(100, J.health + 25); J.dayTrail = [];
+  let out = `<p>Morning of day ${J.day}. The night used ${night} food. Health ${Math.round(J.health)}. The brain is back in balance, and today's logbook is in long-term memory.</p>`;
+  if (bitten) { J.health = Math.max(5, J.health - 35); out += `<p class="warn">A predator found your animal asleep. Health ${Math.round(J.health)}. Next time, sleep further from predator smells.</p>`; J.ltm.push({ at: 0, day: J.day, text: 'Attacked by a predator in my sleep' }); }
+  $('slText').innerHTML = out; $('slWake').hidden = false; $('slTitle').textContent = 'Awake';
+  SLEEP = { phase: 'done' }; fillMemLists('slShort', 'slLong'); save(); if (S) refreshAll();
+}
+// the highlights reel: the day's route from above, played fast
+function drawReel(u) {
+  const c = $('slReel'); if (!c || !c.clientWidth) return;
+  const { g, W, H } = cvSetup(c), pts = J.dayTrail;
+  g.fillStyle = '#04141a'; g.fillRect(0, 0, W, H);
+  if (pts.length < 2) { g.fillStyle = '#86acab'; g.font = '12px "IBM Plex Sans",sans-serif'; g.fillText('Nothing to replay yet today.', 12, H / 2); return; }
+  let lo = [1e9, 1e9], hi = [-1e9, -1e9]; for (const p of pts) { lo = [Math.min(lo[0], p[0]), Math.min(lo[1], p[2])]; hi = [Math.max(hi[0], p[0]), Math.max(hi[1], p[2])]; }
+  const sc = Math.min((W - 30) / Math.max(4, hi[1] - lo[1]), (H - 30) / Math.max(4, hi[0] - lo[0])), X = p => 15 + (p[2] - lo[1]) * sc, Y = p => H - 15 - (p[0] - lo[0]) * sc;
+  const n = Math.max(2, Math.floor(u * pts.length));
+  g.strokeStyle = 'rgba(69,224,196,.25)'; g.lineWidth = 1; g.beginPath(); pts.forEach((p, i) => i ? g.lineTo(X(p), Y(p)) : g.moveTo(X(p), Y(p))); g.stroke();
+  g.strokeStyle = '#ffe27a'; g.lineWidth = 2; g.beginPath(); for (let i = 0; i < n; i++) { const p = pts[i]; if (i) g.lineTo(X(p), Y(p)); else g.moveTo(X(p), Y(p)); } g.stroke();
+  const p = pts[n - 1]; g.fillStyle = '#fff'; g.beginPath(); g.arc(X(p), Y(p), 4, 0, 7); g.fill();
+  g.fillStyle = '#86acab'; g.font = '11px "Chakra Petch",sans-serif'; g.fillText(`Day ${J.day} · ${pts.length} moves`, 10, 14);
+}
+function fillMemLists(a, b) {
+  const put = (id, list, empty) => { const el = $(id); if (!el) return; el.textContent = ''; if (!list.length) { const d = document.createElement('div'); d.className = 'note'; d.textContent = empty; el.appendChild(d); return; } for (const q of list.slice().reverse().slice(0, 80)) { const d = document.createElement('div'); d.textContent = `Day ${q.day} · ${q.text}`; el.appendChild(d); } };
+  put(a, J.stm, 'Nothing yet today.'); put(b, J.ltm, 'Nothing yet. Sleep moves the day into here.');
+}
+function openMemory() { fillMemLists('memShort', 'memLong'); $('memNote').textContent = `Short-term memory holds ${Evo.fx.stm(lvl('memory'))} things, each for up to ${Evo.fx.stmLife(lvl('memory'))} awake minutes. Long-term memory holds ${J.ltm.length} so far.`; openDlg('memDlg'); }
+
+/* ---------- the prediction net and surprise ---------- */
+// It predicts the next readings of the four senses from the present ones and the move about to be made.
+const predIn = (x, m) => { const a = [x[0], x[1], x[2], x[3] + 0.5]; for (const q of Core.MOVES) a.push(q === m ? 1 : 0); a.push(1); return a; };
+const predict = (x, m) => { const a = predIn(x, m), out = []; for (let o = 0; o < 4; o++) { let t = 0; for (let i = 0; i < 10; i++) t += J.pw[o * 10 + i] * a[i]; out.push(t); } return out; };
+const SURPRISE = 0.22;
+function predictStep(e, prev) {
+  if (!prev || !e.move) return;
+  const want = [e.x[0], e.x[1], e.x[2], e.x[3] + 0.5], got = predict(prev.x, e.move), a = predIn(prev.x, e.move);
+  e.pred = got; const err = want.map((v, o) => v - got[o]); e.surprise = (Math.abs(err[0]) + Math.abs(err[1]) + Math.abs(err[2])) / 3;
+  for (let o = 0; o < 4; o++) for (let i = 0; i < 10; i++) J.pw[o * 10 + i] += 0.08 * err[o] * a[i];
+  if (e.surprise > SURPRISE) { e.startle = true; if (!J.tips.surprise) { J.tips.surprise = true; tipNow('predict'); } if (e.surprise > 0.35) memo('Surprised: the senses did not do what I predicted'); }
+}
+
+/* ---------- perception: what the brain thinks it sees ---------- */
+const PERC_LAG = 2;      // turns the raw picture from the eyes runs behind
+const frameOf = pose => ({ f: pose.f, u: pose.u, x: [pose.u[1] * pose.f[2] - pose.u[2] * pose.f[1], pose.u[2] * pose.f[0] - pose.u[0] * pose.f[2], pose.u[0] * pose.f[1] - pose.u[1] * pose.f[0]] });
+// where an object at world point o seems to be, if the picture is from pose `then` but the animal is now at pose `now`
+function lagged(o, then, now) {
+  const a = frameOf(then.pose), b = frameOf(now.pose), d = [o[0] - then.pose.p[0], o[1] - then.pose.p[1], o[2] - then.pose.p[2]];
+  const r = [a.x, a.u, a.f].map(v => v[0] * d[0] + v[1] * d[1] + v[2] * d[2]);
+  return [0, 1, 2].map(i => now.pose.p[i] + b.x[i] * r[0] + b.u[i] * r[1] + b.f[i] * r[2]);
+}
+let PC = null;      // this turn's percept: where each thing seems to be, in each view
+const percOn = () => has2('perc') && S && S.kind === 'journey';
+function perceive() {
+  PC = null; if (!S || !percOn()) return;
+  const k = S.view, now = S.hist[k], then = S.hist[Math.max(0, k - PERC_LAG)], c = Evo.fx.perceive(lvl('perceive')), R = Evo.rng(k * 7919 + S.hunt * 31 + 3);
+  const zone = Evo.zoneOf(Evo.chamberAt(now.pose.p)), noisy = zone !== 'deep';
+  const objs = [];
+  const add = (id, p) => objs.push({ id, p });
+  S.level.beacons.forEach((b, i) => add('b' + i, b.center));
+  evItems.forEach((m, i) => add('i' + i, [m.userData.it.p[0], floorOf(S.level, m.userData.it.p), m.userData.it.p[2]]));
+  evPreds.forEach((m, i) => add('p' + i, m.userData.home));
+  const raw = {}, mind = {};
+  for (const o of objs) {
+    const gap = R() < 0.3, lag = lagged(o.p, then, now);
+    raw[o.id] = gap ? null : lag;
+    const fill = R() < c;      // the net fills a gap with where it expects the thing to be
+    mind[o.id] = gap && !fill ? null : lag.map((v, i) => v + (o.p[i] - v) * c);
+  }
+  // noise: specks and shapes the eyes report that are not there; the net filters most of them out
+  const fakes = [];
+  const nf = noisy ? (zone === 'land' ? 5 : zone === 'shallow' ? 4 : 2) : 0;
+  for (let i = 0; i < nf; i++) { const ang = R() * Math.PI * 2, d = 1.5 + R() * 3; fakes.push({ p: [now.pose.p[0] + Math.cos(ang) * d, now.pose.p[1] + (R() - 0.5), now.pose.p[2] + Math.sin(ang) * d], kind: R() < 0.5 ? 'item' : 'speck', keep: R() > c }); }
+  // hallucinations: things the brain makes up, seen in the mind view only
+  const H = hallucination(), hall = [];
+  for (let i = 0; i < Math.min(6, Math.ceil(H.h)); i++) { const ang = R() * Math.PI * 2, d = 1.2 + R() * 2.5; hall.push({ p: [now.pose.p[0] + Math.cos(ang) * d, now.pose.p[1] + (R() - 0.5) * 0.6, now.pose.p[2] + Math.sin(ang) * d], kind: R() < 0.4 ? 'pred' : R() < 0.5 ? 'prey' : 'item' }); }
+  PC = { raw, mind, fakes, hall, H };
+}
+let phantoms = [];
+function phantomMesh(kind) {
+  let g;
+  if (kind === 'pred') g = evPredMesh(); else if (kind === 'prey') g = beacon.clone(true); else g = evItemMesh(Math.floor(Math.random() * 4));
+  g.traverse(o => { if (o.material) { o.material = o.material.clone(); o.material.transparent = true; } });
+  scene.add(g); return g;
+}
+function syncPhantoms(list) {
+  while (phantoms.length > list.length) { const m = phantoms.pop(); scene.remove(m.mesh); }
+  list.forEach((q, i) => { if (!phantoms[i] || phantoms[i].kind !== q.kind) { if (phantoms[i]) scene.remove(phantoms[i].mesh); phantoms[i] = { kind: q.kind, mesh: q.kind === 'speck' ? speckMesh() : phantomMesh(q.kind) }; } phantoms[i].mesh.position.set(q.p[0], q.p[1], q.p[2]); phantoms[i].q = q; });
+}
+function speckMesh() { const m = new T3.Mesh(new T3.SphereGeometry(0.05, 8, 6), new T3.MeshBasicMaterial({ color: 0xdffcff, transparent: true, opacity: 0.7 })); scene.add(m); return m; }
+// each frame: put things where the chosen view says they are
+function perceptFrame(now) {
+  const view = J.view;
+  if (!PC || view === 'real') {
+    if (phantoms.length) syncPhantoms([]);
+    if (S && S.level) { beacon.position.copy(vec(S.level.goal)); extraB.forEach((g, i) => g.position.copy(vec(S.level.beacons[i + 1].center))); }
+    evItems.forEach(m => { m.visible = true; m.position.x = m.userData.it.p[0]; m.position.z = m.userData.it.p[2]; });
+    evPreds.forEach(m => { m.visible = true; m.position.x = m.userData.home[0]; m.position.z = m.userData.home[2]; });
+    return;
+  }
+  const P = view === 'raw' ? PC.raw : PC.mind, put = (obj, p) => { obj.visible = !!p; if (p) { obj.position.x = p[0]; obj.position.z = p[2]; if (obj !== beacon && !extraB.includes(obj) && !evPreds.includes(obj)) obj.position.y = p[1]; } };
+  put(beacon, P.b0); if (P.b0) beacon.position.y = P.b0[1]; extraB.forEach((g, i) => { put(g, P['b' + (i + 1)]); if (P['b' + (i + 1)]) g.position.y = P['b' + (i + 1)][1]; });
+  evItems.forEach((m, i) => put(m, P['i' + i])); evPreds.forEach((m, i) => put(m, P['p' + i]));
+  const list = (view === 'raw' ? PC.fakes : PC.fakes.filter(q => q.keep)).concat(view === 'mind' ? PC.hall : []);
+  syncPhantoms(list);
+  phantoms.forEach((m, i) => { const fl = m.kind === 'speck' ? 0.4 + 0.4 * Math.sin(now * 0.02 + i * 2) : 0.45 + 0.25 * Math.sin(now * 0.004 + i); m.mesh.traverse(o => { if (o.material) o.material.opacity = fl; }); });
+}
+function setView3(v) { J.view = v || (J.view === 'mind' ? 'real' : J.view === 'real' ? 'raw' : 'mind'); save(); if (S) refreshAll(); }
+
+/* ---------- counterfactuals and remorse ---------- */
+function counterfactual(k) {
+  if (!S || !has2('cf') || k >= last()) return null;
+  const e = S.hist[k], m = S.hist[k + 1].move, w = exportWeights(), took = Core.forward(w, S.hist[k + 1].x).y;
+  let best = null;
+  for (const a of Core.MOVES) {
+    if (a === m || Core.blocked(S.level, e.pose, a)) continue;
+    const q = Core.applyMove(e.pose, a), x = S.level.signals(q.p, k + 1, e.pose.got || 0), v = Core.forward(w, x).y;
+    if (!best || v < best.v) best = { a, v };
+  }
+  if (!best || best.v > took - 0.6) return null;
+  return { k, took: m, better: best.a, vTook: took, vBetter: best.v, gap: took - best.v };
+}
+function learnCounterfactual() {
+  const cf = counterfactual(S.view); if (!cf || !evHooks.addLessons) return;
+  const key = S.hunt + ':' + cf.k; if (J.cfDone[key]) { $('teachNote').textContent = 'This turn has already had its counterfactual lesson.'; return; }
+  pushUndo(); J.cfDone[key] = 1; const X = steerAt(S, cf.k).X;
+  evHooks.addLessons([{ X, t: Core.MOVES.indexOf(cf.better), a: Math.min(2, 1 + cf.gap / 3) }]);
+  J.remorse++; S.hist[cf.k].remorse = cf.gap; memo(`Remorse: on turn ${cf.k}, ${LABEL[cf.better]} would have been better than ${LABEL[cf.took]}`);
+  $('teachNote').textContent = `Counterfactual lesson: on turn ${cf.k} your animal went ${LABEL[cf.took]}, and the AI now thinks ${LABEL[cf.better]} would have left ${fm(cf.vBetter)} instead of ${fm(cf.vTook)}. The steering net was taught the better move, even though the move taken was not bad. Your animal feels remorse: a bad feeling about what it did, which is what makes this lesson stick.`;
+  toast('Remorse', `${LABEL[cf.better]} would have been better. The AI learns from the move it did not make.`);
+  save(); refreshAll();
+}
+function cfRow() {
+  const row = $('cfRow'); if (!row) return;
+  const cf = S && has2('cf') ? counterfactual(S.view) : null;
+  row.hidden = !cf; if (!cf) return;
+  $('cfText').textContent = `Could have done better: ${LABEL[cf.better]} would have left about ${fm(cf.vBetter)} moves, against ${fm(cf.vTook)} after ${LABEL[cf.took]}.`;
+}
+
+/* ---------- every move ---------- */
+function evAfterMove2(e, prev) {
+  if (S.kind !== 'journey') return;
+  awakeStep(e.mins || 1);
+  J.dayTrail.push(e.pose.p.slice()); if (J.dayTrail.length > 800) J.dayTrail.shift();
+  if (e.bitten) memo('Bitten by a predator');
+  if (e.sad) memo('Disappointed: food did not come when expected');
+  if (isNight() && !J.tips.night) { J.tips.night = true; toast('Night', 'It is dark. Your animal can keep going, but it sees less and its brain drifts out of balance faster. Sleep with the Sleep button (key `).'); }
+}
+// the extra time a move takes: surprise makes the animal stop and take stock, nausea slows everything
+const moveSlow = () => { const e = S && S.hist[last()]; return (e && e.startle ? 1.7 : 1) * (S && S.kind === 'journey' && nauseous() ? 1.3 : 1); };
+
+/* ---------- HUD lines and the senses lab tab ---------- */
+function evHud2() {
+  if (!S || S.kind !== 'journey') return '';
+  const e = S.hist[S.view], out = [];
+  const bal = Math.max(0, 1 - J.imb);
+  out.push(`<div>Balance<span class="bar${J.imb >= 0.8 ? ' low' : ''}"><i style="width:${bal * 100}%;background:${J.imb >= 0.8 ? 'var(--neg)' : '#c79bff'}"></i></span><b class="num">${Math.round(bal * 100)}%</b> <button type="button" id="sleepBtn" class="mini" data-k="\`">Sleep</button></div>`);
+  if (e.startle) out.push(`<div><b style="color:var(--light)">Surprise!</b> not what it predicted</div>`);
+  if (nauseous()) out.push(`<div><b style="color:var(--neg)">Nausea</b>: needs sleep</div>`);
+  if (percOn()) out.push(`<div>Showing <button type="button" id="seeBtn" class="mini" data-k="\\">${J.view === 'mind' ? 'what it thinks it sees' : J.view === 'raw' ? 'the raw eye signal' : 'what is really there'}</button></div>`);
+  if (PC && PC.H.h > 0 && J.view !== 'real') out.push(`<div><b style="color:#ff9de2">Some of this is not real</b></div>`);
+  return out.join('');
+}
+function drawPred() {
+  const c = $('predCv'); if (!c || !c.clientWidth || !S) return;
+  const { g, W, H } = cvSetup(c), H0 = S.hist.slice(-30), n = H0.length;
+  g.font = '10px "Chakra Petch",sans-serif';
+  for (let s = 0; s < 3; s++) {
+    const y0 = 10 + s * (H - 20) / 3, h = (H - 20) / 3 - 10, X = i => 70 + i * (W - 80) / Math.max(1, n - 1), Y = v => y0 + h - clamp(v, 0, 1) * h;
+    g.fillStyle = SIG[s][1]; g.fillText(SIG[s][0], 4, y0 + h / 2);
+    g.strokeStyle = SIG[s][1]; g.lineWidth = 1.6; g.beginPath(); H0.forEach((e, i) => i ? g.lineTo(X(i), Y(e.x[s])) : g.moveTo(X(i), Y(e.x[s]))); g.stroke();
+    g.setLineDash([3, 3]); g.strokeStyle = '#ffffff'; g.lineWidth = 1; g.beginPath(); let on = false; H0.forEach((e, i) => { if (!e.pred) { on = false; return; } if (on) g.lineTo(X(i), Y(e.pred[s])); else g.moveTo(X(i), Y(e.pred[s])); on = true; }); g.stroke(); g.setLineDash([]);
+    H0.forEach((e, i) => { if (e.startle) { g.fillStyle = 'rgba(255,226,122,.25)'; g.fillRect(X(i) - 3, y0, 6, h); } });
+  }
+  const last5 = S.hist.slice(-12).filter(e => e.surprise !== undefined), avg = last5.length ? last5.reduce((a, e) => a + e.surprise, 0) / last5.length : 0;
+  $('predNote').textContent = `Solid lines: what the senses really read. Dashed: what the prediction net expected after each move. Yellow bands: surprises, where the animal stopped to take stock. Average error over the last moves: ${avg.toFixed(2)}.`;
+}
+
+/* ---------- wiring ---------- */
+function evo2Boot() {
+  $('slGo').addEventListener('click', doSleep); $('slAwake').addEventListener('click', () => { SLEEP = null; closeDlg('sleepDlg'); });
+  $('slWake').addEventListener('click', () => { SLEEP = null; closeDlg('sleepDlg'); if (S) refreshAll(); setTimeout(tipCheck, 600); });
+  $('m-sleep').addEventListener('click', () => { closeDlg('menuDlg'); openSleep(); }); $('m-memory').addEventListener('click', () => { closeDlg('menuDlg'); openMemory(); });
+  $('memClose').addEventListener('click', () => closeDlg('memDlg'));
+  $('hud').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; if (b.id === 'sleepBtn') openSleep(); else if (b.id === 'seeBtn') setView3(); });
+  $('cfBtn').addEventListener('click', learnCounterfactual);
+}
+
+/* ---------- tips for the late-game brain ---------- */
+TIPS.push(
+  { id: 'predict', ready: () => false, t: 'Surprise', x: 'Your animal\'s brain predicts what its senses will read after each move. That move did not go as predicted, so the animal startled and slowed down to take stock. Expected things fade into the background; the unexpected grabs attention. Surprise is also what the brain learns from. See the Prediction tab in the Senses lab.' },
+  { id: 'memory', ready: () => S && S.kind === 'journey' && J.stm.length >= 3, t: 'Two logbooks', x: 'Everything that happens goes into short-term memory first. It is small, and things fade if they wait there too long. Sleep moves the day into long-term memory. Open Memory from the menu (key #).' },
+  { id: 'sleep', ready: () => S && S.kind === 'journey' && J.imb >= 0.45, t: 'The balance meter', x: 'Awake, the brain mostly recognises: its networks run forwards, from the senses to an answer. Predicting and imagining run them backwards, from an answer to the senses. The two halves drift out of line the longer the animal is awake, which the Balance bar shows. Sleep lines them up again. Go too long without it and your animal feels sick, slows down, and then sees things that are not there.' },
+  { id: 'perc', ready: () => percOn(), t: 'It sees what it thinks it sees', x: 'The picture from the eyes is late, patchy and full of specks. Your animal never sees it directly. A perception net builds what it sees from it, and the screen now shows that: the brain\'s best guess of what is there. Press \\ (or the button in the top left) to switch between what it thinks it sees, the raw eye signal (a little in the past, with gaps and noise), and what is really there. Practise Perception net to make the guess better, but keep it within Sight + 3, or the guesses turn into hallucinations.' },
+  { id: 'sleeprisk', ready: () => S && S.kind === 'journey' && J.F >= 10 && J.imb >= 0.5, t: 'Sleeping is dangerous now', x: 'Predators hunt here, and a sleeping animal cannot dodge. Before you sleep, move away from predator smells. The Sleep window tells you how risky the spot is.' },
+  { id: 'fill', ready: () => S && S.kind === 'journey' && has2('cross'), t: 'Filling in', x: 'Parts of the brain that would handle a sense can be taken over by another. An animal with a good nose can work out what things look like before its eyes can make them out: smell fills in for sight. You can now evolve Filling in. It costs sleep, and it must stay level with Smell acuity. If the brain fills in more than the nose can back up, it makes things up.' },
+  { id: 'cf', ready: () => S && has2('cf') && !!counterfactual(S.view), t: 'It could have done better', x: 'Your animal can now look back and see that another move would have been better than the one it took, even when the one it took was fine. "Learn from what it could have done" teaches the steering net the better move instead. The bad feeling that goes with it is remorse, and it is what makes the lesson stick.' },
+);
 
 function setMotion(on) { motionOn = on; reduce = sysReduce || !on; T_TURN = reduce ? 0.1 : 0.38; T_GO = reduce ? 0.1 : 0.44; }
 setMotion(motionOn);
@@ -3817,17 +4203,31 @@ function init3D() {
 
   // food: a small prey animal that glows red, curled on the floor (the name "beacon" is kept in the code)
   beacon = new T3.Group();
-  bBase = new T3.MeshStandardMaterial({ color: 0x6a4434, roughness: 0.6, fog: false, transparent: true });
-  const base = new T3.Mesh(new T3.TorusGeometry(0.2, 0.08, 10, 24, Math.PI * 1.5), bBase); base.position.y = -0.16; base.rotation.x = Math.PI / 2; beacon.add(base);
-  bCore = new T3.MeshBasicMaterial({ color: 0xff2a1c, fog: false, transparent: true });      // unlit and unfogged so it reads as red, then faded by hand with distance
-  const core = new T3.Mesh(new T3.SphereGeometry(0.14, 20, 14), bCore); core.scale.set(1, 0.8, 1.2); beacon.add(core);
+  // food is a small shrimp: a see-through, curled tail in segments, a shell over the head, legs, feelers and a tail fan
+  bBase = new T3.MeshStandardMaterial({ color: 0xf2a283, roughness: 0.35, metalness: 0.05, fog: false, transparent: true, opacity: 1, emissive: 0x4a1608, emissiveIntensity: 0.35 });
+  const SEG = [], arc = i => { const a = 0.25 + i * 0.36; return [0, 0.05 - Math.cos(a) * 0.2 + 0.2 - 0.02 * i, -0.1 - Math.sin(a) * 0.2]; };
+  const base = new T3.Mesh(new T3.SphereGeometry(1, 16, 12), bBase); base.scale.set(0.085, 0.075, 0.07); base.position.set(...arc(0)); beacon.add(base);
+  bCore = new T3.MeshStandardMaterial({ color: 0xff6f45, roughness: 0.3, fog: false, transparent: true, emissive: 0x7a1e08, emissiveIntensity: 0.5 });      // the shell over the head: the brightest part, faded by hand with distance
+  const core = new T3.Mesh(new T3.SphereGeometry(1, 20, 14), bCore); core.scale.set(0.1, 0.085, 0.16); core.position.set(0, 0.06, 0.08); beacon.add(core);
   const g = document.createElement('canvas'); g.width = g.height = 128; const gc = g.getContext('2d');
   const gr = gc.createRadialGradient(64, 64, 2, 64, 64, 62); gr.addColorStop(0, 'rgba(255,220,150,1)'); gr.addColorStop(0.3, 'rgba(255,160,70,.55)'); gr.addColorStop(1, 'rgba(255,140,40,0)');
   gc.fillStyle = gr; gc.fillRect(0, 0, 128, 128);
   glow = new T3.Sprite(new T3.SpriteMaterial({ map: new T3.CanvasTexture(g), blending: T3.AdditiveBlending, depthWrite: false, fog: false, transparent: true }));
-  glow.scale.set(1.9, 1.9, 1); beacon.add(glow);
+  glow.scale.set(1.5, 1.5, 1); beacon.add(glow);
   beacon.scale.setScalar(0.62);
   bLight = new T3.PointLight(0xff9a40, 1.6, 7, 1.6); beacon.add(bLight);
+  for (let i = 1; i < 6; i++) { const m = new T3.Mesh(new T3.SphereGeometry(1, 14, 10), bBase); const r = 1 - i * 0.12; m.scale.set(0.082 * r, 0.07 * r, 0.065); m.position.set(...arc(i)); m.rotation.x = 0.25 + i * 0.36; beacon.add(m); SEG.push(m); }
+  const end = arc(5);
+  for (const sx of [-1, 0, 1]) { const fan = new T3.Mesh(new T3.SphereGeometry(1, 10, 6), bBase); fan.scale.set(0.035, 0.008, 0.07); fan.position.set(end[0] + sx * 0.035, end[1] + 0.02, end[2] + 0.06); fan.rotation.set(-1.2, sx * 0.5, 0); beacon.add(fan); }
+  const eyeM = new T3.MeshStandardMaterial({ color: 0x111111, roughness: 0.2, fog: false, transparent: true });
+  const thin = new T3.MeshStandardMaterial({ color: 0xffb59a, roughness: 0.5, fog: false, transparent: true });
+  for (const sx of [-1, 1]) {
+    const eye = new T3.Mesh(new T3.SphereGeometry(0.022, 10, 8), eyeM); eye.position.set(sx * 0.06, 0.1, 0.2); beacon.add(eye);
+    for (const [len, tilt] of [[0.55, 0.25], [0.32, 0.6]]) { const ant = new T3.Mesh(new T3.CylinderGeometry(0.004, 0.002, len, 4), thin); ant.geometry.translate(0, len / 2, 0); ant.position.set(sx * 0.03, 0.08, 0.22); ant.rotation.set(Math.PI / 2 - tilt, 0, sx * -0.4); beacon.add(ant); }
+    for (let k = 0; k < 5; k++) { const leg = new T3.Mesh(new T3.CylinderGeometry(0.006, 0.003, 0.12, 4), thin); leg.position.set(sx * 0.05, -0.03, 0.14 - k * 0.045); leg.rotation.set(0, 0, sx * 0.5); beacon.add(leg); }
+  }
+  const rost = new T3.Mesh(new T3.ConeGeometry(0.018, 0.12, 6), bCore); rost.position.set(0, 0.1, 0.27); rost.rotation.x = Math.PI / 2 - 0.2; beacon.add(rost);
+  beacon.userData.segs = SEG;
   scene.add(beacon);
 
   // marine snow and bubbles
@@ -3873,15 +4273,8 @@ function applySkin() {
   prop = new T3.Group(); let propZ = -0.36;
   const tail = (geo, mat, pos, scale, rot) => { const m = new T3.Mesh(geo, mat); if (pos) m.position.set(pos[0], pos[1], pos[2]); if (scale) m.scale.set(scale[0], scale[1], scale[2]); if (rot) m.rotation.set(rot[0], rot[1], rot[2]); prop.add(m); return m; };
   let topAt = [0, 0.1, 0.04];
-  if (J.body === 'radial' && !prog.teacher) {      // before the body plan test: a radial animal, like a small jellyfish
-    const bell = new T3.MeshStandardMaterial({ color: col('hull'), roughness: 0.3, transparent: true, opacity: 0.8, fog: false, emissive: col('glow'), emissiveIntensity: 0.12, side: T3.DoubleSide });
-    add(new T3.SphereGeometry(0.17, 22, 12, 0, Math.PI * 2, 0, Math.PI / 2), bell, [0, -0.02, 0], [1, 0.8, 1]);
-    add(new T3.TorusGeometry(0.165, 0.012, 6, 28), D, [0, -0.02, 0], null, [Math.PI / 2, 0, 0]);
-    for (let i = 0; i < 8; i++) { const t = i / 8 * Math.PI * 2; add(sph(0.015), G, [Math.cos(t) * 0.165, -0.02, Math.sin(t) * 0.165]); }
-    const tm = new T3.MeshStandardMaterial({ color: col('glow'), emissive: col('glow'), emissiveIntensity: 0.4, transparent: true, opacity: 0.6, fog: false });
-    for (let i = 0; i < 8; i++) { const t = (i + 0.5) / 8 * Math.PI * 2; tail(cyl(0.006, 0.002, 0.34, 4), tm, [Math.cos(t) * 0.15, -0.19, Math.sin(t) * 0.15], null, [Math.sin(t) * 0.15, 0, -Math.cos(t) * 0.15]); }
-    for (let i = 0; i < 4; i++) { const t = i / 4 * Math.PI * 2; tail(cyl(0.02, 0.008, 0.16, 5), D, [Math.cos(t) * 0.04, -0.1, Math.sin(t) * 0.04]); }
-    propZ = 0; topAt = [0, 0.15, 0];
+  hull.userData.segs = null;
+  if (false) {
   } else if (shape === 'research') {      // lancelet: a slender see-through body with a fin along the back and light spots
     add(sph(1), new T3.MeshStandardMaterial({ color: col('hull'), roughness: 0.25, transparent: true, opacity: 0.85, fog: false, emissive: col('hull'), emissiveIntensity: 0.1 }), null, [0.06, 0.1, 0.36]);
     add(box(0.012, 0.05, 0.5), D, [0, 0.11, -0.03]); add(box(0.012, 0.04, 0.3), D, [0, -0.1, -0.12]);
@@ -3913,11 +4306,17 @@ function applySkin() {
     for (let i = 0; i < 7; i++) { const t = (i / 6 - 0.5) * 1.6; add(cyl(0.01, 0.004, 0.18, 5), D, [Math.sin(t) * 0.07, -0.06 + Math.cos(t) * 0.02, 0.26], null, [Math.PI / 2 - 0.2, 0, t * 0.3]); }
     for (const sx of [-1, 1]) add(sph(0.022), G, [sx * 0.07, -0.01, 0.2]);
     tail(box(0.012, 0.06, 0.08), D, [0, -0.04, 0]); propZ = -0.22; topAt = [0, 0.29, -0.04];
-  } else {                                // flatworm: a flat ribbon of a body, two eye spots and a stripe down the back
-    add(sph(1), H, null, [0.17, 0.045, 0.36]);
-    add(box(0.035, 0.012, 0.56), D, [0, 0.038, -0.02]);
-    for (const sx of [-1, 1]) { add(sph(0.028), G, [sx * 0.05, 0.035, 0.24]); add(cone(0.03, 0.09, 6), H, [sx * 0.08, 0.02, 0.3], null, [Math.PI / 2 - 0.3, 0, sx * -0.6]); }
-    tail(sph(1), H, [0, 0, -0.03], [0.07, 0.02, 0.08]); propZ = -0.32; topAt = [0, 0.05, 0.04];
+  } else {                                // eel: a long body in segments that ripple, a fin along the back, small eyes and a mouth
+    const segs = []; let z = 0.3;
+    for (let i = 0; i < 9; i++) {
+      const r = i === 0 ? 0.075 : 0.085 * (1 - i / 11), seg = new T3.Group(); seg.position.z = z; hull.add(seg);
+      const body = new T3.Mesh(sph(1), H); body.scale.set(r, r * 1.05, i === 0 ? 0.09 : 0.1); seg.add(body);
+      if (i > 0 && i < 8) { const fin = new T3.Mesh(sph(1), D); fin.scale.set(0.006, 0.022, 0.06); fin.position.y = r * 0.95; seg.add(fin); const belly = new T3.Mesh(sph(1), D); belly.scale.set(r * 0.8, r * 0.35, 0.06); belly.position.y = -r * 0.62; seg.add(belly); }
+      if (i === 0) { for (const sx of [-1, 1]) { const eye = new T3.Mesh(sph(0.016), G); eye.position.set(sx * 0.045, 0.03, 0.04); seg.add(eye); const pupil = new T3.Mesh(sph(0.008), new T3.MeshBasicMaterial({ color: 0x05080a })); pupil.position.set(sx * 0.055, 0.032, 0.05); seg.add(pupil); } const jaw = new T3.Mesh(box(0.05, 0.008, 0.03), D); jaw.position.set(0, -0.025, 0.07); seg.add(jaw); }
+      segs.push(seg); z -= 0.066;
+    }
+    hull.userData.segs = segs;
+    tail(sph(1), D, [0, 0, -0.02], [0.006, 0.05, 0.08]); propZ = z; topAt = [0, 0.085, 0.3];
   }
   if (skin.top !== 'none') {            // a prize from the side challenges, sitting on top of the hull
     const at = topAt;
@@ -3928,8 +4327,8 @@ function applySkin() {
     else if (skin.top === 'duck') { const y = M('#ffd83a'); put(sph(1), y, [0, 0.04, -0.01], [0.052, 0.042, 0.065]); put(sph(0.032), y, [0, 0.092, 0.03]); put(cone(0.014, 0.035, 8), M('#ff7a1a'), [0, 0.088, 0.068], null, [Math.PI / 2, 0, 0]); for (const sx of [-1, 1]) put(sph(0.006), M('#11181b'), [sx * 0.014, 0.103, 0.054]); put(cone(0.02, 0.04, 6), y, [0, 0.055, -0.07], [1, 1, 0.5], [-0.9, 0, 0]); }
     else if (skin.top === 'flag') { put(cyl(0.006, 0.006, 0.24, 6), M('#c9d2d6'), [0, 0.12, 0]); put(box(0.008, 0.075, 0.12), M('#11181b'), [0, 0.2, -0.064]); for (const sx of [-1, 1]) put(sph(0.016), M('#f1f1ea'), [sx * 0.006, 0.205, -0.062]); }
   }
-  prop.position.z = propZ;
-  hull.add(prop);
+  if (hull.userData.segs) { prop.position.z = -0.07; hull.userData.segs[hull.userData.segs.length - 1].add(prop); }
+  else { prop.position.z = propZ; hull.add(prop); }
 }
 const TRAILS = { none: 0xeaffff, gold: 0xffd24a, pink: 0xff7ab6, rainbow: 0xffffff };
 function applyTrail() { if (!bubbles) return; const on = skin.trail !== 'none'; bubbles.material.color.setHex(TRAILS[skin.trail] || TRAILS.none); bubbles.material.size = on ? 0.075 : 0.045; bubbles.material.opacity = on ? 0.95 : 0.7; }
@@ -4192,6 +4591,8 @@ function frame(now) {
   }
   prop.rotation.y = Math.sin(now * (moving ? 0.02 : 0.005)) * (moving ? 0.6 : 0.25);
   hull.position.y = Math.sin(now * 0.0017) * 0.012; hull.rotation.z = Math.sin(now * 0.0011) * 0.03;
+  if (hull.userData.segs) { const sp = moving ? 0.012 : 0.004, amp = moving ? 0.05 : 0.025; hull.userData.segs.forEach((g, i) => { g.position.x = Math.sin(now * sp - i * 0.9) * amp * (0.25 + i / hull.userData.segs.length); g.rotation.y = Math.cos(now * sp - i * 0.9) * amp * 3; }); }
+  bumpFrame(now);
 
   // chase camera: trails the sub's own frame, pulled in if rock is in the way
   camQ.slerp(sub.quaternion, 1 - Math.exp(-dt * (reduce ? 30 : 5.5)));
@@ -4226,21 +4627,21 @@ function frame(now) {
   if (skin.trail === 'rainbow') bubbles.material.color.setHSL((now * 0.0004) % 1, 0.9, 0.62);
   // beacon glow shows only with a clear line; water looks warmer near it
   const x = S.hist[S.view].x, pulse = 0.65 + 0.35 * Math.sin(now * 0.005);
-  beacon.rotation.y = Math.sin(now * 0.0009) * 0.6; for (const b of extraB) b.rotation.y = Math.sin(now * 0.0009 + 2) * 0.6;
+  beacon.rotation.y = Math.sin(now * 0.0009) * 0.6; if (beacon.userData.segs) beacon.userData.segs.forEach((m, i) => { m.rotation.z = Math.sin(now * 0.004 + i) * 0.08; }); for (const b of extraB) b.rotation.y = Math.sin(now * 0.0009 + 2) * 0.6;
   glow.material.opacity = clamp(x[1] * 1.6, 0, 1) * 0.4 * pulse; bLight.intensity = 0.35 + 0.3 * pulse;
   const seen = clamp((6.5 - camera.position.distanceTo(beacon.position)) / 3, 0, 1);      // the murk swallows the beacon itself beyond a few cells
-  bCore.opacity = seen; bBase.opacity = seen; bCore.color.setRGB(0.8 + 0.2 * pulse, 0.05, 0.04);
+  bCore.opacity = seen; bBase.opacity = seen; bCore.emissiveIntensity = 0.35 + 0.3 * pulse; beacon.traverse(o => { if (o.isMesh && o.material !== bCore && o.material !== bBase) o.material.opacity = seen; });
   if (S.level.count > 1) {      // several beacons: each fades with distance on its own, and a reached one goes dark
     const pose = S.hist[S.view].pose;
     [beacon].concat(extraB).forEach((g, i) => {
-      const [bb, cc, gl, li] = g.children, dark = S.level.found(pose, i), sn = clamp((6.5 - camera.position.distanceTo(g.position)) / 3, 0, 1);
-      bb.material.opacity = sn; cc.material.opacity = sn;
-      if (dark) { cc.material.color.setRGB(0.12, 0.16, 0.17); gl.material.opacity = 0; li.intensity = 0; }
-      else { cc.material.color.setRGB(0.8 + 0.2 * pulse, 0.05, 0.04); gl.material.opacity = clamp(x[1] * 1.6, 0, 1) * 0.4 * pulse; li.intensity = 0.35 + 0.3 * pulse; }
+      const [, cc, gl, li] = g.children, dark = S.level.found(pose, i), sn = clamp((6.5 - camera.position.distanceTo(g.position)) / 3, 0, 1);
+      g.traverse(o => { if (o.isMesh) o.material.opacity = dark ? sn * 0.25 : sn; });      // an eaten prey is gone: only a faint trace is left
+      if (dark) { cc.material.emissiveIntensity = 0; gl.material.opacity = 0; li.intensity = 0; }
+      else { cc.material.emissiveIntensity = 0.35 + 0.3 * pulse; gl.material.opacity = clamp(x[1] * 1.6, 0, 1) * 0.4 * pulse; li.intensity = 0.35 + 0.3 * pulse; }
     });
   }
   fogNow.lerp(new T3.Color(FOG).lerp(new T3.Color(WARMFOG), 0.18 * x[2] * x[2]), 1 - Math.exp(-dt * 3));
-  evFrame(now, dt);
+  evFrame(now, dt); perceptFrame(now);
   scene.fog.color.copy(fogNow); scene.background.copy(fogNow);
   updateLife(now, dt);
   renderer.render(scene, camera);
@@ -4514,17 +4915,18 @@ function refreshAll() {
   else { $('hudLevel').innerHTML = `<b></b> of ${LEVELS.practice.length} · training` + (S.level.count > 1 ? ` · food <b class="num">${beaconsAt(v.pose)}</b> of ${S.level.count}` : ''); $('hudLevel').querySelector('b').textContent = S.level.name; }
   $('handsOff').classList.toggle('multi', S.level.count > 1 || S.kind === 'journey'); $('caveSel').value = S.kind === 'journey' ? 'j' : String(S.idx);
   $('hudMoves').textContent = L; $('hudFace').textContent = FACE(v.pose.f); $('hudDepth').textContent = evDepth(v.pose);
-  evHud(); $('simBtn').hidden = !has('land'); $('simBtn').disabled = !canSim(); $('mapBtn').hidden = !has('test1');
+  $('hudFaceWrap').hidden = !senseFacing(); $('hudDepthRow').hidden = !senseDepth(); $('teachLabel').textContent = `Turn ${k} should say`; gateMenu();
+  perceive(); evHud(); cfRow(); $('simBtn').hidden = !has('land'); $('simBtn').disabled = !canSim(); $('mapBtn').hidden = !has('test1');
   // pad
   $('pad').classList.toggle('wait', busy);
   document.querySelectorAll('#pad button[data-move]').forEach(btn => {
     const m = btn.dataset.move;
     const rock = Core.blocked(S.level, v.pose, m);
-    btn.disabled = busy || S.found || k !== L || rock;
+    btn.disabled = busy || S.found || k !== L;
     btn.classList.toggle('rock', rock); btn.querySelector('small').textContent = rock ? 'rock' : btn.dataset.key;
     btn.classList.toggle('lit', !(S.found && k === L) && (k === L && S.kind === 'journey' && e.act ? e.act : st.f.move) === m);
     btn.classList.toggle('taken', k < L && S.hist[k + 1].move === m);
-    btn.title = Core.blocked(S.level, v.pose, m) ? 'Rock that way' : (k < L && S.hist[k + 1].move === m ? 'You went this way' : '');
+    btn.title = Core.blocked(S.level, v.pose, m) ? 'Grayed: if you went this way you would hit rock. You can, but the animal bumps the rock and loses a little health.' : (k < L && S.hist[k + 1].move === m ? 'You went this way' : '');
   });
   $('b-back').disabled = busy || k === 0; $('b-fwd').disabled = busy || k === L; $('b-now').disabled = busy || k === L;
   $('auto').disabled = S.found; $('auto').classList.toggle('on', S.auto); $('auto').textContent = S.auto ? 'Stop the AI' : 'Let AI drive';
@@ -4589,6 +4991,7 @@ function applySettings() {
   $('m-credit').disabled = !crOpen() || !!chal; $('m-credit-note').textContent = crOpen() ? 'Hand out credit and blame for moves, and the AI learns to do it too' : 'Locked: pass the test first';
   $('m-lab').disabled = !unlocked2 || !!chal; $('m-lab-note').textContent = unlocked2 ? 'Breed better AIs from small random changes' : unlocked ? 'Locked: pass the harder test first' : 'Locked: two tests away';
   if (!steerOpen() && NET.mode === 'steer') setNetMode('dist');
+  gateMenu();
   if (decor) decor.visible = lifeOn; for (const sc of schools) sc.mesh.visible = lifeOn; if (motes) motes.visible = lifeOn;
 }
 function showMap() { const on = has('test1') && mapOpen; $('mapBox').hidden = !on; $('mapBtn').classList.toggle('on', on); $('mapBtn').setAttribute('aria-pressed', on); if (on && S) drawMap(); }
@@ -4835,7 +5238,7 @@ function fillBp() {
   const box = $('bpLive'); box.textContent = ''; if (!S) return;
   const k = S.view, x = S.hist[k].x, w = exportWeights(), o = Core.forward(w, x), g = Core.gradient(w, x);
   const p = document.createElement('p'); p.className = 'note';
-  p.textContent = `Turn ${k}: the readings are ${SIG.map((q, i) => q[0] + ' ' + x[i].toFixed(2)).join(', ')}, and the weights now say ${fm(o.y)} moves left.` + (o.raw <= 0 ? ' The answer is at 0, its floor, so no weight has any blame on this turn.' : '');
+  p.textContent = `Turn ${k}: the readings are ${SIG.map((q, i) => q[0] + ' ' + x[i].toFixed(2)).join(', ')}, and the AI now says ${fm(o.y)} moves left.` + (o.raw <= 0 ? ' The answer is at 0, its floor, so no weight has any blame on this turn.' : '');
   box.appendChild(p); if (o.raw <= 0) return;
   const top = g.map((v, i) => [i, v]).filter(a => a[0] !== Core.OB).sort((a, b) => Math.abs(b[1]) - Math.abs(a[1])).slice(0, 6);
   const t = document.createElement('table'), tr = (cells, tag) => { const r = document.createElement('tr'); cells.forEach((c, n) => { const d = document.createElement(tag || 'td'); d.textContent = c; if (n && !tag) d.className = 'num'; r.appendChild(d); }); t.appendChild(r); };
@@ -5156,11 +5559,14 @@ const chalBlocks = () => { if (!chal) return false; toast('A challenge is runnin
 
 /* ---------- playing ---------- */
 function doMove(m, explored) {
-  if (!S || busy || S.found || S.view !== last() || !m || Core.blocked(S.level, S.hist[last()].pose, m)) return;
+  if (!S || busy || S.found || S.view !== last() || !m) return;
+  if (Core.blocked(S.level, S.hist[last()].pose, m)) { bump(m); return; }      // into rock: a bump that costs a little health
   m = evBodyMove(m);
-  const from = S.hist[last()].pose, to = Core.applyMove(from, m), sp = (S.auto ? autoSpeed : 1) * speed(), tt = T_TURN / sp, tg = T_GO / sp;
+  const from = S.hist[last()].pose, to = Core.applyMove(from, m);
   pushState(S, to, m, explored); NETS.show = null;
-  evAfterMove(S.hist[last()], S.hist[last() - 1]); if (evNeedsBuild()) { buildWorld(S.level); evBuild(S.level); }
+  predictStep(S.hist[last()], S.hist[last() - 1]);      // the prediction net: was this what it expected? A surprise slows the animal down
+  evAfterMove(S.hist[last()], S.hist[last() - 1]); evAfterMove2(S.hist[last()], S.hist[last() - 1]); healStep(); if (evNeedsBuild()) { buildWorld(S.level); evBuild(S.level); }
+  const sp = (S.auto ? autoSpeed : 1) * speed() / moveSlow(), tt = T_TURN / sp, tg = T_GO / sp;
   busy = true;
   $('pad').classList.add('wait'); document.querySelectorAll('#pad button[data-move]').forEach(b => { b.disabled = true; });
   fireNet(S.hist[last()].x, (m === 'straight' ? 0 : tt) + tg + 0.2 / sp);
@@ -5674,15 +6080,16 @@ const TOUR_PARTS = [
 ];
 const tourSteps = id => ({
   basics: [
-    { t: 'A quick tour', x: 'This shows the controls you need for your first hunts, one at a time. More are explained later, just before you need them. You can skip it whenever you like. Every button shows its keyboard key in a small cap.' },
-    { at: ['#hudInfo'], t: 'Where you are', x: 'Which cavern you are in, how many moves you have made, which way the animal is facing and how deep it is. The last line is your rank and your fins, which both go up as you earn achievements.' },
-    { at: ['#pad'], t: 'Move the animal', x: 'Five moves, all relative to the animal: Up, Down, Left, Right and Straight. Each one turns the animal that way and moves it one cell. A dark, dashed button labelled "rock" is blocked. The one marked "AI pick" is the move your AI would choose, and you are free to ignore it. Undo move takes your last move back. Keys: W, A, S, D, Space and U.' },
-    { at: ['#decision'], t: "The AI's call", x: 'The answer your AI gave on this turn: how many moves it thinks are left to the prey, and the move it picked. It stays locked until your next move. The bottom line is what the weights say right now, which changes as you teach.' },
+    { t: 'What each control does', x: 'This shows the controls you need for your first hunts, one at a time. More are explained later, just before you need them. You can skip it whenever you like. Every button shows its keyboard shortcut in small caps.' },
+    { t: 'How your AI learns', x: 'Your animal\'s brain is a small AI. Every turn it predicts two things: the distance to food (how many moves away it is) and the direction to go (which of the five moves to make). At first both are poor guesses. It gets better only from your lessons: after a hunt you rewind to a turn and tell it what it should have predicted there. Everything in the panel on the right is for that. A better AI finds food faster, which saves food and time for your animal to evolve, and later tests send it hunting on its own.' },
+    { at: ['#hudInfo'], t: 'Where you are', x: 'Which cavern you are in and how many moves you have made. Below that: your food, the daylight left, your body and your health. More senses appear here as your animal evolves them.' },
+    { at: ['#pad'], t: 'Move the animal', x: 'Five moves, all relative to the animal: Up, Down, Left, Right and Straight. Each one turns the animal that way and moves it one meter. A grayed button that says "rock" means that if you went that way you would hit rock. You can still press it, but the animal bumps the rock and loses a little health. The one marked "AI pick" is the move your AI would choose, and you are free to ignore it. Undo move takes your last move back. Keys: W, A, S, D, Space and U.' },
+    { at: ['#decision'], t: "The AI's prediction", x: 'Your AI\'s two predictions on this turn: the distance (how many moves it thinks are left to the prey) and the direction (the move it would make). They are kept exactly as they were when it decided, so that after you teach it you can compare its old answer with its new one. The bottom line is what the AI says now about this same spot, which changes as you teach.' },
     { at: ['#b-back', '#b-fwd', '#b-now'], t: 'Rewind', x: 'Back puts the animal where it was one turn ago. Fwd steps forward again and Now jumps to the present. Rewind to look at a past turn and teach the AI about it. The animal can only be moved from Now. Keys: Q, E and R.' },
-    { at: ['#turnTitle', '#rdTitle', '#readout table'], t: 'The turn you are looking at', x: 'For this turn and the one after it: what the AI said at the time, and what its weights say now. Every move toward the prey should make the answer drop by 1.' },
-    { at: ['#teachForm label', '#keyT', '#teachBtn'], t: 'Teach', x: 'Type how many moves the AI should have said on this turn, then press Teach. The weights shift so its answer moves part of the way to your number, so press it a few times. Keys: T jumps to the box and Enter teaches.' },
-    { at: ['#undoBtn'], t: 'Undo', x: 'Takes back the last change to the weights, for when a lesson made things worse. Key: Z.' },
-    { at: ['#chartTitle', '#chart'], t: 'What the AI said each turn', x: 'The dots are what the AI said on each turn of this hunt. The rings are what its weights say now. Click any turn to jump the animal back to it.' },
+    { at: ['#turnTitle', '#rdTitle', '#readout table'], t: 'The turn you are looking at', x: 'You always teach one turn at a time: the one shown here. Pick it by clicking that turn on the chart below, or with Back and Fwd. For this turn and the one after it: what the AI said at the time, and what it says now. Every move toward the prey should make the answer drop by 1.' },
+    { at: ['#teachForm label', '#keyT', '#teachBtn'], t: 'Teach', x: 'With a turn picked, type how many moves the AI should have said on that turn, then press Teach. The AI changes so its answer moves part of the way toward your number. Keys: T jumps to the box and Enter teaches.' },
+    { at: ['#undoBtn'], t: 'Undo', x: 'Takes back the last lesson, for when it made things worse. Key: Z.' },
+    { at: ['#chartTitle', '#chart'], t: 'What the AI said each turn', x: 'The solid dots are what the AI said on each turn of this hunt. The hollow dots are what it says now. Click any turn to pick it: the animal jumps back there, ready for you to teach that turn.' },
     { at: ['#viewGroup'], t: 'Look around', x: 'Drag anywhere on the water to swing the camera around the animal. Recenter puts it back behind the animal. Key: C.' },
     { at: ['#menuBtn'], t: 'Menu', x: 'Everything that is not part of driving or teaching lives in here. The next steps go through it. Key: Esc.' },
     { menu: true, at: ['#m-help'], t: 'How to play', x: 'Opens the instructions and the list of keys. Key: H.' },
@@ -5692,18 +6099,18 @@ const tourSteps = id => ({
   more: [
     { t: 'Three caverns found', x: 'Time for some new tools. Your AI has learned from a few hunts now, so here is how to look inside it, check its progress and test it.' },
     { at: ['#netTitle', '#net'], t: "The AI's brain, live", x: 'The distance net: four readings go in on the left and one number comes out on the right, the moves left. Brighter lines are stronger links and gray lines have zero weight. A wave runs through when the AI thinks, and a yellow one runs back when you teach it.' },
-    { at: ['#chartTitle', '#chart', '.legend'], t: 'What the AI said each turn', x: 'The dots are what the AI said on each turn of this hunt. The rings are what its weights say now. Click any turn to jump the animal back to it. Drag across the chart to draw the numbers the AI should have said, then press Teach line to teach every turn on your line at once. Hold Shift while dragging for a straight line. Keys: 3 teaches the line and 4 clears it.' },
+    { at: ['#chartTitle', '#chart', '.legend'], t: 'What the AI said each turn', x: 'Quick teaching. Instead of teaching one turn at a time, drag across the chart to draw a line: the number the AI should have said on every turn. Teach line then teaches the value of the line to the AI at every point it crosses, all at once. Hold Shift while dragging for a straight line. Keys: 3 teaches the line and 4 clears it.' },
     { menu: true, at: ['#m-test'], t: 'Tests and diagnostics', x: 'The test sends your AI through all 20 caverns on its own, against the clock. Try it after a few more caverns: the results show which caverns still need lessons, and passing unlocks a second network that learns to steer. Key: I.' },
     { menu: true, at: ['#m-routes'], t: 'Routes', x: 'Keeps every route taken in each cavern, with a label: your own hunts, and the tries your AI makes alone. "Let the AI try" sends the AI through a cavern by itself and plays its first route and then its newest one, so you can see what your lessons changed. Keys: 5, and 7 to let it try.' },
     { menu: true, at: ['#m-bp'], t: 'How Teach works', x: 'Explains how one press of Teach decides which weights to change: gradient descent and backpropagation, without calculus. It also shows the links with the most blame on the turn you are looking at. Key: /.' },
-    { menu: true, at: ['#m-log'], t: 'Logbook', x: 'Your rank, your fins, your AI\'s medal for every cavern, your best times and the achievements still to earn. Some achievements upgrade the fins, which makes the animal quicker. Key: 8.' },
+    { menu: true, at: ['#m-log'], t: 'Logbook', x: 'Your AI\'s medal for every cavern, your best times and the achievements still to earn. Key: 8.' },
     { menu: true, at: ['#caveWrap'], t: 'Cavern list', x: 'Jumps to any of the 24 caverns. They get bigger and harder as the numbers go up, and caverns 21 to 24 have more than one prey. Key: L.' },
     { menu: true, at: ['#m-settings'], t: 'Settings', x: 'Turn the key hints, the sea life and the animations on or off, switch on the advanced controls, run this tour again or erase your saved progress. Key: P.' },
     { t: 'Keep going', x: 'Keep hunting and teaching. Run the test when you are ready. After six caverns, the tour shows you races, skins and challenges.' },
   ],
   extra: [
     { t: 'Six caverns found', x: 'Your AI is getting somewhere. Here are some ways to put it to work and have some fun with it.' },
-    { menu: true, at: ['#m-race'], t: 'Race a bot', x: 'Sends your AI, on its own, through three very large caverns against a bot. The lower total time wins, so a better fins helps. Each bot you beat unlocks a new skin and a tougher bot. Key: O.' },
+    { menu: true, at: ['#m-race'], t: 'Race a bot', x: 'Sends your AI, on its own, through three very large caverns against a bot. The lower total time wins. Each bot you beat unlocks a new skin and a tougher bot. Key: O.' },
     { menu: true, at: ['#m-skins'], t: 'Skins', x: 'Change the shape and colours of your animal. Shapes are unlocked by winning races. Key: K.' },
     { menu: true, at: ['#m-chal'], t: 'Challenges', x: 'Optional side missions: puzzles with a small budget of lessons, and AIs with something wrong with them to fix. Each one lends you a different AI and leaves your own untouched. Finishing one wins a prize for your animal. Key: 6.' },
     { menu: true, at: ['#m-export'], t: 'Export / import AI', x: 'Packs your AI into a code and sends it to the class competition. It can also load an AI from a code, including one made with an older version of the game. Key: X.' },
@@ -5755,7 +6162,7 @@ function tourPlace() {
   let x, y;
   if (!r) { spot.className = 'none'; spot.style.left = vw / 2 + 'px'; spot.style.top = vh / 2 + 'px'; spot.style.width = '0px'; spot.style.height = '0px'; x = (vw - cw) / 2; y = (vh - ch) / 2; }
   else {
-    const pad = 6; r = { l: r.l - pad, t: r.t - pad, r: r.r + pad, b: r.b + pad };
+    const pad = 16; r = { l: r.l - pad, t: r.t - pad, r: r.r + pad, b: r.b + pad };
     spot.className = ''; spot.style.left = r.l + 'px'; spot.style.top = r.t + 'px'; spot.style.width = (r.r - r.l) + 'px'; spot.style.height = (r.b - r.t) + 'px';
     // put the card wherever there is room: left of the control, right of it, below it, then above it
     if (r.l - gap - cw >= 8) { x = r.l - gap - cw; y = r.t; }
@@ -5877,7 +6284,7 @@ function boot() {
   $('explore').addEventListener('input', () => setExplore(+$('explore').value / 100)); $('explore').addEventListener('change', () => $('explore').blur()); setExplore(exploreRate);
   $('autoSpeed').addEventListener('change', () => $('autoSpeed').blur());
   setSpeed(autoSpeed); showMap();
-  const openRace = () => { if (chalBlocks()) return; if (S) { S.auto = false; clearTimeout(autoTimer); } buildLadder(); openDlg('raceDlg'); if (!race) $('raceInfo').textContent = 'Pick a bot to race. Your AI drives with the weights it has right now.'; drawRace(0); };
+  const openRace = () => { if (chalBlocks()) return; if (S) { S.auto = false; clearTimeout(autoTimer); } buildLadder(); openDlg('raceDlg'); if (!race) $('raceInfo').textContent = 'Pick a bot to race. Your AI drives as it is right now.'; drawRace(0); };
   const closeRace = () => { if (race && !race.done) race = null; $('raceSkip').hidden = true; closeDlg('raceDlg'); };
   $('m-race').addEventListener('click', openRace); $('raceClose').addEventListener('click', closeRace);
   $('raceSkip').addEventListener('click', () => { if (race && !race.done && race.maps) { race.cave = RACE_CAVES - 1; race.t0 = -1e9; } });
@@ -5917,13 +6324,13 @@ function boot() {
   let armed = 0;
   $('resetBtn').addEventListener('click', () => {
     if (Date.now() - armed > 3000) { armed = Date.now(); $('resetBtn').textContent = 'Sure?'; setTimeout(() => { if (!dead) $('resetBtn').textContent = 'Reset all'; }, 3000); return; }
-    armed = 0; $('resetBtn').textContent = 'Reset all'; pushUndo(); setSteer(Core.INIT_S, Core.INIT_S, []); glideTo(Core.INIT_W.slice(), null); $('teachNote').textContent = 'Both networks are back to their starting weights.';
+    armed = 0; $('resetBtn').textContent = 'Reset all'; pushUndo(); setSteer(Core.INIT_S, Core.INIT_S, []); glideTo(Core.INIT_W.slice(), null); $('teachNote').textContent = 'Both networks are back to where they started.';
   });
   $('undoBtn').addEventListener('click', undoTeach);
   function undoTeach() { if (glideW || !undo.length) return; const u = undo.pop(); if (u.sess === S) S.hist.forEach((e, i) => { e.steered = i < u.judged.length ? u.judged[i] : 0; }); setSteer(u.s, u.base, u.lessons);      // only the lesson taken back loses its judged mark
     if (chal) { chal.used = u.used || 0; chal.touched = new Set(u.touched || []); chalShow(); }      // a lesson taken back goes back into the budget
     if (u.w.every((v, i) => v === myW[i])) { save(); syncSliders(); refreshAll(); } else glideTo(u.w, null);      // nothing to glide when only the steering net changed
-    $('undoBtn').disabled = !undo.length; $('teachNote').textContent = 'Went back to the weights from before.'; }
+    $('undoBtn').disabled = !undo.length; $('teachNote').textContent = 'Went back to the AI from before.'; }
   const flash = (el, cls) => { el.classList.remove(cls); void el.offsetWidth; el.classList.add(cls); };
   // Lessons are counted: toward the achievements in ordinary play, against the budget in a challenge.
   function spend(n) { if (chal) { chal.used += n; chalShow(); } else { prog.lessons += n; award('teach1'); if (prog.lessons >= 25) award('teach25'); } }
@@ -5933,12 +6340,12 @@ function boot() {
     const want = parseFloat($('teachVal').value);
     if (!Number.isFinite(want) || want < 0 || want > 60) { $('teachNote').textContent = 'Type a number of moves from 0 to 60 first.'; flash($('teachVal'), 'shake'); $('teachVal').focus(); return; }
     const k = S.view, x = S.hist[k].x, cur = Core.forward(myW, x).y;
-    if (Math.abs(want - cur) < 0.15) { $('teachNote').textContent = `The weights already say about ${fm(want)} for turn ${k}.`; flash($('rdNow'), 'flash'); return; }
+    if (Math.abs(want - cur) < 0.15) { $('teachNote').textContent = `The AI already says about ${fm(want)} for turn ${k}.`; flash($('rdNow'), 'flash'); return; }
     const rate = lessonRate(), next = Core.teach(myW, x, cur + rate * (want - cur)), got = Core.forward(next, x).y;
     pushUndo();
     glideTo(next, myW.slice());
     spend(1);
-    $('teachNote').textContent = Math.abs(got - cur) < 0.3 * rate * Math.abs(want - cur) ? `The weights are at their limits and cannot move turn ${k} any further.` : `Turn ${k} moved from ${fm(cur)} to ${fm(got)}, ${Math.round(rate * 100)}% of the way to ${fm(want)}. Other turns shifted too.`;
+    $('teachNote').textContent = Math.abs(got - cur) < 0.3 * rate * Math.abs(want - cur) ? `The AI cannot move turn ${k} any further: its connections are at their limits.` : `Turn ${k} moved from ${fm(cur)} to ${fm(got)}, ${Math.round(rate * 100)}% of the way to ${fm(want)}. Other turns shifted too.`;
     flash($('rdNow'), 'flash');
   }
   /* Teach line: every turn on the line the student drew gets one ordinary number lesson, from the last turn back to the
@@ -5948,16 +6355,17 @@ function boot() {
     const note = $('teachNote'), tg = S.targets, all = Object.keys(tg).map(Number).filter(k => k <= last()).sort((a, b) => b - a);
     if (!all.length) { note.textContent = 'Drag across the chart first, to draw the numbers the AI should have said.'; return; }
     const todo = all.filter(k => Math.abs(tg[k] - liveAt(k)) >= 0.15), gap = w => all.reduce((a, k) => a + Math.abs(tg[k] - Core.forward(w, S.hist[k].x).y), 0) / all.length;
-    if (!todo.length) { note.textContent = 'The weights already say what your line says, on every turn it covers.'; return; }
+    if (!todo.length) { note.textContent = 'The AI already says what your line says, on every turn it covers.'; return; }
     if (chal && chalLeft() < todo.length) { note.textContent = `Your line would take ${todo.length} lessons and the budget has ${Math.max(0, chalLeft())} left. Clear it and draw a shorter one, or teach single turns with the number box.`; return; }
     const rate = lessonRate(), before = gap(myW); let w = myW.slice();
     for (const k of todo) { const x = S.hist[k].x, cur = Core.forward(w, x).y; w = Core.teach(w, x, cur + rate * (tg[k] - cur)); }
     pushUndo(); glideTo(w, myW.slice()); spend(todo.length);
-    note.textContent = `Taught ${todo.length} turn${todo.length === 1 ? '' : 's'} on your line, each ${Math.round(rate * 100)}% of the way. The gap between the weights and your line went from ${fm(before)} to ${fm(gap(w))} moves on average. Press Teach line again to close it further.`;
+    note.textContent = `Taught ${todo.length} turn${todo.length === 1 ? '' : 's'} on your line, each ${Math.round(rate * 100)}% of the way. The gap between the AI and your line went from ${fm(before)} to ${fm(gap(w))} moves on average. Press Teach line again to close it further.`;
   }
   function clearLine() { if (!S || !Object.keys(S.targets).length) return; S.targets = {}; $('teachNote').textContent = 'Line cleared.'; refreshAll(); }
   $('lineTeach').addEventListener('click', doTeachLine); $('lineClear').addEventListener('click', clearLine);
   // Every steering lesson joins one list, and the steering network studies the whole list again.
+  evHooks.addLessons = l => addLessons(l);
   function addLessons(list) {
     if (!lessons.length) steerBase = myS.slice();
     for (const l of list) lessons.push({ X: l.X, t: l.t, a: l.a });
@@ -6087,10 +6495,10 @@ function boot() {
       q: () => setView(S.view - 1, true), e: () => setView(S.view + 1, true), r: () => setView(last(), false), c: recenter,
       u: takeBack, backspace: takeBack, z: undoTeach, t: () => { $('teachVal').focus(); $('teachVal').select(); },
       b: () => { if (found) { if (S.kind === 'journey') openEvo(); else startPractice(S.idx); } else restartCavern(); }, n: () => { if (found && !chal) $('f-next').click(); },
-      3: doTeachLine, 4: clearLine, 5: () => openRoutes(S.idx), 6: openChal, 7: tryNow,
-      h: () => openDlg('helpDlg'), '-': () => openEvo(), "'": () => openSenses(), '=': simulateNow, '{': () => setCurio(J.curio - 0.05), '}': () => setCurio(J.curio + 0.05), x: () => $('m-export').click(), l: () => { if (chalBlocks()) return; openMenu(); $('caveSel').focus(); }, o: openRace, k: () => $('m-skins').click(),
+      3: doTeachLine, 4: clearLine, 5: () => { if (menuOk('m-routes')) openRoutes(S.idx); }, 6: () => { if (menuOk('m-chal')) openChal(); }, 7: tryNow,
+      h: () => openDlg('helpDlg'), '-': () => { if (menuOk('m-evo')) openEvo(); }, "'": () => { if (menuOk('m-senses')) openSenses(); }, '=': simulateNow, '{': () => setCurio(J.curio - 0.05), '}': () => setCurio(J.curio + 0.05), x: () => $('m-export').click(), l: () => { if (chalBlocks()) return; openMenu(); $('caveSel').focus(); }, o: () => { if (menuOk('m-race')) openRace(); }, k: () => $('m-skins').click(),
       1: () => setNetMode('dist'), 2: () => { if (steerOpen()) setNetMode('steer'); }, v: () => $('advBtn').click(),
-      p: () => openDlg('setDlg'), i: openTest, ';': openCredit, y: host, 8: openLog, '/': openBp, 9: () => { if (unlocked) openDlg('guideDlg'); }, 0: () => { if (unlocked2) openLab(); }, f: () => doSteer(1), j: () => doSteer(-1),
+      p: () => openDlg('setDlg'), i: () => { if (menuOk('m-test')) openTest(); }, ';': openCredit, y: host, 8: openLog, '/': openBp, 9: () => { if (unlocked) openDlg('guideDlg'); }, 0: () => { if (unlocked2) openLab(); }, f: () => doSteer(1), j: () => doSteer(-1), '`': () => { if (menuOk('m-sleep')) openSleep(); }, '\\': () => { if (percOn()) setView3(); }, '#': () => { if (menuOk('m-memory')) openMemory(); },
       m: () => { if (has('test1')) $('mapBtn').click(); }, g: () => { if (advanced || S.level.count > 1 || S.kind === 'journey') $('auto').click(); },
       ',': () => { if (advanced || S.level.count > 1) setExplore(exploreRate - 0.05); }, '.': () => { if (advanced || S.level.count > 1) setExplore(exploreRate + 0.05); },
       '[': () => { if (advanced) setSpeed(SPEEDS[Math.max(0, SPEEDS.indexOf(autoSpeed) - 1)]); }, ']': () => { if (advanced) setSpeed(SPEEDS[Math.min(SPEEDS.length - 1, SPEEDS.indexOf(autoSpeed) + 1)]); },
@@ -6117,7 +6525,7 @@ function boot() {
   $('offLater').addEventListener('click', () => closeDlg('offDlg'));
   document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden' && cloudOk() && cloudPlayer) DeepSignalCloud.flush(); }, { signal: ctl.signal });
   booting = false; cloudStart();
-  window.__game = { J, startJourney, runEvoTest, openEvo, openSenses, simulateNow, brain, has, huntDone, setCurio, get MAPI() { return MAPI; }, tipCheck, evoSave, get tourAt() { return tourAt; }, get S() { return S; }, doMove, setView, takeBack, encodeAI, decodeAI, net: NET, nets: NETS, w: myW, s: myS, get lessons() { return lessons; }, get beaten() { return beaten; }, prog, engineLevel, speed, map: MAP, get unlocked() { return unlocked; }, set unlocked(v) { unlocked = v; applySettings(); refreshAll(); }, get unlocked2() { return unlocked2; }, set unlocked2(v) { unlocked2 = v; applySettings(); }, runTest, runDiag, lab, get labRun() { return labRun; }, set beaten(v) { beaten = v; }, skin, setSkin, get race() { return race; }, currentCode, get busy() { return busy; }, get orbit() { return [orbYaw, orbPitch]; }, camera,
+  window.__game = { J, refresh: () => refreshAll(), openSleep, doSleep, openMemory, setView3, get PC() { return PC; }, hallucination, counterfactual, learnCounterfactual, has2, memo, isNight, predict, get phantoms() { return phantoms; }, startJourney, runEvoTest, openEvo, openSenses, simulateNow, brain, has, huntDone, setCurio, get MAPI() { return MAPI; }, tipCheck, evoSave, get tourAt() { return tourAt; }, get S() { return S; }, doMove, setView, takeBack, encodeAI, decodeAI, net: NET, nets: NETS, w: myW, s: myS, get lessons() { return lessons; }, get beaten() { return beaten; }, prog, engineLevel, speed, map: MAP, get unlocked() { return unlocked; }, set unlocked(v) { unlocked = v; applySettings(); refreshAll(); }, get unlocked2() { return unlocked2; }, set unlocked2(v) { unlocked2 = v; applySettings(); }, runTest, runDiag, lab, get labRun() { return labRun; }, set beaten(v) { beaten = v; }, skin, setSkin, get race() { return race; }, currentCode, get busy() { return busy; }, get orbit() { return [orbYaw, orbPitch]; }, camera,
     routes, RV, openRoutes, aiTry, CR, offlineDownload, pageSource, onOnline, get cloudPlayer() { return cloudPlayer; }, openCredit, crDive, crTeach, crUndo, crNext, crMark, setExplore, get exploreRate() { return exploreRate; }, autoStep, tryNow, doTeachLine, clearLine, get chal() { return chal; }, chalStart, chalQuit, chalUsed, openChal, gearOpen };
 }
 // The 3D library normally comes from cdnjs. If a school network blocks it, try two other hosts before giving up.
