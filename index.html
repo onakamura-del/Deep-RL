@@ -337,7 +337,16 @@ body:not(.adv) #teachNote:empty{display:none}
 body:not(.adv) .legend{font-size:10.5px}
 #neuronSel{background:var(--abyss);color:var(--ink);border:1px solid var(--line);border-radius:6px;padding:3px 6px;font:600 11.5px var(--display)}
 #chart{width:100%;height:104px;display:block;background:var(--abyss);border:1px solid var(--line);border-radius:8px;cursor:crosshair;touch-action:none}
-#lineBtns{display:inline-flex;gap:8px}
+#chartTools,#lineBtns{display:inline-flex;gap:8px;align-items:center;flex-wrap:wrap}
+#chartArea{display:flex;flex-direction:column;gap:6px}
+#chartDlg{box-sizing:border-box;width:min(1200px,96vw);max-width:none;max-height:94dvh;margin:auto;padding:16px;border:1px solid var(--line);border-radius:12px;background:var(--panel);color:var(--ink);overflow:auto}
+#chartDlg::backdrop{background:rgba(3,12,15,.86)}
+#chartDlg [hidden]{display:none!important}
+#chartDlg #chartTitle{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;font-size:16px}
+#chartDlg #chart{height:clamp(200px,59dvh,660px)}
+#chartDlg .chartActions{display:flex;justify-content:flex-end;gap:8px;margin-top:10px}
+#chartDlg .chartActions #undoBtn{margin-left:0}
+#chartDlg #teachNote{margin-top:8px}
 #lineBtns button{text-transform:none;letter-spacing:.02em}
 #lineBtns button:not(:disabled){border-color:var(--light);color:var(--light)}
 .k-line{width:13px;height:0;border-top:2px solid var(--light)}
@@ -403,9 +412,11 @@ body:not(.adv) .legend{font-size:10.5px}
     <div id="cfRow" hidden><span id="cfText"></span><button type="button" id="cfBtn" title="Teach the steering net the move that would have been better, instead of the one taken">Learn from what it could have done</button></div>
     <div class="note" id="teachNote"></div>
   </div>
-  <h2 id="chartTitle"><span>What the AI said each turn</span><span id="lineBtns"><button id="lineTeach" type="button" data-k="3" disabled title="Teach every turn on your line once">Teach line</button><button id="lineClear" type="button" data-k="4" disabled title="Rub your line out">Clear</button></span></h2>
+  <div id="chartArea">
+  <h2 id="chartTitle"><span>What the AI said each turn</span><span id="chartTools"><button id="chartExpand" type="button" aria-haspopup="dialog" aria-controls="chartDlg">Expand graph</button><span id="lineBtns"><button id="lineTeach" type="button" data-k="3" disabled title="Teach every turn on your line once">Teach line</button><button id="lineClear" type="button" data-k="4" disabled title="Rub your line out">Clear</button></span></span></h2>
   <canvas id="chart" aria-label="Chart of predicted moves left for each turn of this hunt"></canvas>
   <div class="legend"><span><i class="k-said"></i>AI said then</span><span><i class="k-now"></i>AI now says</span><span id="lineLegend"><i class="k-line"></i>Your line: drag on the chart</span><span class="k-judged"><b style="color:var(--sonar)">▲</b><b style="color:var(--neg)">▼</b> judged: reinforced / not</span></div>
+  </div>
   <div id="weightsBox" class="advOnly">
     <h2>Weights into <select id="neuronSel" aria-label="Choose a neuron"></select> <span><button id="resetBtn" type="button">Reset all</button></span></h2>
     <p class="note" style="margin:0">Click a neuron in the diagram to choose it. Each slider is one link coming into that neuron. Changing a steering weight by hand starts its lesson list afresh.</p>
@@ -434,6 +445,13 @@ textarea{width:100%;font-family:ui-monospace,Menlo,Consolas,monospace;font-size:
 .keys{line-height:2}
 #carryNote{color:var(--light)}
 </style>
+
+<dialog id="chartDlg" aria-labelledby="chartTitle">
+  <div id="chartFullSize"></div>
+  <p id="chartDrawHelp" class="note">Drag to set targets to the nearest tenth of a move. Hold Shift for a straight line, then press Teach line.</p>
+  <div id="chartFeedback" aria-live="polite"></div>
+  <div class="chartActions" id="chartActions"><button id="chartClose" type="button" autofocus>Back to the hunt</button></div>
+</dialog>
 
 <div class="dlg open" id="introDlg" inert role="dialog" aria-labelledby="introTitle">
   <div class="card">
@@ -3445,28 +3463,28 @@ const evDepth = pose => S && S.kind === 'journey' ? (Evo.layout().ch[Evo.chamber
 
 /* ---------- tips: the How to play text, a little at a time ---------- */
 const TIPS = [
-  { id: 'move', ready: () => true, t: 'Move', x: 'Five moves, all relative to your animal: after Up it faces up, so Straight keeps climbing. Each move is one meter. A grayed button that says "rock" means you would hit rock that way: you can, but it costs a little health. Drag the view to look around. Keyboard shortcuts: W A S D and Space.' },
-  { id: 'learn', ready: () => S && last() >= 2, t: 'Why teaching matters', x: 'Your animal\'s brain is a small AI. Every turn it predicts two things: the distance to food and the direction to go. It starts out guessing. It only gets better when you teach it, by going back over a hunt and telling it what it should have said. A better AI finds food in fewer moves, which saves food and daylight for evolving, and later tests make it hunt on its own.' },
-  { id: 'aicall', ready: () => S && last() >= 4, t: "The AI's two predictions", x: 'At the top: the distance (how many moves it thinks are left to food) and the direction (the move it would make, which lights up on the pad). The distance comes from a small network that reads your four senses. The direction comes from how that distance has been changing. They are kept as they were when it decided, so you can compare them with what it says after you teach it. You are free to ignore its pick.' },
-  { id: 'rock', ready: () => S && S.hist.length > 1 && Core.MOVES.some(m => Core.blocked(S.level, S.hist[last()].pose, m)), t: 'Grayed means rock', x: 'A grayed button that says "rock" means that if you went that way you would hit rock. You can still press it: the animal bumps into the rock, stays where it is and loses a little health. Health comes back slowly.' },
-  { id: 'senses', ready: () => S && last() >= 7, t: 'You have four senses', x: 'You have four senses. Vibration passes through rock: it tells straight-line distance. Glow needs a clear line, within about 10 meters. Scent drifts along the water, so it follows the real route. Salinity is how salty the water is. Not every sense is equally useful, and the AI has to learn which ones to trust.' },
-  { id: 'teach0', ready: () => S && S.found && prog.lessons === 0, t: 'Teach it', x: 'You reached food, so on this last turn the right answer is 0. First pick the turn to teach: it is the one shown under "The turn you are looking at". Type 0 in the box and press Teach. Then press Back to pick the turn before and teach 1, then 2, and so on back to the first turn. You can also pick any turn by clicking it on the chart.' },
-  { id: 'line', ready: () => prog.lessons >= 3, t: 'Quicker teaching', x: 'Teaching one turn at a time is slow. Instead, drag across the chart to draw a line: what the AI should have said on every turn, for example from the first turn down to 0 at the food. Teach line then teaches the value of the line to the AI at every point, all at once. Hold Shift while you drag for a straight line.' },
-  { id: 'food', ready: () => evolutionOpen(), t: 'Food and time', x: 'Moving uses time and food, and a meal gives food. Each day has 300 minutes of light. Food and time you do not need for hunting can go into practising skills in Evolution (key -).' },
-  { id: 'step', ready: () => stepOpen() && !window.__evoLegacy, t: 'Teaching strength', x: 'A new control under Teach: teaching strength. It sets how far one lesson moves the AI toward your number. Strong lessons learn fast but can undo older lessons; gentle ones are slower but steadier.' },
-  { id: 'dirs', ready: () => dirOpen() && !window.__evoLegacy, t: 'Telling it the way', x: 'A new row under Teach: "From this turn it should go". It teaches the steering network directly: pick a turn, then press the move it should have made.' },
-  { id: 'rate', ready: () => J.hunt >= 3 || reachedCount() >= 3, t: 'Practice and the food-rate dial', x: 'In Evolution, pick a skill and practise. The food-rate dial runs from 0.5× to 3×. 3× the progress uses 5× the food, so slow practice is cheaper in food and fast practice saves daylight.' },
-  { id: 'td', ready: () => prog.lessons >= 12, t: 'TD learning', x: 'Once its answers are useful, use them. If the AI says 4 moves remain after a step, teach the turn before it 5 (1 step + 4 remaining).' },
-  { id: 'tests', ready: () => reachedCount() >= 3, t: 'Take the tests', x: 'Tests and diagnostics (key I) has the original test and the evolution tests. Each one unlocks something new. The first test sends your AI through Caverns 1 to 20 alone, against the clock, and unlocks a steering network and an inner map.' },
-  { id: 'follow', ready: () => reachedCount() >= 4, t: 'Follow the AI', x: 'As the AI improves, try following its picks to the food. You can take over at any time.' },
-  { id: 'pred', ready: () => false, t: 'Something smells wrong', x: 'Predators live in these caves, and they smell a lot like food. Watch the Feeling line top left. Teach your animal what should feel good and bad in the Senses lab (key \'). When affect passes the smell test, fear starts to steer it and switches off what it can do without.' },
-  { id: 'items', ready: () => false, t: 'Things on the floor', x: 'Your animal sees something lying on the floor. The prey leaves droppings and moulted shells; predators leave big pellets and spines. They land at random angles. Teach the AI to tell them apart in the Senses lab, Recognition tab.' },
-  { id: 'brainfull', ready: () => false, t: 'The brain is full', x: 'Your brain cannot run everything at once, so some parts have switched off by themselves. Evolution → Brain shows what each part costs. Practise Brain capacity or Lighter thinking, or keep comfortable: temperature changes what the brain can do.' },
-  { id: 'map', ready: () => has('test1'), t: 'An inner map', x: 'Your animal can now keep a map (button Map, key M), and it has a sense of which way it is facing (top left). It is built from the vestibular sense, which feels each turn, and that sense is not always right, so the map drifts. Practising Spatial mapping makes it better.' },
-  { id: 'depth', ready: () => J.F >= 9 && !window.__evoLegacy, t: 'A pressure sense', x: 'Your animal has evolved a sense of water pressure, so it can now tell how deep it is (top left). The caves climb toward the surface.' },
-  { id: 'shallow', ready: () => J.F >= 13, t: 'Shallow water', x: 'The water now changes temperature from place to place. A cold-blooded brain works best at the temperature it is used to, so it loses comfort here. Warm blood keeps the brain at 37°C, at a cost in food. Evolution → Body.' },
-  { id: 'land', ready: () => onLand(), t: 'On land', x: 'You can see a long way here. Pass the land test, and your animal can simulate: imagine where each move would lead before it moves. Simulation is the heaviest thing a brain can do.' },
-  { id: 'keys', ready: () => S && last() >= 12 && keysOn, t: 'Keyboard shortcuts', x: 'Every button shows its keyboard shortcut in small caps. Q E R rewind, T then Enter teaches, Z undoes a lesson, Esc opens the menu. Menu → How to play lists them all.' },
+  { id: 'move', ready: () => true, t: 'Move', x: "Use the arrow buttons to turn and swim. Straight continues in the direction you face." },
+  { id: 'learn', ready: () => J.hunt >= 2 || reachedCount() >= 2, t: 'Why teaching matters', x: "Teach the AI after a hunt by correcting its guesses about how far away the food was." },
+  { id: 'aicall', ready: () => reachedCount() >= 3, t: "The AI's two predictions", x: "The top box keeps the AI’s original guess. The lower line shows what it thinks after your lessons." },
+  { id: 'rock', ready: () => S && S.hist.length > 1 && Core.MOVES.some(m => Core.blocked(S.level, S.hist[last()].pose, m)), t: 'Grayed means rock', x: "A button marked “rock” means swimming that way will hurt your animal." },
+  { id: 'senses', ready: () => reachedCount() >= 3, t: 'You have four senses', x: "Vibration cuts through rock. Scent follows the water. Glow needs a clear line of sight. Salinity measures saltiness." },
+  { id: 'teach0', ready: () => S && S.found && prog.lessons === 0, t: 'Teach it', x: "At the food, teach 0. Press Back and teach 1, then 2 as you rewind each turn." },
+  { id: 'line', ready: () => prog.lessons >= 3, t: 'Quicker teaching', x: "Draw your answers on the chart, then press Teach line. Hold Shift for a straight line." },
+  { id: 'food', ready: () => evolutionOpen(), t: 'Food and time', x: "Swimming uses food and daylight. Use extra food to practise skills in Evolution." },
+  { id: 'step', ready: () => stepOpen() && !window.__evoLegacy, t: 'Teaching strength', x: "Stronger lessons move the prediction further. Gentler lessons change the AI less each time." },
+  { id: 'dirs', ready: () => dirOpen() && !window.__evoLegacy, t: 'Telling it the way', x: "Pick a past turn, then press the move the AI should have made." },
+  { id: 'rate', ready: () => J.hunt >= 3 || reachedCount() >= 3, t: 'Practice and the food-rate dial', x: "Faster practice saves daylight and uses more food per skill point." },
+  { id: 'td', ready: () => prog.lessons >= 12, t: 'TD learning', x: "If the AI predicts 4 moves left after a step, try teaching the previous turn 5." },
+  { id: 'tests', ready: () => reachedCount() >= 3, t: 'Take the tests', x: "The first test sends the AI hunting alone. Passing unlocks a steering network and a map." },
+  { id: 'follow', ready: () => reachedCount() >= 4, t: 'Follow the AI', x: "Try following the AI’s picks. You can take over at any time." },
+  { id: 'pred', ready: () => false, t: 'Something smells wrong', x: "Predators can smell like food. In Senses lab, teach the animal which signals mean danger." },
+  { id: 'items', ready: () => false, t: 'Things on the floor', x: "Teach the AI to recognise prey and predator traces in Senses lab → Recognition." },
+  { id: 'brainfull', ready: () => false, t: 'The brain is full', x: "Some tasks have paused. Check Evolution → Brain to see what’s using capacity." },
+  { id: 'map', ready: () => has('test1'), t: 'An inner map', x: "Use Map to revisit places you remember. Practise Spatial mapping to reduce drift." },
+  { id: 'depth', ready: () => J.F >= 9 && !window.__evoLegacy, t: 'A pressure sense', x: "You can now see how deep you are. The caverns climb toward the surface." },
+  { id: 'shallow', ready: () => J.F >= 13, t: 'Shallow water', x: "Water temperature now varies. Warm blood keeps the animal steady and uses extra food." },
+  { id: 'land', ready: () => onLand(), t: 'On land', x: "Pass the land test to unlock simulation and preview where each move could lead." },
+  { id: 'keys', ready: () => reachedCount() >= 3 && keysOn, t: 'Keyboard shortcuts', x: "Q, E and R rewind. T then Enter teaches. See How to play for the full list." },
 ];
 let tipAt = null;
 function tipNow(id) { const t = TIPS.find(q => q.id === id); if (t && !J.tips[id]) t.force = true; tipCheck(); }
@@ -4048,12 +4066,18 @@ function openMemory() { fillMemLists('memShort', 'memLong'); $('memNote').textCo
 const predIn = (x, m) => { const a = [x[0], x[1], x[2], x[3] + 0.5]; for (const q of Core.MOVES) a.push(q === m ? 1 : 0); a.push(1); return a; };
 const predict = (x, m) => { const a = predIn(x, m), out = []; for (let o = 0; o < 4; o++) { let t = 0; for (let i = 0; i < 10; i++) t += J.pw[o * 10 + i] * a[i]; out.push(t); } return out; };
 const SURPRISE = 0.22;
+// The prediction net learns from the start. Startle appears with the later perception tools.
+const surpriseOpen = () => has2('perc');
 function predictStep(e, prev) {
   if (!prev || !e.move) return;
   const want = [e.x[0], e.x[1], e.x[2], e.x[3] + 0.5], got = predict(prev.x, e.move), a = predIn(prev.x, e.move);
   e.pred = got; const err = want.map((v, o) => v - got[o]); e.surprise = (Math.abs(err[0]) + Math.abs(err[1]) + Math.abs(err[2])) / 3;
   for (let o = 0; o < 4; o++) for (let i = 0; i < 10; i++) J.pw[o * 10 + i] += 0.08 * err[o] * a[i];
-  if (e.surprise > SURPRISE) { e.startle = true; if (!J.tips.surprise) { J.tips.surprise = true; tipNow('predict'); } if (e.surprise > 0.35) memo('Surprised: the senses did not do what I predicted'); }
+  if (surpriseOpen() && e.surprise > SURPRISE) {
+    e.startle = true;
+    if (!J.tips.predict) tipNow('predict');
+    if (e.surprise > 0.35) memo('Surprised: the senses did not do what I predicted');
+  }
 }
 
 /* ---------- perception: what the brain thinks it sees ---------- */
@@ -4204,13 +4228,13 @@ function evo2Boot() {
 
 /* ---------- tips for the late-game brain ---------- */
 TIPS.push(
-  { id: 'predict', ready: () => false, t: 'Surprise', x: 'Your animal\'s brain predicts what its senses will read after each move. That move did not go as predicted, so the animal startled and slowed down to take stock. Expected things fade into the background; the unexpected grabs attention. Surprise is also what the brain learns from. See the Prediction tab in the Senses lab.' },
-  { id: 'memory', ready: () => S && S.kind === 'journey' && J.stm.length >= 3, t: 'Two logbooks', x: 'Everything that happens goes into short-term memory first. It is small, and things fade if they wait there too long. Sleep moves the day into long-term memory. Open Memory from the menu (key #).' },
-  { id: 'sleep', ready: () => S && S.kind === 'journey' && J.imb >= 0.45, t: 'The balance meter', x: 'Awake, the brain mostly recognises: its networks run forwards, from the senses to an answer. Predicting and imagining run them backwards, from an answer to the senses. The two halves drift out of line the longer the animal is awake, which the Balance bar shows. Sleep lines them up again. Go too long without it and your animal feels sick, slows down, and then sees things that are not there.' },
-  { id: 'perc', ready: () => percOn(), t: 'It sees what it thinks it sees', x: 'The picture from the eyes is late, patchy and full of specks. Your animal never sees it directly. A perception net builds what it sees from it, and the screen now shows that: the brain\'s best guess of what is there. Press \\ (or the button in the top left) to switch between what it thinks it sees, the raw eye signal (a little in the past, with gaps and noise), and what is really there. Practise Perception net to make the guess better, but keep it within Sight + 3, or the guesses turn into hallucinations.' },
-  { id: 'sleeprisk', ready: () => S && S.kind === 'journey' && J.F >= 10 && J.imb >= 0.5, t: 'Sleeping is dangerous now', x: 'Predators hunt here, and a sleeping animal cannot dodge. Before you sleep, move away from predator smells. The Sleep window tells you how risky the spot is.' },
-  { id: 'fill', ready: () => S && S.kind === 'journey' && has2('cross'), t: 'Filling in', x: 'Parts of the brain that would handle a sense can be taken over by another. An animal with a good nose can work out what things look like before its eyes can make them out: smell fills in for sight. You can now evolve Filling in. It costs sleep, and it must stay level with Smell acuity. If the brain fills in more than the nose can back up, it makes things up.' },
-  { id: 'cf', ready: () => S && has2('cf') && !!counterfactual(S.view), t: 'It could have done better', x: 'Your animal can now look back and see that another move would have been better than the one it took, even when the one it took was fine. "Learn from what it could have done" teaches the steering net the better move instead. The bad feeling that goes with it is remorse, and it is what makes the lesson stick.' },
+  { id: 'predict', ready: () => false, t: 'Surprise', x: "The senses differed from the AI’s prediction. The animal paused to take stock." },
+  { id: 'memory', ready: () => S && S.kind === 'journey' && J.hunt >= 3 && J.stm.length >= 3, t: 'Two logbooks', x: "Sleep moves recent experiences into long-term memory. Open Memory to see both logbooks." },
+  { id: 'sleep', ready: () => S && S.kind === 'journey' && J.imb >= 0.45, t: 'The balance meter', x: "Brain balance drops as the animal stays awake. Sleep restores it." },
+  { id: 'perc', ready: () => percOn(), t: 'It sees what it thinks it sees', x: "The view now shows what the brain thinks it sees. Use the view button to compare it with the raw signal or the real scene." },
+  { id: 'sleeprisk', ready: () => S && S.kind === 'journey' && J.F >= 10 && J.imb >= 0.5, t: 'Sleeping is dangerous now', x: "Move away from predator smells before sleeping. The Sleep window shows the risk." },
+  { id: 'fill', ready: () => S && S.kind === 'journey' && has2('cross'), t: 'Filling in', x: "Smell can help the brain recognise things before the eyes see them." },
+  { id: 'cf', ready: () => S && has2('cf') && !!counterfactual(S.view), t: 'It could have done better', x: "Rewind to a turn with a better option and teach the AI the move it could have made." },
 );
 
 function setMotion(on) { motionOn = on; reduce = sysReduce || !on; T_TURN = reduce ? 0.1 : 0.38; T_GO = reduce ? 0.1 : 0.44; }
@@ -5072,7 +5096,10 @@ function drawChart() {
   if (!W) return;
   c.width = Math.round(W * dpr); c.height = Math.round(H * dpr);
   const g = c.getContext('2d'); g.setTransform(dpr, 0, 0, dpr, 0, 0);
-  const L = last(), n = L + 1, slots = Math.max(n, 16), padL = 24, padR = 8, padT = 8, padB = steerOpen() ? 26 : 18;
+  const expanded = $('chartDlg').open;
+  const L = last(), n = L + 1, slots = Math.max(n, expanded ? 4 : 16);
+  const padL = expanded ? 36 : 24, padR = expanded ? 16 : 8, padT = expanded ? 20 : 8;
+  const padB = steerOpen() ? 26 : 18;
   const said = S.hist.map(e => e.said), live = S.hist.map((e, i) => liveAt(i));
   const tg = S.targets, drawn = Object.keys(tg).map(Number).filter(k => k <= L).sort((a, b) => a - b);      // the student's own line
   // the scale leaves room to draw a full countdown for this dive, and holds still while a line is being drawn
@@ -5080,9 +5107,11 @@ function drawChart() {
   const X = i => padL + (i + 0.5) * (W - padL - padR) / slots, Y = v => padT + (1 - Math.min(v, top) / top) * (H - padT - padB);
   c._x = X; c._slots = slots; c._n = n; c._top = top; c._val = py => (1 - (py - padT) / (H - padT - padB)) * top;
   g.font = '10px "Chakra Petch",sans-serif'; g.textBaseline = 'middle';
-  for (const v of [0, top / 2, top]) { g.strokeStyle = 'rgba(134,172,171,.18)'; g.lineWidth = 1; g.beginPath(); g.moveTo(padL, Y(v)); g.lineTo(W - padR, Y(v)); g.stroke(); g.fillStyle = '#86acab'; g.textAlign = 'right'; g.fillText(String(v), padL - 5, Y(v)); }
+  const ticks = expanded ? Array.from({ length: 6 }, (_, i) => top * i / 5) : [0, top / 2, top];
+  for (const v of ticks) { g.strokeStyle = 'rgba(134,172,171,.18)'; g.lineWidth = 1; g.beginPath(); g.moveTo(padL, Y(v)); g.lineTo(W - padR, Y(v)); g.stroke(); g.fillStyle = '#86acab'; g.textAlign = 'right'; g.fillText(String(v), padL - 5, Y(v)); }
   g.textAlign = 'center'; g.fillStyle = '#86acab';
-  for (let i = 0; i < slots; i += slots > 40 ? 10 : 5) g.fillText(String(i), X(i), H - (steerOpen() ? 6 : 8));
+  const labelEvery = expanded ? Math.max(1, Math.ceil(slots * 28 / (W - padL - padR))) : slots > 40 ? 10 : 5;
+  for (let i = 0; i < slots; i += labelEvery) g.fillText(String(i), X(i), H - (steerOpen() ? 6 : 8));
   if (steerOpen()) {      // judged turns: a mark under each turn whose move has had its steering lesson
     g.font = '9px "Chakra Petch",sans-serif';
     for (let i = 0; i < n; i++) { const j = S.hist[i].steered; if (!j) continue; g.fillStyle = j > 0 ? '#45e0c4' : '#ff7d6e'; g.fillText(j > 0 ? '▲' : '▼', X(i), H - 17); }
@@ -5100,6 +5129,13 @@ function drawChart() {
   }
   line(live, '#45e0c4', 1.4);
   for (let i = 0; i < n; i++) { g.strokeStyle = '#45e0c4'; g.lineWidth = 1.6; g.fillStyle = '#06171c'; g.beginPath(); g.arc(X(i), Y(live[i]), 3.1, 0, 7); g.fill(); g.stroke(); }
+  if (expanded && c._tip) {
+    const { k, v } = c._tip;
+    g.strokeStyle = 'rgba(255,226,122,.35)';
+    g.lineWidth = 1;
+    g.beginPath(); g.moveTo(padL, Y(v)); g.lineTo(W - padR, Y(v));
+    g.moveTo(X(k), padT); g.lineTo(X(k), H - padB); g.stroke();
+  }
   if (c._tip) { g.font = '600 10.5px "Chakra Petch",sans-serif'; g.textAlign = 'right'; g.textBaseline = 'top'; g.fillStyle = '#ffe27a'; g.fillText(`turn ${c._tip.k}: ${c._tip.v} moves left`, W - padR - 2, padT - 5); }
 }
 
@@ -6296,77 +6332,77 @@ const TOUR_PARTS = [
 ];
 const tourSteps = id => ({
   basics: [
-    { t: 'What each control does', x: 'This shows the controls you need for your first hunts, one at a time. More are explained later, just before you need them. You can skip it whenever you like. Every button shows its keyboard shortcut in small caps.' },
-    { t: 'How your AI learns', x: 'Your animal\'s brain is a small AI. Every turn it predicts two things: the distance to food (how many moves away it is) and the direction to go (which of the five moves to make). At first both are poor guesses. It gets better only from your lessons: after a hunt you rewind to a turn and tell it what it should have predicted there. The teaching panel opens after your first meal. A better AI finds food faster, which saves food and time for your animal to evolve, and later tests send it hunting on its own.' },
-    { at: ['#hudInfo'], t: 'Where you are', x: 'This shows your cavern and how many moves you have made. As the game progresses, you’ll see more information about your animal here.' },
-    { at: ['#pad'], t: 'Move the animal', x: 'Five moves, all relative to the animal: Up, Down, Left, Right and Straight. Each one turns the animal that way and moves it one meter. A grayed button that says "rock" means that if you went that way you would hit rock. You can still press it, but the animal bumps the rock and loses a little health. The one marked "AI pick" is the move your AI would choose, and you are free to ignore it. Undo move takes your last move back. Keys: W, A, S, D, Space and U.' },
-    { at: ['#decision'], t: "The AI's prediction", x: 'Your AI\'s two predictions on this turn: the distance (how many moves it thinks are left to the prey) and the direction (the move it would make). They are kept exactly as they were when it decided, so that after you teach it you can compare its old answer with its new one. The bottom line is what the AI says now about this same spot, which changes as you teach.' },
-    { at: ['#auto'], t: 'Let AI drive', x: 'Press this to watch the AI follow its own picks. Stop the AI to take over again. Key: G.' },
-    { at: ['#viewGroup'], t: 'Look around', x: 'Drag anywhere on the water to swing the camera around the animal. Recenter puts it back behind the animal. Key: C.' },
-    { at: ['#menuBtn'], t: 'Menu', x: 'Everything that is not part of driving or teaching lives in here. The next steps go through it. Key: Esc.' },
-    { menu: true, at: ['#m-help'], t: 'How to play', x: 'Opens the instructions and the list of keys. Key: H.' },
-    { menu: true, at: ['#m-restart'], t: 'Restart cavern', x: 'Starts this cavern again from the beginning. Your AI keeps everything it has learned. Key: B.' },
-    { t: 'Off you go', x: 'Find the prey. Your first meal opens the teaching controls.' },
+    { t: 'What each control does', x: "Here are the controls for your first hunt. You can skip at any time." },
+    { t: 'How your AI learns', x: "On your first hunt, find the food. The teaching panel opens when you reach it." },
+    { at: ['#hudInfo'], t: 'Where you are', x: "See your cavern and move count." },
+    { at: ['#pad'], t: 'Move the animal', x: "Turn and swim with the move buttons. Straight follows the direction you face. Avoid buttons marked “rock.”" },
+    { at: ['#decision'], t: "The AI's prediction", x: "Watch how far away the AI thinks food is and which move it would pick." },
+    { at: ['#auto'], t: 'Let AI drive', x: "Let the AI choose the moves. Press Stop the AI to take over." },
+    { at: ['#viewGroup'], t: 'Look around', x: "Drag the water to look around. Recenter returns the camera behind the animal." },
+    { at: ['#menuBtn'], t: 'Menu', x: "Open Menu for help, settings, or a fresh start in this cavern." },
+    { menu: true, at: ['#m-help'], t: 'How to play', x: "Look up instructions and shortcuts here." },
+    { menu: true, at: ['#m-restart'], t: 'Restart cavern', x: "Start this cavern over. The AI keeps its lessons." },
+    { t: 'Off you go', x: "Find the prey to unlock teaching." },
   ],
   firstTeaching: [
-    { t: 'Teach your first lesson', x: 'You reached food. On that turn the right answer was 0 moves left. Teach that answer, then rewind to the earlier turns.' },
-    { at: ['#b-back', '#b-fwd', '#b-now'], t: 'Rewind', x: 'Back puts the animal where it was one turn ago. Fwd steps forward again and Now jumps to the present. Rewind to look at a past turn and teach the AI about it. The animal can only be moved from Now. Keys: Q, E and R.' },
-    { at: ['#turnTitle', '#rdTitle', '#readout table'], t: 'The turn you are looking at', x: 'You always teach one turn at a time: the one shown here. Pick it by clicking that turn on the chart below, or with Back and Fwd. For this turn and the one after it: what the AI said at the time, and what it says now. Every move toward the prey should make the answer drop by 1.' },
-    { at: ['#teachForm label', '#keyT', '#teachBtn'], t: 'Teach', x: 'With a turn picked, type how many moves the AI should have said on that turn, then press Teach. The AI changes so its answer moves part of the way toward your number. Keys: T jumps to the box and Enter teaches.' },
-    { at: ['#undoBtn'], t: 'Undo', x: 'Takes back the last lesson, for when it made things worse. Key: Z.' },
-    { at: ['#chartTitle', '#chart'], t: 'What the AI said each turn', x: 'The solid dots are what the AI said on each turn of this hunt. The hollow dots are what it says now. Click any turn to revisit it and teach the AI.' },
+    { t: 'Teach your first lesson', x: "You reached food. Teach the AI that it had 0 moves left." },
+    { at: ['#b-back', '#b-fwd', '#b-now'], t: 'Rewind', x: "Back and Fwd review earlier turns. Now returns to the latest turn." },
+    { at: ['#turnTitle', '#rdTitle', '#readout table'], t: 'The turn you are looking at', x: "Compare what the AI guessed then with what it guesses now." },
+    { at: ['#teachForm label', '#keyT', '#teachBtn'], t: 'Teach', x: "Enter your estimate for the selected turn and press Teach." },
+    { at: ['#undoBtn'], t: 'Undo', x: "Take back the last lesson." },
+    { at: ['#chartTitle', '#chart'], t: 'What the AI said each turn', x: "Solid dots show old guesses. Hollow dots show current guesses. Expand graph gives you more room." },
   ],
   firstEvolution: [
-    { menu: true, at: ['#m-evo'], t: 'Evolution is open', x: 'Find Evolution in the menu or on the meal screen. Use spare food and daylight to practise skills as you unlock them.' },
+    { menu: true, at: ['#m-evo'], t: 'Evolution is open', x: "Use spare food and daylight to practise skills in Evolution." },
   ],
   lineTeaching: [
-    { at: ['#chartTitle', '#chart'], t: 'Teach several turns at once', x: 'Drag a line on the chart to show what the AI should have said on each turn. Press Teach line to use those answers as lessons. Hold Shift while dragging to draw a straight line.' },
+    { at: ['#chartTitle', '#chart'], t: 'Teach several turns at once', x: "Draw your answers on the chart and press Teach line. Hold Shift to draw straight." },
   ],
   more: [
-    { t: 'Three caverns found', x: 'Time for some new tools. Your AI has learned from a few hunts now, so here is how to look inside it, check its progress and test it.' },
-    { at: ['#netTitle', '#net'], t: "The AI's brain, live", x: 'The distance net: four readings go in on the left and one number comes out on the right, the moves left. Brighter lines are stronger links and gray lines have zero weight. A wave runs through when the AI thinks, and a yellow one runs back when you teach it.' },
-    { menu: true, at: ['#m-test'], t: 'Tests and diagnostics', x: 'The test sends your AI through all 20 caverns on its own, against the clock. Try it after a few more caverns: the results show which caverns still need lessons, and passing unlocks a second network that learns to steer. Key: I.' },
-    { menu: true, at: ['#m-routes'], t: 'Routes', x: 'Keeps every route taken in each cavern, with a label: your own hunts, and the tries your AI makes alone. "Let the AI try" sends the AI through a cavern by itself and plays its first route and then its newest one, so you can see what your lessons changed. Keys: 5, and 7 to let it try.' },
-    { menu: true, at: ['#m-bp'], t: 'How Teach works', x: 'Explains how one press of Teach decides which weights to change: gradient descent and backpropagation, without calculus. It also shows the links with the most blame on the turn you are looking at. Key: /.' },
-    { menu: true, at: ['#m-log'], t: 'Logbook', x: 'Your AI\'s medal for every cavern, your best times and the achievements still to earn. Key: 8.' },
-    { menu: true, at: ['#caveWrap'], t: 'Cavern list', x: 'Jumps to any of the 24 caverns. They get bigger and harder as the numbers go up, and caverns 21 to 24 have more than one prey. Key: L.' },
-    { menu: true, at: ['#m-settings'], t: 'Settings', x: 'Turn the key hints, the sea life and the animations on or off, switch on the advanced controls, run this tour again or erase your saved progress. Key: P.' },
-    { t: 'Keep going', x: 'Keep hunting and teaching. Run the test when you are ready. After six caverns, the tour shows you races, skins and challenges.' },
+    { t: 'Three caverns found', x: "You can now see the network and test your AI." },
+    { at: ['#netTitle', '#net'], t: "The AI's brain, live", x: "Four sense readings go in. The network predicts how many moves are left." },
+    { menu: true, at: ['#m-test'], t: 'Tests and diagnostics', x: "Send your AI through Caverns 1 to 20. Passing unlocks the steering network." },
+    { menu: true, at: ['#m-routes'], t: 'Routes', x: "Replay your hunts and compare the AI’s first attempt with its latest one." },
+    { menu: true, at: ['#m-bp'], t: 'How Teach works', x: "See how a lesson changes the network’s weights." },
+    { menu: true, at: ['#m-log'], t: 'Logbook', x: "Find your medals, times and achievements here." },
+    { menu: true, at: ['#caveWrap'], t: 'Cavern list', x: "Choose any practice cavern here." },
+    { menu: true, at: ['#m-settings'], t: 'Settings', x: "Change motion and shortcut hints, or replay the tour." },
+    { t: 'Keep going', x: "Keep hunting and teaching. Try the test when you’re ready." },
   ],
   extra: [
-    { t: 'Six caverns found', x: 'Your AI is getting somewhere. Here are some ways to put it to work and have some fun with it.' },
-    { menu: true, at: ['#m-race'], t: 'Race a bot', x: 'Sends your AI, on its own, through three very large caverns against a bot. The lower total time wins. Each bot you beat unlocks a new skin and a tougher bot. Key: O.' },
-    { menu: true, at: ['#m-skins'], t: 'Skins', x: 'Change the shape and colours of your animal. Shapes are unlocked by winning races. Key: K.' },
-    { menu: true, at: ['#m-chal'], t: 'Challenges', x: 'Optional side missions: puzzles with a small budget of lessons, and AIs with something wrong with them to fix. Each one lends you a different AI and leaves your own untouched. Finishing one wins a prize for your animal. Key: 6.' },
-    { menu: true, at: ['#m-export'], t: 'Export / import AI', x: 'Packs your AI into a code and sends it to the class competition. It can also load an AI from a code, including one made with an older version of the game. Key: X.' },
-    { menu: true, at: ['#m-host'], t: 'Host a competition', x: 'For the teacher. It turns this page into the class scoreboard, which collects everyone\'s AIs with a room code and races them on six unseen caverns. "Back to the game" returns here. Key: Y.' },
-    { menu: true, at: ['#m-offline'], t: 'Offline play', x: 'Downloads the whole game with your progress inside it, as one file. Open it to play with no internet. When the internet is back, it uploads what you did to your account.' },
-    { t: 'That is the whole menu', x: 'The steering controls appear once your AI passes the test, and the tour will show them then.' },
+    { t: 'Six caverns found', x: "Races, challenges and competition tools are open." },
+    { menu: true, at: ['#m-race'], t: 'Race a bot', x: "Race through three caverns. Wins unlock skins and new opponents." },
+    { menu: true, at: ['#m-skins'], t: 'Skins', x: "Change your animal’s shape and colours." },
+    { menu: true, at: ['#m-chal'], t: 'Challenges', x: "Solve a hunting puzzle with a borrowed AI and a limited lesson budget." },
+    { menu: true, at: ['#m-export'], t: 'Export / import AI', x: "Copy your AI as a code, enter it in a competition, or load an older AI." },
+    { menu: true, at: ['#m-host'], t: 'Host a competition', x: "Open the class scoreboard. Use the room code to collect entries." },
+    { menu: true, at: ['#m-offline'], t: 'Offline play', x: "Download a copy with your progress so you can play without internet." },
+    { t: 'That is the whole menu', x: "Pass the test to unlock steering lessons." },
   ],
   multi: [
-    { t: 'More than one prey', x: 'This cavern has several prey, and the animal has to reach all of them, in any order. The signals always come from the nearest prey still lit, and a prey goes dark once it is reached.' },
-    { at: ['#hudLevel'], t: 'Prey found', x: 'The corner counts the prey reached so far.' },
+    { t: 'More than one prey', x: "Reach every prey in any order. Signals come from the nearest prey still lit." },
+    { at: ['#hudLevel'], t: 'Prey found', x: "The counter tracks how many prey you’ve reached." },
   ],
   driveSpeed: [
-    { at: ['#autoSpeedWrap'], t: 'AI driving speed', x: 'Slow down to watch each decision, or speed up to see where the AI ends up. This changes how fast the moves play on screen. Keys: [ and ].' },
+    { at: ['#autoSpeedWrap'], t: 'AI driving speed', x: "Slow down to watch each move, or speed up the replay." },
   ],
   driveExplore: [
-    { at: ['#exploreWrap'], t: 'Explore or exploit', x: 'At 0%, the AI always follows its pick. At 20%, one in five moves on average is chosen at random from the open directions. Try increasing exploration if the AI keeps getting stuck in a loop. Keys: comma and period.' },
+    { at: ['#exploreWrap'], t: 'Explore or exploit', x: "At 0%, the AI follows its picks. At 20%, about one in five moves is random." },
   ],
   driveCuriosity: [
-    { at: ['#curioWrap'], t: 'Curiosity', x: 'Curiosity makes the AI favor places it remembers visiting less often. Start with a small amount and watch what changes. Keys: { and }.' },
+    { at: ['#curioWrap'], t: 'Curiosity', x: "Increase curiosity to favor places the AI has visited less often." },
   ],
   steer: [
-    { t: 'The steering net is unlocked', x: 'Your AI passed the test. From now on a second network does the steering, and you can train it. Here is where its controls are.' },
-    { at: ['#netTitle', '#net'], t: "The AI's brain, live", x: 'Your AI has two networks, and the two buttons switch between them. The distance net turns four readings into one number: the moves left. The steering net looks at how that number changed over the last moves and scores each move; the best score is the AI pick. Gray lines have zero weight and brighter lines are stronger. Keys: 1 and 2.' },
-    { at: ['#steerRow'], t: 'Steering lessons', x: 'You train the steering net by judging its moves. Rewind to a turn and look at how the answer changed after the move made from it. If it dropped by more than half a move, press Reinforce. If not, press "Don\'t reinforce". The Steering guide in the menu explains why. Keys: F and J.' },
-    { menu: true, at: ['#m-credit'], t: 'Credit assignment', x: 'A new level: your AI hunts many short caverns, you mark its moves good or bad, and it learns to hand out the credit itself. It shows why a reward at the end of a hunt is hard to pin on the moves that earned it. Key: ;.' },
-    { menu: true, at: ['#m-guide'], t: 'Steering guide', x: 'Explains actor–critic, the way your two networks learn together, and every control that came with it. Read it before your first steering lessons. Key: 9.' },
-    { t: 'Next: the harder test', x: 'Read the Steering guide first. Then judge a few moves on every hunt. The harder test unlocks once your steering net drives at least 5% faster than the fixed rule.' },
+    { t: 'The steering net is unlocked', x: "Now you can teach a second network which way the AI should go." },
+    { at: ['#netTitle', '#net'], t: "The AI's brain, live", x: "Switch between the distance network and the steering network." },
+    { at: ['#steerRow'], t: 'Steering lessons', x: "Rewind and judge the move. If the predicted distance dropped by more than half a move, press Reinforce." },
+    { menu: true, at: ['#m-credit'], t: 'Credit assignment', x: "Mark good and bad moves, then teach the AI which moves helped earn a reward." },
+    { menu: true, at: ['#m-guide'], t: 'Steering guide', x: "Read how the distance and steering networks learn together." },
+    { t: 'Next: the harder test', x: "The harder test checks whether your steering network beats the fixed rule by 5%." },
   ],
   lab: [
-    { t: 'The mutation lab is unlocked', x: 'Your steering net beat the rule it replaced. Here is the last way to train.' },
-    { menu: true, at: ['#m-lab'], t: 'Mutation lab', x: 'A third way to train: it makes slightly changed copies of your AI, lets them all drive the same caverns as ghosts, and you keep the best. Start with big changes and shrink them as your AI improves. Key: 0.' },
+    { t: 'The mutation lab is unlocked', x: "The steering network beat the fixed rule. You can now try the mutation lab." },
+    { menu: true, at: ['#m-lab'], t: 'Mutation lab', x: "Race slightly different copies of your AI and keep the best one." },
   ],
 }[id]);
 const tourSeen = () => { if (!prog.tour || typeof prog.tour !== 'object') prog.tour = {}; return prog.tour; };
@@ -6542,12 +6578,66 @@ function boot() {
     refreshAll();
   });
   {      // the chart: click a turn to jump the sub back to it, or drag to draw the answers the AI should have given
-    const c = $('chart'); let d = null;
-    const at = ev => { const r = c.getBoundingClientRect(), x = ev.clientX - r.left - c.clientLeft, y = ev.clientY - r.top - c.clientTop; let best = 0, bd = 1e9; for (let i = 0; i < c._n; i++) { const q = Math.abs(c._x(i) - x); if (q < bd) { bd = q; best = i; } } return { k: best, v: clamp(Math.round(c._val(y)), 0, Math.min(60, c._top)), x, y }; };
-    const span = (a, b) => { const lo = a.k <= b.k ? a : b, hi = a.k <= b.k ? b : a; for (let k = lo.k; k <= hi.k; k++) S.targets[k] = hi.k === lo.k ? b.v : Math.round(lo.v + (hi.v - lo.v) * (k - lo.k) / (hi.k - lo.k)); };
-    c.addEventListener('pointerdown', ev => { if (!S || (ev.pointerType === 'mouse' && ev.button !== 0)) return; const p = at(ev); d = { id: ev.pointerId, first: p, last: p, drew: false, s: S }; try { c.setPointerCapture(ev.pointerId); } catch (err) {} ev.preventDefault(); });
+    const c = $('chart'), dialog = $('chartDlg');
+    let d = null;
+    // Move the real graph and its teaching feedback so both views use the same targets.
+    const chartArea = $('chartArea'), feedback = $('teachNote'), undoButton = $('undoBtn');
+    const placements = [chartArea, feedback, undoButton].map(node => [node, node.parentNode, node.nextSibling]);
+    $('chartExpand').addEventListener('click', () => {
+      if (!S || !teachingOpen() || dialog.open) return;
+      S.auto = false;
+      clearTimeout(autoTimer);
+      $('chartFullSize').appendChild(chartArea);
+      $('chartFeedback').appendChild(feedback);
+      $('chartActions').prepend(undoButton);
+      $('chartExpand').hidden = true;
+      $('chartDrawHelp').hidden = !lineOpen();
+      dialog.showModal();
+      refreshAll();
+    });
+    $('chartClose').addEventListener('click', () => dialog.close());
+    dialog.addEventListener('close', () => {
+      d = null;
+      c._hold = 0;
+      c._tip = null;
+      for (const [node, parent, sibling] of placements) parent.insertBefore(node, sibling);
+      $('chartExpand').hidden = false;
+      refreshAll();
+      $('chartExpand').focus();
+    });
+    dialog.addEventListener('keydown', e => {
+      if (e.altKey || e.ctrlKey || e.metaKey) return;
+      const button = { 3: 'lineTeach', 4: 'lineClear', z: 'undoBtn' }[e.key.toLowerCase()];
+      if (button && !$(button).disabled && !$(button).closest('[hidden]')) {
+        e.preventDefault();
+        $(button).click();
+      }
+    });
+    const roundTarget = value => dialog.open ? Math.round(value * 10) / 10 : Math.round(value);
+    const at = ev => {
+      const r = c.getBoundingClientRect();
+      const x = ev.clientX - r.left - c.clientLeft, y = ev.clientY - r.top - c.clientTop;
+      const step = c._x(1) - c._x(0);
+      const k = clamp(Math.round((x - c._x(0)) / step), 0, c._n - 1);
+      const v = clamp(roundTarget(c._val(y)), 0, Math.min(60, c._top));
+      return { k, v, x, y };
+    };
+    const span = (a, b) => {
+      const lo = a.k <= b.k ? a : b, hi = a.k <= b.k ? b : a;
+      for (let k = lo.k; k <= hi.k; k++) {
+        S.targets[k] = hi.k === lo.k ? b.v : roundTarget(lo.v + (hi.v - lo.v) * (k - lo.k) / (hi.k - lo.k));
+      }
+    };
+    c.addEventListener('pointerdown', ev => { if (!S || !c._n || d || (ev.pointerType === 'mouse' && ev.button !== 0)) return; const p = at(ev); d = { id: ev.pointerId, first: p, last: p, drew: false, s: S }; try { c.setPointerCapture(ev.pointerId); } catch (err) {} ev.preventDefault(); });
     c.addEventListener('pointermove', ev => {
-      if (!lineOpen() || !d || ev.pointerId !== d.id || d.s !== S) return; const p = at(ev);
+      if (!lineOpen() || !c._n) return;
+      if (!d && dialog.open && ev.pointerType === 'mouse') {
+        c._tip = at(ev);
+        drawChart();
+        return;
+      }
+      if (!d || ev.pointerId !== d.id || d.s !== S) return;
+      const p = at(ev);
       if (!d.drew) { if (Math.hypot(p.x - d.first.x, p.y - d.first.y) < 5) return; d.drew = true; d.base = Object.assign({}, S.targets); c._hold = c._top; }
       if (ev.shiftKey) { S.targets = Object.assign({}, d.base); span(d.first, p); }      // Shift: one straight line from where the drag began
       else { span(d.last, p); d.last = p; }
@@ -6561,6 +6651,9 @@ function boot() {
       refreshAll();
     };
     c.addEventListener('pointerup', drop); c.addEventListener('pointercancel', drop);
+    c.addEventListener('pointerleave', () => {
+      if (dialog.open && !d && c._tip) { c._tip = null; drawChart(); }
+    });
   }
   let armed = 0;
   $('resetBtn').addEventListener('click', () => {
@@ -6719,7 +6812,7 @@ function boot() {
   const KEYS = { w: 'up', arrowup: 'up', s: 'down', arrowdown: 'down', a: 'left', arrowleft: 'left', d: 'right', arrowright: 'right', ' ': 'straight', enter: 'straight' };
   window.addEventListener('keydown', e => {
     const tag = (e.target.tagName || '').toLowerCase();
-    if ($('loginDlg').classList.contains('open')) return;      // the login screen takes no game keys, and Esc does not close it
+    if ($('chartDlg').open || $('loginDlg').classList.contains('open')) return;
     if (tourAt >= 0) {      // during the tour the keyboard steps through it and never moves the sub
       if (e.key === 'Escape') tourEnd(); else if (e.key === 'ArrowRight') $('tourNext').click(); else if (e.key === 'ArrowLeft') $('tourBack').click();
       if (e.key !== 'Enter' && e.key !== ' ' && e.key !== 'Tab') e.preventDefault();
