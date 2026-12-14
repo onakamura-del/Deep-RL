@@ -2919,7 +2919,10 @@ window.__offline = null;
    Project URL: Supabase → Project Settings → Data API. Key: Project Settings → API Keys, the publishable (or legacy
    anon) key. Both are meant to be public. Never put the secret or service_role key here.
    While either is empty, the game runs exactly as before and Settings says cloud saves are not switched on. */
-window.DS_CLOUD_CONFIG = window.DS_CLOUD_CONFIG || { url: '', key: '' };
+window.DS_CLOUD_CONFIG = window.DS_CLOUD_CONFIG || {
+  url: 'https://tevorqehykzriljnfamk.supabase.co',
+  key: 'sb_publishable_8RsUmoYWp7nldqdP6xpOwQ_kKXjpS86'
+};
 /* ===== Cloud saves: load the Supabase library only when the game has been given a project, then start the module.
    The game listens for the "ds-cloud" event. Opened inside a preview frame, other hosts cannot be reached, so the
    game stays offline there. ===== */
