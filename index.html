@@ -1180,6 +1180,9 @@ body.onland #hud{background:rgba(3,15,19,.62);border-radius:8px;padding:6px 9px;
 #tour{position:fixed;inset:0;z-index:20}
 #tour[hidden]{display:none}
 #tourBlock{position:absolute;inset:0}
+#tour.practicing,#tour.practicing #tourBlock{pointer-events:none}
+#tour.practicing #tourCard{pointer-events:auto}
+#tourCard [hidden]{display:none!important}
 #tourSpot{position:absolute;border:2px solid var(--light);border-radius:14px;box-shadow:0 0 0 200vmax rgba(3,12,15,.76),0 0 22px rgba(255,226,122,.55);pointer-events:none}
 #tourShape{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;overflow:visible}
 #tourShape[hidden]{display:none}
@@ -5399,9 +5402,9 @@ function onWeights() {
 }
 
 // Slide the weights to new values. With `before` given, the panel first shows the correction travelling backward.
-function glideTo(next, before) {
+function glideTo(next, before, onDone) {
   if (before) { NET.back = { t0: performance.now(), dur: reduce ? 200 : 850, d: next.map((v, i) => v - before[i]) }; }
-  glideW = { from: myW.slice(), to: next, t0: performance.now() + (before && !reduce ? 450 : 0), dur: reduce ? 120 : 650 };
+  glideW = { from: myW.slice(), to: next, t0: performance.now() + (before && !reduce ? 450 : 0), dur: reduce ? 120 : 650, onDone };
   $('teachBtn').disabled = true; $('lineTeach').disabled = true; document.querySelectorAll('#dirBtns button').forEach(b => { b.disabled = true; });
 }
 function stepGlide(now) {
@@ -5409,7 +5412,14 @@ function stepGlide(now) {
   const u = clamp((now - glideW.t0) / glideW.dur, 0, 1), e = u * u * (3 - 2 * u);
   for (let i = 0; i < Core.NW; i++) myW[i] = glideW.from[i] + (glideW.to[i] - glideW.from[i]) * e;
   syncSliders();
-  if (u >= 1) { for (let i = 0; i < Core.NW; i++) myW[i] = glideW.to[i]; glideW = null; save(); syncSliders(); fireNet(S.hist[S.view].x, 0.6); refreshAll(); $('rdNow').classList.remove('flash'); void $('rdNow').offsetWidth; $('rdNow').classList.add('flash'); }
+  if (u >= 1) {
+    const { to, onDone } = glideW;
+    for (let i = 0; i < Core.NW; i++) myW[i] = to[i];
+    glideW = null;
+    save(); syncSliders(); fireNet(S.hist[S.view].x, 0.6); refreshAll();
+    $('rdNow').classList.remove('flash'); void $('rdNow').offsetWidth; $('rdNow').classList.add('flash');
+    onDone?.();
+  }
 }
 
 /* ---------- panel + HUD refresh ---------- */
@@ -6172,8 +6182,13 @@ function setView(k, anim) {
   $('teachVal').value = '';
   $('teachNote').textContent = '';
   fireNet(S.hist[k].x, 0.6);
-  if (anim && near) { busy = true; refreshAll(); glide(from, to, back, { turn: reduce ? 0.08 : 0.22, go: reduce ? 0.08 : 0.26 }, () => { busy = false; refreshAll(); }); }
-  else { snapTo(to); camQ.copy(sub.quaternion); refreshAll(); }
+  const finish = () => {
+    refreshAll();
+    if (back) tourAdvance('rewind');
+    tourAdvance('chart');
+  };
+  if (anim && near) { busy = true; refreshAll(); glide(from, to, back, { turn: reduce ? 0.08 : 0.22, go: reduce ? 0.08 : 0.26 }, () => { busy = false; finish(); }); }
+  else { snapTo(to); camQ.copy(sub.quaternion); finish(); }
 }
 const testedYet = () => !!(prog.lastTest || prog.times.test || unlocked);
 function showCard() {
@@ -7239,12 +7254,33 @@ const tourSteps = id => ({
 const tourSeen = () => { if (!prog.tour || typeof prog.tour !== 'object') prog.tour = {}; return prog.tour; };
 if (tourDone && !Object.keys(tourSeen()).length) for (const q of TOUR_PARTS) if (q.ready()) tourSeen()[q.id] = true;      // saves from before the tour came in parts: the old tour showed everything
 // Every part reached so far, for "Guided tour" in Settings; or just the parts reached but not yet shown.
-const tourList = onlyNew => { const parts = TOUR_PARTS.filter(q => q.ready() && (!onlyNew || !tourSeen()[q.id])); TOUR_IDS = parts.map(q => q.id); return parts.flatMap(q => tourSteps(q.id)); };
+const tourList = onlyNew => { const parts = TOUR_PARTS.filter(q => onlyNew ? q.id !== 'firstTeaching' && tourDue(q) : q.ready()); TOUR_IDS = parts.map(q => q.id); return parts.flatMap(q => tourSteps(q.id)); };
+const foodPracticeSteps = [
+  { action: 'teachZero', at: ['#keyT', '#teachBtn'], allow: '#teachVal,#teachBtn', t: 'Teach',
+    x: 'You found food. Enter 0 and press Teach, because there were zero moves left on this turn.' },
+  { action: 'rewind', at: ['#b-back'], allow: '#b-back', t: 'Rewind',
+    x: 'Press Back once to see what the AI predicted one move before you reached food.' },
+  { action: 'teachOne', at: ['#keyT', '#teachBtn'], allow: '#teachVal,#teachBtn', t: 'Teach the previous turn',
+    x: 'Compare the original and current guesses. Now enter 1 and press Teach. The food was one move away on this turn.' },
+  { action: 'undo', at: ['#undoBtn'], allow: '#undoBtn', t: 'Undo a lesson',
+    x: 'Press Undo to take back the lesson you just gave. Your first lesson stays in place.' },
+  { action: 'chart', at: ['#chartTitle', '#chart'], allow: '#chart,#b-now', t: 'Read the graph',
+    x: 'Orange dots show the original guesses. Blue dots show the updated guesses. Select a different turn on the graph, or press Now to return to the food.' },
+  { at: ['#netTitle', '#net'], t: "The AI's brain, live",
+    x: 'Four sense readings go in, and the network predicts the moves left. You can watch its links change as you teach.' }
+];
 let TOUR_IDS = [];
+let foodPractice = false;
+const tourAction = () => foodPractice ? TOUR[tourAt]?.action : undefined;
+function tourAdvance(action) {
+  if (tourAction() === action) tourShow(tourAt + 1);
+}
+const canPracticeAtFood = () => S?.found && last() > 0;
+const tourDue = q => q.ready() && !tourSeen()[q.id] && (q.id !== 'firstTeaching' || canPracticeAtFood());
 // Shows any part that is due, when nothing else is in the way.
 function tourCheck() {
   if (dead || tourAt >= 0 || !started || chal || busy || document.querySelector('.dlg.open')) return;
-  const due = TOUR_PARTS.find(q => q.ready() && !tourSeen()[q.id]); if (!due) return;
+  if (!TOUR_PARTS.some(tourDue)) return;
   tourStart(true);
 }
 
@@ -7416,14 +7452,35 @@ function tourShow(i) {
   tourAt = i; const step = TOUR[i];
   if (step.menu) openDlg('menuDlg'); else closeDlg('menuDlg');
   $('tourStep').textContent = `Step ${i + 1} of ${TOUR.length}`; $('tourTitle').textContent = step.t; $('tourText').textContent = step.x;
-  $('tourBack').disabled = i === 0; $('tourNext').textContent = i === TOUR.length - 1 ? 'Start hunting' : 'Next'; $('tourSkip').style.visibility = i === TOUR.length - 1 ? 'hidden' : 'visible';
+  $('tour').classList.toggle('practicing', !!tourAction());
+  $('tourBack').hidden = foodPractice;
+  $('tourBack').disabled = i === 0;
+  $('tourNext').hidden = !!tourAction();
+  $('tourNext').textContent = i === TOUR.length - 1 ? (foodPractice ? 'Done' : 'Start hunting') : 'Next';
+  $('tourSkip').style.visibility = i === TOUR.length - 1 ? 'hidden' : 'visible';
   const first = tourTargets(step)[0];
   if (first) first.scrollIntoView({ block: 'nearest' });
   tourKeyHints(step);
-  tourPlace(); $('tourNext').focus({ preventScroll: true });
+  tourPlace();
+  const focus = tourAction() ? document.querySelector(step.allow) : $('tourNext');
+  if (focus && !focus.disabled) focus.focus({ preventScroll: true });
 }
-function tourStart(onlyNew) { if (S) { S.auto = false; clearTimeout(autoTimer); } TOUR = tourList(!!onlyNew); if (!TOUR.length) return; document.body.classList.add('touring'); $('tour').hidden = false; tourShow(0); }
-function tourEnd() { tourAt = -1; tourDrawShapes(null); resetTourDock(); document.body.classList.remove('touring'); closeDlg('menuDlg'); $('tour').hidden = true; tourDone = true; for (const id of TOUR_IDS) tourSeen()[id] = true; save(); setTimeout(tourCheck, 400); }
+function tourStart(onlyNew) {
+  if (S) { S.auto = false; clearTimeout(autoTimer); }
+  foodPractice = !!onlyNew && TOUR_PARTS.find(tourDue)?.id === 'firstTeaching';
+  if (foodPractice) {
+    TOUR_IDS = ['firstTeaching'];
+    TOUR = foodPracticeSteps;
+    setView(last(), false);
+  } else {
+    TOUR = tourList(!!onlyNew);
+  }
+  if (!TOUR.length) return;
+  document.body.classList.add('touring');
+  $('tour').hidden = false;
+  tourShow(0);
+}
+function tourEnd() { tourAt = -1; foodPractice = false; $('tour').classList.remove('practicing'); tourDrawShapes(null); resetTourDock(); document.body.classList.remove('touring'); closeDlg('menuDlg'); $('tour').hidden = true; tourDone = true; for (const id of TOUR_IDS) tourSeen()[id] = true; save(); setTimeout(tourCheck, 400); }
 
 /* ---------- wiring ---------- */
 function boot() {
@@ -7641,7 +7698,7 @@ function boot() {
     };
     c.addEventListener('pointerdown', ev => { if (!S || !c._n || d || (ev.pointerType === 'mouse' && ev.button !== 0)) return; const p = at(ev); d = { id: ev.pointerId, first: p, last: p, drew: false, s: S }; try { c.setPointerCapture(ev.pointerId); } catch (err) {} ev.preventDefault(); });
     c.addEventListener('pointermove', ev => {
-      if (!lineOpen() || !c._n) return;
+      if (tourAction() === 'chart' || !lineOpen() || !c._n) return;
       if (!d && dialog.open && ev.pointerType === 'mouse') {
         c._tip = at(ev);
         drawChart();
@@ -7675,7 +7732,7 @@ function boot() {
   function undoTeach() { if (glideW || !undo.length) return; const u = undo.pop(); if (u.sess === S) S.hist.forEach((e, i) => { e.steered = i < u.judged.length ? u.judged[i] : 0; }); setSteer(u.s, u.base, u.lessons);      // only the lesson taken back loses its judged mark
     if (chal) { chal.used = u.used || 0; chal.touched = new Set(u.touched || []); chalShow(); }      // a lesson taken back goes back into the budget
     if (u.w.every((v, i) => v === myW[i])) { save(); syncSliders(); refreshAll(); } else glideTo(u.w, null);      // nothing to glide when only the steering net changed
-    $('undoBtn').disabled = !undo.length; $('teachNote').textContent = 'Went back to the AI from before.'; }
+    $('undoBtn').disabled = !undo.length; $('teachNote').textContent = 'Went back to the AI from before.'; tourAdvance('undo'); }
   const flash = (el, cls) => { el.classList.remove(cls); void el.offsetWidth; el.classList.add(cls); };
   // Lessons are counted: toward the achievements in ordinary play, against the budget in a challenge.
   function spend(n) { if (chal) { chal.used += n; chalShow(); } else { prog.lessons += n; award('teach1'); if (prog.lessons >= 25) award('teach25'); } }
@@ -7684,11 +7741,24 @@ function boot() {
     if (chal && chalLeft() < 1) { $('teachNote').textContent = 'The budget for this challenge is used up. Press Check to see how the AI does, or Undo to take a lesson back.'; return; }
     const want = parseFloat($('teachVal').value);
     if (!Number.isFinite(want) || want < 0 || want > 60) { $('teachNote').textContent = 'Type a number of moves from 0 to 60 first.'; flash($('teachVal'), 'shake'); $('teachVal').focus(); return; }
+    const action = tourAction();
+    const expected = action === 'teachZero' ? 0 : action === 'teachOne' ? 1 : null;
+    if (expected !== null && want !== expected) {
+      $('teachNote').textContent = `For this step, enter ${expected} and press Teach.`;
+      $('teachVal').focus();
+      $('teachVal').select();
+      return;
+    }
     const k = S.view, x = S.hist[k].x, cur = Core.forward(myW, x).y;
-    if (Math.abs(want - cur) < 0.15) { $('teachNote').textContent = `The AI already says about ${fm(want)} for turn ${k}.`; flash($('rdNow'), 'flash'); return; }
+    if (Math.abs(want - cur) < 0.15) {
+      $('teachNote').textContent = `The AI already says about ${fm(want)} for turn ${k}.`;
+      flash($('rdNow'), 'flash');
+      if (expected !== null) tourShow(tourAt + (action === 'teachOne' ? 2 : 1));
+      return;
+    }
     const rate = lessonRate(), next = Core.teach(myW, x, cur + rate * (want - cur)), got = Core.forward(next, x).y;
     pushUndo();
-    glideTo(next, myW.slice());
+    glideTo(next, myW.slice(), expected === null ? undefined : () => tourAdvance(action));
     spend(1);
     $('teachNote').textContent = Math.abs(got - cur) < 0.3 * rate * Math.abs(want - cur) ? `The AI cannot move turn ${k} any further: its connections are at their limits.` : `Turn ${k} moved from ${fm(cur)} to ${fm(got)}, a nudge toward ${fm(want)}. Other guesses may shift too.`;
     flash($('rdNow'), 'flash');
@@ -7775,8 +7845,19 @@ function boot() {
     closeDlg('introDlg');
     tourCheck();
   });
-  $('tourNext').addEventListener('click', () => { if (tourAt >= TOUR.length - 1) tourEnd(); else tourShow(tourAt + 1); });
-  $('tourBack').addEventListener('click', () => { if (tourAt > 0) tourShow(tourAt - 1); });
+  $('tourNext').addEventListener('click', () => {
+    if (tourAt < 0 || tourAction()) return;
+    if (tourAt >= TOUR.length - 1) tourEnd(); else tourShow(tourAt + 1);
+  });
+  $('tourBack').addEventListener('click', () => { if (!foodPractice && tourAt > 0) tourShow(tourAt - 1); });
+  function restrictFoodPractice(event) {
+    if (!tourAction() || event.target.closest('#tourCard') || event.target.closest(TOUR[tourAt].allow)) return;
+    event.preventDefault();
+    event.stopImmediatePropagation();
+  }
+  for (const type of ['pointerdown', 'click']) {
+    document.addEventListener(type, restrictFoodPractice, { capture: true, signal: ctl.signal });
+  }
   $('tourSkip').addEventListener('click', tourEnd);
   window.addEventListener('resize', () => {
     if (tourAt >= 0) { resetTourDock(); tourPlace(); }
@@ -7837,6 +7918,19 @@ function boot() {
     const tag = (e.target.tagName || '').toLowerCase();
     if (erasingProgress) { if (e.key === 'Escape') e.preventDefault(); return; }
     if ($('chartDlg').open || $('loginDlg').classList.contains('open')) return;
+    if (tourAction()) {
+      if (e.key === 'Escape') { e.preventDefault(); tourEnd(); return; }
+      if (/^(input|textarea|select)$/.test(tag) || e.ctrlKey || e.metaKey || e.altKey) return;
+      const action = tourAction(), key = keyAct(e.key.toLowerCase());
+      const button = action === 'rewind' && key === 'q' ? 'b-back'
+        : action === 'undo' && key === 'z' ? 'undoBtn'
+        : action === 'chart' && key === 'r' ? 'b-now' : null;
+      if (button) { e.preventDefault(); $(button).click(); }
+      else if ((action === 'teachZero' || action === 'teachOne') && key === 't') {
+        e.preventDefault(); $('teachVal').focus(); $('teachVal').select();
+      }
+      return;
+    }
     if (tourAt >= 0) {      // during the tour the keyboard steps through it and never moves the sub
       if (e.key === 'Escape') tourEnd(); else if (e.key === 'ArrowRight') $('tourNext').click(); else if (e.key === 'ArrowLeft') $('tourBack').click();
       if (e.key !== 'Enter' && e.key !== ' ' && e.key !== 'Tab') e.preventDefault();
