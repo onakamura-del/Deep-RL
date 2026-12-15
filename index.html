@@ -358,8 +358,6 @@ body.sl #weightsBox{display:flex!important}
 #noticeLane:has(> :not([hidden])){padding:6px max(8px,env(safe-area-inset-right)) max(6px,env(safe-area-inset-bottom))}
 @media(max-width:980px){#stage{grid-row:1}#noticeLane{grid-row:2}#panel{grid-row:3}}
 body.touring #noticeLane{visibility:hidden}
-body.touring{padding-top:var(--tour-dock,0px)}
-body.touring .dlg{top:var(--tour-dock,0px)}
 #noticeLane #banner,#noticeLane #toast,#noticeLane #chalBar{position:static;inset:auto;transform:none;animation:none;min-width:0;margin:0;max-width:min(46ch,100%);max-height:25dvh;overflow:auto;overflow-wrap:anywhere}
 #noticeLane #chalBar .row{flex-wrap:wrap;gap:5px}
 body.touring #tip{visibility:hidden}
@@ -1180,14 +1178,12 @@ body.onland #hud{background:rgba(3,15,19,.62);border-radius:8px;padding:6px 9px;
 #tour{position:fixed;inset:0;z-index:20}
 #tour[hidden]{display:none}
 #tourBlock{position:absolute;inset:0}
-#tourSpot{position:absolute;border:2px solid var(--light);border-radius:14px;box-shadow:0 0 0 200vmax rgba(3,12,15,.76),0 0 22px rgba(255,226,122,.55);pointer-events:none}
+#tourSpot{position:absolute;border:2px solid var(--light);border-radius:14px;box-shadow:0 0 22px rgba(255,226,122,.55);pointer-events:none}
 #tourShape{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;overflow:visible}
 #tourShape[hidden]{display:none}
 #tourRing{stroke:var(--light);filter:drop-shadow(0 0 6px rgba(255,226,122,.6))}
-#tourSpot.shape{display:none}
-#tourSpot.none{border-color:transparent;box-shadow:0 0 0 200vmax rgba(3,12,15,.76)}
-#tourCard{position:absolute;width:min(330px,calc(100% - 24px));background:var(--panel);border:1px solid var(--light);border-radius:10px;padding:13px 15px;box-shadow:0 8px 28px rgba(0,0,0,.5);transition:left .28s ease,top .28s ease}
-#tourCard{transition:none}
+#tourSpot[hidden]{display:none}
+#tourCard{position:absolute;width:min(330px,calc(100% - 24px));background:var(--panel);border:1px solid var(--light);border-radius:10px;padding:13px 15px;box-shadow:0 8px 28px rgba(0,0,0,.5);overflow:auto}
 #tourCard .tag{font:600 10.5px var(--display);letter-spacing:.09em;text-transform:uppercase;color:var(--muted)}
 #tourCard h3{font-size:17px;color:var(--light);margin:2px 0 6px}
 #tourCard p{margin:0 0 11px;font-size:13.5px;line-height:1.45}
@@ -1196,8 +1192,8 @@ body.onland #hud{background:rgba(3,15,19,.62);border-radius:8px;padding:6px 9px;
 </style>
 <div id="tour" hidden>
   <div id="tourBlock"></div>
-  <div id="tourSpot"></div>
-  <svg id="tourShape" aria-hidden="true" hidden><defs><mask id="tourDimMask"><rect width="100%" height="100%" fill="#fff"/><g id="tourDimHoles" fill="#000"/></mask><mask id="tourRingMask"><rect width="100%" height="100%" fill="#fff"/><g id="tourRingHoles" fill="#000"/></mask></defs><rect width="100%" height="100%" fill="#030c0f" fill-opacity=".76" mask="url(#tourDimMask)"/><g id="tourRing" fill="none" stroke-width="4" stroke-linejoin="round" mask="url(#tourRingMask)"/></svg>
+  <div id="tourSpot" hidden></div>
+  <svg id="tourShape" aria-hidden="true" hidden><defs><mask id="tourRingMask"><rect width="100%" height="100%" fill="#fff"/><g id="tourRingHoles" fill="#000"/></mask></defs><g id="tourRing" fill="none" stroke-width="4" stroke-linejoin="round" mask="url(#tourRingMask)"/></svg>
   <div id="tourCard" role="dialog" aria-labelledby="tourTitle" aria-live="polite">
     <div class="tag" id="tourStep"></div>
     <h3 id="tourTitle"></h3>
@@ -3435,6 +3431,7 @@ const J = (() => {
     food: 60, day: 1, minute: 0, health: 100, body: 'bilateral', blood: 'cold', temp: 4, acclim: 4,
     skills: {}, unl: {}, aw: Evo.INIT_A.slice(), al: [], rw: null, rl: 0, tw: null, rate: 1, curio: 0, off: {}, simOn: false,
     meant: 0, tried: 0, tips: {}, tipsOff: false, practiced: 0, spots: [], meals: [], hist: [], best: {},
+    cavernStarts: {}, cavernCompareShown: {},
   };
   const v = store.evo && typeof store.evo === 'object' ? store.evo : {};
   if (window.__evoLegacy && !store.evo) Object.assign(d, { mode: 'practice', body: 'bilateral', tipsOff: true });      // the older automatic checks play the training caverns with a bilateral body
@@ -3553,14 +3550,14 @@ function startJourney() {
   if (!J.pose) J.pose = Evo.chamberStart(0);
   if (!J.goal) { J.kind = 'new'; J.goal = Evo.homeFood(J.F - 1); }
   const L = Evo.huntLevel(J.F, J.pose, J.goal, 'Hunt ' + (J.hunt + 1));
-  const s = { kind: 'journey', idx: Math.min(Evo.chamberAt(J.pose.p), LEVELS.practice.length - 1), level: L, w: myW, hist: [], view: 0, found: false, auto: false, cap: 99999, chal: false, targets: {} };
+  const s = { kind: 'journey', idx: Math.min(Evo.chamberAt(J.pose.p), LEVELS.practice.length - 1), compareCavern: J.F <= 2 ? Math.max(0, J.F - 1) : -1, level: L, w: myW, hist: [], view: 0, found: false, auto: false, cap: 99999, chal: false, targets: {} };
   s.items = Evo.itemsFor(L, J.F, J.hunt); s.clock = { bias: (Math.random() - 0.5) * 2 * Evo.fx.clockErr(lvl('clock')), commit: null, sad: 0 };
   s.hunt = J.hunt; s.t0 = { day: J.day, minute: J.minute };
   pushState(s, { p: J.pose.p.slice(), f: J.pose.f.slice(), u: J.pose.u.slice() }, null);
   // Save the first-turn forecast for the first two caverns. The meal card
   // compares it with the taught network using the exact same sensory input.
-  const cavern = Evo.chamberAt(J.pose.p);
-  if (cavern < 2 && !(J.cavernStarts && J.cavernStarts[cavern])) {
+  const cavern = s.compareCavern;
+  if (cavern >= 0 && cavern < 2 && !(J.cavernStarts && J.cavernStarts[cavern])) {
     J.cavernStarts ||= {};
     J.cavernStarts[cavern] = { x: s.hist[0].x.slice(), before: s.hist[0].said };
   }
@@ -4167,11 +4164,11 @@ function journeyCard() {
   bits.push(J.hunt === 1
     ? 'You found food. The right answer here is 0 moves left. Type 0 and press Teach. Then press Back to teach an earlier turn.'
     : 'Rewind to teach this hunt, or press Keep hunting.');
-  const cavern = S.idx;
-  if (cavern < 2 && J.cavernStarts && J.cavernStarts[cavern] && !(J.cavernCompareShown && J.cavernCompareShown[cavern])) {
+  const cavern = S.compareCavern;
+  if (cavern >= 0 && cavern < 2 && J.cavernStarts && J.cavernStarts[cavern] && !(J.cavernCompareShown && J.cavernCompareShown[cavern])) {
     const mark = J.cavernStarts[cavern], after = Core.forward(myW, mark.x).y;
     bits.push(`Cavern ${cavern + 1} comparison: on the first turn, the AI originally guessed ${Math.round(mark.before)} moves and now guesses ${Math.round(after)}. The food was ${last()} moves away.`);
-    J.cavernCompareShown ||= {}; J.cavernCompareShown[cavern] = true;
+    J.cavernCompareShown ||= {}; J.cavernCompareShown[cavern] = true; save();
   }
   if (S.stuckAssist) bits.push('After 60 moves without getting closer, salinity noise was silenced and the food glow was brightened to help reveal the route.');
   if (r.opened !== null) bits.push(`${Evo.layout().ch[r.opened].name} is open.`);
@@ -7283,7 +7280,7 @@ function tourCheck() {
 
 let tourAt = -1;
 // Pick the nearest position that fits inside the viewport and clears the visible controls.
-function calloutPosition(target, obstacles, width, height, vw, vh) {
+function calloutPosition(target, obstacles, width, height, vw, vh, allowOverlap = false) {
   const edge = 8, gap = 9;
   if (width > vw - edge * 2 || height > vh - edge * 2) return null;
   const overlaps = (x, y, r) => x < r.r + gap && x + width > r.l - gap && y < r.b + gap && y + height > r.t - gap;
@@ -7293,15 +7290,19 @@ function calloutPosition(target, obstacles, width, height, vw, vh) {
     xs.push(r.l - width - gap, r.r + gap);
     ys.push(r.t - height - gap, r.b + gap);
   }
+  const coveredArea = (x, y, r) => Math.max(0, Math.min(x + width, r.r + gap) - Math.max(x, r.l - gap))
+    * Math.max(0, Math.min(y + height, r.b + gap) - Math.max(y, r.t - gap));
   let best = null;
   for (const left of xs) for (const top of ys) {
     const x = clamp(left, edge, vw - width - edge), y = clamp(top, edge, vh - height - edge);
-    if ([target, ...obstacles].some(r => overlaps(x, y, r))) continue;
+    if (overlaps(x, y, target)) continue;
+    if (!allowOverlap && obstacles.some(r => overlaps(x, y, r))) continue;
     const dist = Math.hypot(Math.max(target.l - x - width, x - target.r, 0),
       Math.max(target.t - y - height, y - target.b, 0));
     const score = dist + Math.hypot(x + width / 2 - (target.l + target.r) / 2,
       y + height / 2 - (target.t + target.b) / 2) * 0.2;
-    if (!best || score < best.score) best = { x, y, score };
+    const covered = allowOverlap ? obstacles.reduce((total, r) => total + coveredArea(x, y, r), 0) : 0;
+    if (!best || covered < best.covered || (covered === best.covered && score < best.score)) best = { x, y, score, covered };
   }
   return best;
 }
@@ -7382,7 +7383,6 @@ function tourDrawShapes(shapes) {
     for (const [k, v] of Object.entries({ x: q.x + inset, y: q.y + inset, width: Math.max(0, q.w - inset * 2), height: Math.max(0, q.h - inset * 2), rx: Math.max(0, q.r - inset) })) e.setAttribute(k, v);
     return e;
   });
-  $('tourDimHoles').replaceChildren(...make(0));
   $('tourRingHoles').replaceChildren(...make(1));      // the line covers the button's own 1px border and the 2px just outside it
   $('tourRing').replaceChildren(...make(0));
 }
@@ -7392,39 +7392,29 @@ function tourPlace() {
   const step = TOUR[tourAt], spot = $('tourSpot'), card = $('tourCard');
   const vw = document.documentElement.clientWidth, vh = window.innerHeight;
   const elements = tourTargets(step);
-  const bodyStyle = document.body.style;
-  const docked = !!bodyStyle.getPropertyValue('--tour-dock');
-  let r = tourTargetBounds(elements, vw, vh);
+  const r = tourTargetBounds(elements, vw, vh);
+  card.style.maxHeight = '';
   const obstacles = tourTargets({ at: ['#decision', '#hud', '#rewindGroup', '#padGroup', '#viewGroup', '#handsOff', '#menu', ...(step.low ? [] : ['#foundCard']),
     '#panel', '#menuDlg.open .card', '#mapBox', '#chalBar'] })
     .map(el => tourTargetBounds([el], vw, vh, 0)).filter(Boolean);
   const center = { l: vw / 2, t: 8 - 9, r: vw / 2, b: 8 - 9 };
-  let at = !docked && (!elements.length || r)
-    ? calloutPosition(r || center, obstacles, card.offsetWidth, card.offsetHeight, vw, vh) : null;
+  const anchor = r || center;
+  const position = allowOverlap => calloutPosition(anchor, obstacles, card.offsetWidth, card.offsetHeight, vw, vh, allowOverlap);
+  let at = position(false);
   if (!at) {
-    // Tight layouts get a reserved row so the tooltip cannot conceal the highlighted control.
-    card.style.maxHeight = Math.max(70, Math.floor(vh * 0.48)) + 'px';
-    bodyStyle.setProperty('--tour-dock', Math.min(vh - 12, card.offsetHeight + 16) + 'px');
-    if ((!docked || !r) && elements.length) elements[0].scrollIntoView({ block: 'center' });
-    r = tourTargetBounds(elements, vw, vh);
-    const dockHeight = parseFloat(bodyStyle.getPropertyValue('--tour-dock'));
-    if (r) { r.t = Math.max(dockHeight, r.t); if (r.t >= r.b) r = null; }
-    at = { x: r ? clamp(r.l, 8, Math.max(8, vw - card.offsetWidth - 8)) : Math.max(8, (vw - card.offsetWidth) / 2), y: 8 };
+    // When space is tight, keep the highlighted control clear and cover as little of the rest as possible.
+    card.style.maxHeight = Math.max(0, Math.floor(vh * 0.48)) + 'px';
+    at = position(true) || { x: Math.max(8, (vw - card.offsetWidth) / 2), y: 8 };
   }
   const shapes = r ? tourButtonShapes(tourTargets(step)) : null;
   tourDrawShapes(shapes);
-  spot.className = shapes ? 'shape' : r ? '' : 'none';
+  spot.hidden = !!shapes || !r;
   spot.style.left = (r?.l ?? vw / 2) + 'px';
   spot.style.top = (r?.t ?? vh / 2) + 'px';
   spot.style.width = (r ? r.r - r.l : 0) + 'px';
   spot.style.height = (r ? r.b - r.t : 0) + 'px';
   card.style.left = at.x + 'px';
   card.style.top = at.y + 'px';
-}
-
-function resetTourDock() {
-  document.body.style.removeProperty('--tour-dock');
-  $('tourCard').style.maxHeight = '';
 }
 
 function tourKeyHints(step) {
@@ -7445,7 +7435,6 @@ function tourKeyHints(step) {
   }));
 }
 function tourShow(i) {
-  resetTourDock();
   tourAt = i; const step = TOUR[i];
   if (step.menu) openDlg('menuDlg'); else closeDlg('menuDlg');
   $('tourStep').textContent = `Step ${i + 1} of ${TOUR.length}`; $('tourTitle').textContent = step.t; $('tourText').textContent = step.x;
@@ -7456,7 +7445,7 @@ function tourShow(i) {
   tourPlace(); $('tourNext').focus({ preventScroll: true });
 }
 function tourStart(onlyNew) { if (S) { S.auto = false; clearTimeout(autoTimer); } TOUR = tourList(!!onlyNew); if (!TOUR.length) return; document.body.classList.add('touring'); $('tour').hidden = false; tourShow(0); }
-function tourEnd() { tourAt = -1; tourDrawShapes(null); resetTourDock(); document.body.classList.remove('touring'); closeDlg('menuDlg'); $('tour').hidden = true; tourDone = true; for (const id of TOUR_IDS) tourSeen()[id] = true; save(); setTimeout(tourCheck, 400); }
+function tourEnd() { tourAt = -1; tourDrawShapes(null); document.body.classList.remove('touring'); closeDlg('menuDlg'); $('tour').hidden = true; tourDone = true; for (const id of TOUR_IDS) tourSeen()[id] = true; save(); setTimeout(tourCheck, 400); }
 
 /* ---------- wiring ---------- */
 function boot() {
@@ -7812,7 +7801,7 @@ function boot() {
   $('tourBack').addEventListener('click', () => { if (tourAt > 0) tourShow(tourAt - 1); });
   $('tourSkip').addEventListener('click', tourEnd);
   window.addEventListener('resize', () => {
-    if (tourAt >= 0) { resetTourDock(); tourPlace(); }
+    if (tourAt >= 0) tourPlace();
   }, { signal: ctl.signal });
   $('botName').addEventListener('keydown', e => { if (e.key === 'Enter') $('startBtn').click(); });
   $('m-help').addEventListener('click', () => openDlg('helpDlg'));
@@ -7972,7 +7961,6 @@ const mirrors = ['https://cdn.jsdelivr.net/npm/three@0.128.0/build/three.min.js'
 })();
 return function stop() {
   dead = true; clearTimeout(autoTimer); race = null; labRun = null; RV.anim = null; ctl.abort(); document.body.classList.remove('chal', 'sl'); document.body.classList.remove('adv', 'onland', 'touring');
-  document.body.style.removeProperty('--tour-dock');
   try { renderer.dispose(); renderer.forceContextLoss(); } catch (e) { /* 3D never started */ }
 };
 })(); };
