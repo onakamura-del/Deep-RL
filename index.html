@@ -1180,9 +1180,6 @@ body.onland #hud{background:rgba(3,15,19,.62);border-radius:8px;padding:6px 9px;
 #tour{position:fixed;inset:0;z-index:20}
 #tour[hidden]{display:none}
 #tourBlock{position:absolute;inset:0}
-#tour.practicing,#tour.practicing #tourBlock{pointer-events:none}
-#tour.practicing #tourCard{pointer-events:auto}
-#tourCard [hidden]{display:none!important}
 #tourSpot{position:absolute;border:2px solid var(--light);border-radius:14px;box-shadow:0 0 0 200vmax rgba(3,12,15,.76),0 0 22px rgba(255,226,122,.55);pointer-events:none}
 #tourShape{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;overflow:visible}
 #tourShape[hidden]{display:none}
@@ -3560,6 +3557,15 @@ function startJourney() {
   s.items = Evo.itemsFor(L, J.F, J.hunt); s.clock = { bias: (Math.random() - 0.5) * 2 * Evo.fx.clockErr(lvl('clock')), commit: null, sad: 0 };
   s.hunt = J.hunt; s.t0 = { day: J.day, minute: J.minute };
   pushState(s, { p: J.pose.p.slice(), f: J.pose.f.slice(), u: J.pose.u.slice() }, null);
+  // Save the first-turn forecast for the first two caverns. The meal card
+  // compares it with the taught network using the exact same sensory input.
+  const cavern = Evo.chamberAt(J.pose.p);
+  if (cavern < 2 && !(J.cavernStarts && J.cavernStarts[cavern])) {
+    J.cavernStarts ||= {};
+    J.cavernStarts[cavern] = { x: s.hist[0].x.slice(), before: s.hist[0].said };
+  }
+  s.bestSteps = L.steps(s.hist[0].pose.p, s.hist[0].pose.got) || 0;
+  s.noProgress = 0; s.stuckAssist = false;
   practiceS = s; save(); mapReset(); enter(s); setTimeout(tourCheck, 700);
 }
 // food has been eaten: the meal, and what opens up
@@ -4161,6 +4167,13 @@ function journeyCard() {
   bits.push(J.hunt === 1
     ? 'You found food. The right answer here is 0 moves left. Type 0 and press Teach. Then press Back to teach an earlier turn.'
     : 'Rewind to teach this hunt, or press Keep hunting.');
+  const cavern = S.idx;
+  if (cavern < 2 && J.cavernStarts && J.cavernStarts[cavern] && !(J.cavernCompareShown && J.cavernCompareShown[cavern])) {
+    const mark = J.cavernStarts[cavern], after = Core.forward(myW, mark.x).y;
+    bits.push(`Cavern ${cavern + 1} comparison: on the first turn, the AI originally guessed ${Math.round(mark.before)} moves and now guesses ${Math.round(after)}. The food was ${last()} moves away.`);
+    J.cavernCompareShown ||= {}; J.cavernCompareShown[cavern] = true;
+  }
+  if (S.stuckAssist) bits.push('After 60 moves without getting closer, salinity noise was silenced and the food glow was brightened to help reveal the route.');
   if (r.opened !== null) bits.push(`${Evo.layout().ch[r.opened].name} is open.`);
   $('foundTitle').textContent = `Food found in ${last()} ${last() === 1 ? 'move' : 'moves'}`;
   $('foundText').textContent = bits.join(' ');
@@ -4596,6 +4609,10 @@ function evo2Boot() {
 
 /* ---------- tips for the late-game brain ---------- */
 TIPS.push(
+  { id: 'feature-drive', ready: () => reachedCount() >= 2, t: 'Let the AI drive', x: 'Use this to see whether the lessons you gave it help on a fresh hunt. It starts by exploiting what it already predicts.' },
+  { id: 'feature-speed', ready: () => reachedCount() >= 3, t: 'Drive speed', x: 'Speed helps you watch repeated AI decisions faster. Slow it down when you want to study a turn.' },
+  { id: 'feature-explore', ready: () => reachedCount() >= 6, t: 'Exploration', x: 'Exploration adds occasional random turns. It can break a loop, but may also move away from food.' },
+  { id: 'feature-curiosity', ready: () => reachedCount() >= 8, t: 'Curiosity', x: 'Curiosity helps the AI consider new places while it drives, which can help when its usual route stops improving.' },
   { id: 'predict', ready: () => false, t: 'Surprise', x: "The senses differed from the AI’s prediction. The animal paused to take stock." },
   { id: 'memory', ready: () => S && S.kind === 'journey' && J.hunt >= 3 && J.stm.length >= 3, t: 'Two logbooks', x: "Sleep moves recent experiences into long-term memory. Open Memory to see both logbooks." },
   { id: 'sleep', ready: () => S && S.kind === 'journey' && J.imb >= 0.45, t: 'The balance meter', x: "Brain balance drops as the animal stays awake. Sleep restores it." },
@@ -4667,6 +4684,7 @@ function pushState(s, pose, move, explored) {
   const before = s.hist.length ? s.hist[s.hist.length - 1].pose.got || 0 : 0;
   pose = s.level.arrive(Object.assign({ got: before }, pose));      // in a cavern with several beacons, the ones reached so far travel with the sub
   const x = s.level.signals(pose.p, s.hist.length, pose.got);      // what the sub senses on this turn, noise included
+  if (s.stuckAssist && s.kind === 'journey') x[3] = 0; // temporarily remove the salinity-noise input
   const e = { pose, x, move, said: Core.forward(s.w, x).y };       // "said" is locked in from here on
   if (explored) e.explored = true;      // the AI was exploring: this move was picked at random, not by the AI
   if (s.level.count > 1 && pose.got !== before) e.lit = true;      // a beacon was reached on this move
@@ -5147,7 +5165,8 @@ function frame(now) {
   // beacon glow shows only with a clear line; water looks warmer near it
   const x = S.hist[S.view].x, pulse = 0.65 + 0.35 * Math.sin(now * 0.005);
   beacon.rotation.y = Math.sin(now * 0.0009) * 0.6; if (beacon.userData.segs) beacon.userData.segs.forEach((m, i) => { m.rotation.z = Math.sin(now * 0.004 + i) * 0.08; }); for (const b of extraB) b.rotation.y = Math.sin(now * 0.0009 + 2) * 0.6;
-  glow.material.opacity = clamp(x[1] * 1.6, 0, 1) * 0.4 * pulse; bLight.intensity = 0.35 + 0.3 * pulse;
+  const assistGlow = S && S.kind === 'journey' && S.stuckAssist;
+  glow.material.opacity = clamp(x[1] * 1.6, 0, 1) * (assistGlow ? 0.58 : 0.4) * pulse; bLight.intensity = (assistGlow ? 0.48 : 0.35) + (assistGlow ? 0.38 : 0.3) * pulse;
   const seen = clamp((6.5 - camera.position.distanceTo(beacon.position)) / 3, 0, 1);      // the murk swallows the beacon itself beyond a few cells
   bCore.opacity = seen; bBase.opacity = seen; bCore.emissiveIntensity = 0.35 + 0.3 * pulse; beacon.traverse(o => { if (o.isMesh && o.material !== bCore && o.material !== bBase) o.material.opacity = seen; });
   if (S.level.count > 1) {      // several beacons: each fades with distance on its own, and a reached one goes dark
@@ -5402,9 +5421,9 @@ function onWeights() {
 }
 
 // Slide the weights to new values. With `before` given, the panel first shows the correction travelling backward.
-function glideTo(next, before, onDone) {
+function glideTo(next, before) {
   if (before) { NET.back = { t0: performance.now(), dur: reduce ? 200 : 850, d: next.map((v, i) => v - before[i]) }; }
-  glideW = { from: myW.slice(), to: next, t0: performance.now() + (before && !reduce ? 450 : 0), dur: reduce ? 120 : 650, onDone };
+  glideW = { from: myW.slice(), to: next, t0: performance.now() + (before && !reduce ? 450 : 0), dur: reduce ? 120 : 650 };
   $('teachBtn').disabled = true; $('lineTeach').disabled = true; document.querySelectorAll('#dirBtns button').forEach(b => { b.disabled = true; });
 }
 function stepGlide(now) {
@@ -5412,14 +5431,7 @@ function stepGlide(now) {
   const u = clamp((now - glideW.t0) / glideW.dur, 0, 1), e = u * u * (3 - 2 * u);
   for (let i = 0; i < Core.NW; i++) myW[i] = glideW.from[i] + (glideW.to[i] - glideW.from[i]) * e;
   syncSliders();
-  if (u >= 1) {
-    const { to, onDone } = glideW;
-    for (let i = 0; i < Core.NW; i++) myW[i] = to[i];
-    glideW = null;
-    save(); syncSliders(); fireNet(S.hist[S.view].x, 0.6); refreshAll();
-    $('rdNow').classList.remove('flash'); void $('rdNow').offsetWidth; $('rdNow').classList.add('flash');
-    onDone?.();
-  }
+  if (u >= 1) { for (let i = 0; i < Core.NW; i++) myW[i] = glideW.to[i]; glideW = null; save(); syncSliders(); fireNet(S.hist[S.view].x, 0.6); refreshAll(); $('rdNow').classList.remove('flash'); void $('rdNow').offsetWidth; $('rdNow').classList.add('flash'); }
 }
 
 /* ---------- panel + HUD refresh ---------- */
@@ -6108,6 +6120,17 @@ function doMove(m, explored) {
   m = evBodyMove(m);
   const from = S.hist[last()].pose, to = Core.applyMove(from, m);
   pushState(S, to, m, explored); NETS.show = null;
+  if (S.kind === 'journey' && !S.stuckAssist) {
+    const here = S.level.steps(S.hist[last()].pose.p, S.hist[last()].pose.got) || 0;
+    if (here < (S.bestSteps ?? Infinity)) { S.bestSteps = here; S.noProgress = 0; }
+    else S.noProgress = (S.noProgress || 0) + 1;
+    if (S.noProgress >= 60) {
+      S.stuckAssist = true;
+      const e = S.hist[last()]; e.x[3] = 0; e.said = Core.forward(S.w, e.x).y;
+      const st = steerAt(S, last()); e.pick = st.f.move; e.shares = st.f.p; evOnPush(S, e);
+      toast('A little guidance', 'After 60 moves without getting closer, salinity noise is off and the food glow is brighter.');
+    }
+  }
   predictStep(S.hist[last()], S.hist[last() - 1]);      // the prediction net: was this what it expected? A surprise slows the animal down
   evAfterMove(S.hist[last()], S.hist[last() - 1]); evAfterMove2(S.hist[last()], S.hist[last() - 1]); healStep(); if (evNeedsBuild()) { buildWorld(S.level); evBuild(S.level); }
   const sp = (S.auto ? driveSpeed() : 1) * speed() / moveSlow(), tt = T_TURN / sp, tg = T_GO / sp;
@@ -6182,13 +6205,8 @@ function setView(k, anim) {
   $('teachVal').value = '';
   $('teachNote').textContent = '';
   fireNet(S.hist[k].x, 0.6);
-  const finish = () => {
-    refreshAll();
-    if (back) tourAdvance('rewind');
-    tourAdvance('chart');
-  };
-  if (anim && near) { busy = true; refreshAll(); glide(from, to, back, { turn: reduce ? 0.08 : 0.22, go: reduce ? 0.08 : 0.26 }, () => { busy = false; finish(); }); }
-  else { snapTo(to); camQ.copy(sub.quaternion); finish(); }
+  if (anim && near) { busy = true; refreshAll(); glide(from, to, back, { turn: reduce ? 0.08 : 0.22, go: reduce ? 0.08 : 0.26 }, () => { busy = false; refreshAll(); }); }
+  else { snapTo(to); camQ.copy(sub.quaternion); refreshAll(); }
 }
 const testedYet = () => !!(prog.lastTest || prog.times.test || unlocked);
 function showCard() {
@@ -7254,33 +7272,12 @@ const tourSteps = id => ({
 const tourSeen = () => { if (!prog.tour || typeof prog.tour !== 'object') prog.tour = {}; return prog.tour; };
 if (tourDone && !Object.keys(tourSeen()).length) for (const q of TOUR_PARTS) if (q.ready()) tourSeen()[q.id] = true;      // saves from before the tour came in parts: the old tour showed everything
 // Every part reached so far, for "Guided tour" in Settings; or just the parts reached but not yet shown.
-const tourList = onlyNew => { const parts = TOUR_PARTS.filter(q => onlyNew ? q.id !== 'firstTeaching' && tourDue(q) : q.ready()); TOUR_IDS = parts.map(q => q.id); return parts.flatMap(q => tourSteps(q.id)); };
-const foodPracticeSteps = [
-  { action: 'teachZero', at: ['#keyT', '#teachBtn'], allow: '#teachVal,#teachBtn', t: 'Teach',
-    x: 'You found food. Enter 0 and press Teach, because there were zero moves left on this turn.' },
-  { action: 'rewind', at: ['#b-back'], allow: '#b-back', t: 'Rewind',
-    x: 'Press Back once to see what the AI predicted one move before you reached food.' },
-  { action: 'teachOne', at: ['#keyT', '#teachBtn'], allow: '#teachVal,#teachBtn', t: 'Teach the previous turn',
-    x: 'Compare the original and current guesses. Now enter 1 and press Teach. The food was one move away on this turn.' },
-  { action: 'undo', at: ['#undoBtn'], allow: '#undoBtn', t: 'Undo a lesson',
-    x: 'Press Undo to take back the lesson you just gave. Your first lesson stays in place.' },
-  { action: 'chart', at: ['#chartTitle', '#chart'], allow: '#chart,#b-now', t: 'Read the graph',
-    x: 'Orange dots show the original guesses. Blue dots show the updated guesses. Select a different turn on the graph, or press Now to return to the food.' },
-  { at: ['#netTitle', '#net'], t: "The AI's brain, live",
-    x: 'Four sense readings go in, and the network predicts the moves left. You can watch its links change as you teach.' }
-];
+const tourList = onlyNew => { const parts = TOUR_PARTS.filter(q => q.ready() && (!onlyNew || !tourSeen()[q.id])); TOUR_IDS = parts.map(q => q.id); return parts.flatMap(q => tourSteps(q.id)); };
 let TOUR_IDS = [];
-let foodPractice = false;
-const tourAction = () => foodPractice ? TOUR[tourAt]?.action : undefined;
-function tourAdvance(action) {
-  if (tourAction() === action) tourShow(tourAt + 1);
-}
-const canPracticeAtFood = () => S?.found && last() > 0;
-const tourDue = q => q.ready() && !tourSeen()[q.id] && (q.id !== 'firstTeaching' || canPracticeAtFood());
 // Shows any part that is due, when nothing else is in the way.
 function tourCheck() {
   if (dead || tourAt >= 0 || !started || chal || busy || document.querySelector('.dlg.open')) return;
-  if (!TOUR_PARTS.some(tourDue)) return;
+  const due = TOUR_PARTS.find(q => q.ready() && !tourSeen()[q.id]); if (!due) return;
   tourStart(true);
 }
 
@@ -7452,35 +7449,14 @@ function tourShow(i) {
   tourAt = i; const step = TOUR[i];
   if (step.menu) openDlg('menuDlg'); else closeDlg('menuDlg');
   $('tourStep').textContent = `Step ${i + 1} of ${TOUR.length}`; $('tourTitle').textContent = step.t; $('tourText').textContent = step.x;
-  $('tour').classList.toggle('practicing', !!tourAction());
-  $('tourBack').hidden = foodPractice;
-  $('tourBack').disabled = i === 0;
-  $('tourNext').hidden = !!tourAction();
-  $('tourNext').textContent = i === TOUR.length - 1 ? (foodPractice ? 'Done' : 'Start hunting') : 'Next';
-  $('tourSkip').style.visibility = i === TOUR.length - 1 ? 'hidden' : 'visible';
+  $('tourBack').disabled = i === 0; $('tourNext').textContent = i === TOUR.length - 1 ? 'Start hunting' : 'Next'; $('tourSkip').style.visibility = i === TOUR.length - 1 ? 'hidden' : 'visible';
   const first = tourTargets(step)[0];
   if (first) first.scrollIntoView({ block: 'nearest' });
   tourKeyHints(step);
-  tourPlace();
-  const focus = tourAction() ? document.querySelector(step.allow) : $('tourNext');
-  if (focus && !focus.disabled) focus.focus({ preventScroll: true });
+  tourPlace(); $('tourNext').focus({ preventScroll: true });
 }
-function tourStart(onlyNew) {
-  if (S) { S.auto = false; clearTimeout(autoTimer); }
-  foodPractice = !!onlyNew && TOUR_PARTS.find(tourDue)?.id === 'firstTeaching';
-  if (foodPractice) {
-    TOUR_IDS = ['firstTeaching'];
-    TOUR = foodPracticeSteps;
-    setView(last(), false);
-  } else {
-    TOUR = tourList(!!onlyNew);
-  }
-  if (!TOUR.length) return;
-  document.body.classList.add('touring');
-  $('tour').hidden = false;
-  tourShow(0);
-}
-function tourEnd() { tourAt = -1; foodPractice = false; $('tour').classList.remove('practicing'); tourDrawShapes(null); resetTourDock(); document.body.classList.remove('touring'); closeDlg('menuDlg'); $('tour').hidden = true; tourDone = true; for (const id of TOUR_IDS) tourSeen()[id] = true; save(); setTimeout(tourCheck, 400); }
+function tourStart(onlyNew) { if (S) { S.auto = false; clearTimeout(autoTimer); } TOUR = tourList(!!onlyNew); if (!TOUR.length) return; document.body.classList.add('touring'); $('tour').hidden = false; tourShow(0); }
+function tourEnd() { tourAt = -1; tourDrawShapes(null); resetTourDock(); document.body.classList.remove('touring'); closeDlg('menuDlg'); $('tour').hidden = true; tourDone = true; for (const id of TOUR_IDS) tourSeen()[id] = true; save(); setTimeout(tourCheck, 400); }
 
 /* ---------- wiring ---------- */
 function boot() {
@@ -7698,7 +7674,7 @@ function boot() {
     };
     c.addEventListener('pointerdown', ev => { if (!S || !c._n || d || (ev.pointerType === 'mouse' && ev.button !== 0)) return; const p = at(ev); d = { id: ev.pointerId, first: p, last: p, drew: false, s: S }; try { c.setPointerCapture(ev.pointerId); } catch (err) {} ev.preventDefault(); });
     c.addEventListener('pointermove', ev => {
-      if (tourAction() === 'chart' || !lineOpen() || !c._n) return;
+      if (!lineOpen() || !c._n) return;
       if (!d && dialog.open && ev.pointerType === 'mouse') {
         c._tip = at(ev);
         drawChart();
@@ -7732,7 +7708,7 @@ function boot() {
   function undoTeach() { if (glideW || !undo.length) return; const u = undo.pop(); if (u.sess === S) S.hist.forEach((e, i) => { e.steered = i < u.judged.length ? u.judged[i] : 0; }); setSteer(u.s, u.base, u.lessons);      // only the lesson taken back loses its judged mark
     if (chal) { chal.used = u.used || 0; chal.touched = new Set(u.touched || []); chalShow(); }      // a lesson taken back goes back into the budget
     if (u.w.every((v, i) => v === myW[i])) { save(); syncSliders(); refreshAll(); } else glideTo(u.w, null);      // nothing to glide when only the steering net changed
-    $('undoBtn').disabled = !undo.length; $('teachNote').textContent = 'Went back to the AI from before.'; tourAdvance('undo'); }
+    $('undoBtn').disabled = !undo.length; $('teachNote').textContent = 'Went back to the AI from before.'; }
   const flash = (el, cls) => { el.classList.remove(cls); void el.offsetWidth; el.classList.add(cls); };
   // Lessons are counted: toward the achievements in ordinary play, against the budget in a challenge.
   function spend(n) { if (chal) { chal.used += n; chalShow(); } else { prog.lessons += n; award('teach1'); if (prog.lessons >= 25) award('teach25'); } }
@@ -7741,24 +7717,11 @@ function boot() {
     if (chal && chalLeft() < 1) { $('teachNote').textContent = 'The budget for this challenge is used up. Press Check to see how the AI does, or Undo to take a lesson back.'; return; }
     const want = parseFloat($('teachVal').value);
     if (!Number.isFinite(want) || want < 0 || want > 60) { $('teachNote').textContent = 'Type a number of moves from 0 to 60 first.'; flash($('teachVal'), 'shake'); $('teachVal').focus(); return; }
-    const action = tourAction();
-    const expected = action === 'teachZero' ? 0 : action === 'teachOne' ? 1 : null;
-    if (expected !== null && want !== expected) {
-      $('teachNote').textContent = `For this step, enter ${expected} and press Teach.`;
-      $('teachVal').focus();
-      $('teachVal').select();
-      return;
-    }
     const k = S.view, x = S.hist[k].x, cur = Core.forward(myW, x).y;
-    if (Math.abs(want - cur) < 0.15) {
-      $('teachNote').textContent = `The AI already says about ${fm(want)} for turn ${k}.`;
-      flash($('rdNow'), 'flash');
-      if (expected !== null) tourShow(tourAt + (action === 'teachOne' ? 2 : 1));
-      return;
-    }
+    if (Math.abs(want - cur) < 0.15) { $('teachNote').textContent = `The AI already says about ${fm(want)} for turn ${k}.`; flash($('rdNow'), 'flash'); return; }
     const rate = lessonRate(), next = Core.teach(myW, x, cur + rate * (want - cur)), got = Core.forward(next, x).y;
     pushUndo();
-    glideTo(next, myW.slice(), expected === null ? undefined : () => tourAdvance(action));
+    glideTo(next, myW.slice());
     spend(1);
     $('teachNote').textContent = Math.abs(got - cur) < 0.3 * rate * Math.abs(want - cur) ? `The AI cannot move turn ${k} any further: its connections are at their limits.` : `Turn ${k} moved from ${fm(cur)} to ${fm(got)}, a nudge toward ${fm(want)}. Other guesses may shift too.`;
     flash($('rdNow'), 'flash');
@@ -7845,19 +7808,8 @@ function boot() {
     closeDlg('introDlg');
     tourCheck();
   });
-  $('tourNext').addEventListener('click', () => {
-    if (tourAt < 0 || tourAction()) return;
-    if (tourAt >= TOUR.length - 1) tourEnd(); else tourShow(tourAt + 1);
-  });
-  $('tourBack').addEventListener('click', () => { if (!foodPractice && tourAt > 0) tourShow(tourAt - 1); });
-  function restrictFoodPractice(event) {
-    if (!tourAction() || event.target.closest('#tourCard') || event.target.closest(TOUR[tourAt].allow)) return;
-    event.preventDefault();
-    event.stopImmediatePropagation();
-  }
-  for (const type of ['pointerdown', 'click']) {
-    document.addEventListener(type, restrictFoodPractice, { capture: true, signal: ctl.signal });
-  }
+  $('tourNext').addEventListener('click', () => { if (tourAt >= TOUR.length - 1) tourEnd(); else tourShow(tourAt + 1); });
+  $('tourBack').addEventListener('click', () => { if (tourAt > 0) tourShow(tourAt - 1); });
   $('tourSkip').addEventListener('click', tourEnd);
   window.addEventListener('resize', () => {
     if (tourAt >= 0) { resetTourDock(); tourPlace(); }
@@ -7918,19 +7870,6 @@ function boot() {
     const tag = (e.target.tagName || '').toLowerCase();
     if (erasingProgress) { if (e.key === 'Escape') e.preventDefault(); return; }
     if ($('chartDlg').open || $('loginDlg').classList.contains('open')) return;
-    if (tourAction()) {
-      if (e.key === 'Escape') { e.preventDefault(); tourEnd(); return; }
-      if (/^(input|textarea|select)$/.test(tag) || e.ctrlKey || e.metaKey || e.altKey) return;
-      const action = tourAction(), key = keyAct(e.key.toLowerCase());
-      const button = action === 'rewind' && key === 'q' ? 'b-back'
-        : action === 'undo' && key === 'z' ? 'undoBtn'
-        : action === 'chart' && key === 'r' ? 'b-now' : null;
-      if (button) { e.preventDefault(); $(button).click(); }
-      else if ((action === 'teachZero' || action === 'teachOne') && key === 't') {
-        e.preventDefault(); $('teachVal').focus(); $('teachVal').select();
-      }
-      return;
-    }
     if (tourAt >= 0) {      // during the tour the keyboard steps through it and never moves the sub
       if (e.key === 'Escape') tourEnd(); else if (e.key === 'ArrowRight') $('tourNext').click(); else if (e.key === 'ArrowLeft') $('tourBack').click();
       if (e.key !== 'Enter' && e.key !== ' ' && e.key !== 'Tab') e.preventDefault();
