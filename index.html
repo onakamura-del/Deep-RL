@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Deep Signal</title>
-<meta name="claude:search" content="Deep Signal is a classroom game about training a tiny AI with TD learning, set in the evolution of the first animals. You are the brain of an early eel-like animal hunting in a murky 3D cave system. Its small neural networks predict how far food is and which way to go; you rewind past turns and teach them. Each meal opens more of the caves, food and time go into evolving skills, and tests unlock affect, recognition, an inner map, warm blood and, on land, simulation.">
+<meta name="claude:search" content="Deep Signal is a classroom game about training a tiny AI with TD learning, set in the evolution of the first animals. You are the brain of an early eel-like animal hunting in a murky 3D cave system. Its small neural networks predict how far food is and which way to go; you rewind past turns and teach them. Each meal opens more of the caves, food and time go into practicing skills, and tests unlock affect, recognition, an inner map, warm blood and, on land, simulation.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@500;600;700&family=IBM+Plex+Sans:wght@400;500;600&display=swap" rel="stylesheet">
 </head>
@@ -49,12 +49,41 @@ h1,h2,h3{font-family:var(--display);margin:0;text-wrap:balance}
 #cfRow{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin:6px 0;font-size:12.5px;color:#ffcf9a}
 #cfRow[hidden]{display:none}
 #menuList [hidden]{display:none!important}
+.meRow{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin:0 0 8px}
+.meRow label{display:flex;gap:6px;align-items:center;font-size:13px;color:var(--muted)}
+.meRow input[type=number]{width:58px;background:var(--abyss);color:var(--ink);border:1px solid var(--line);border-radius:6px;padding:5px 6px;font:13px var(--body)}
+.meRow input[type=text]{width:180px}
+.meGrid,.sbGrid{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:18px;align-items:start}
+@media (max-width:760px){.meGrid,.sbGrid{grid-template-columns:1fr}}
+.meTool.on{background:var(--sonar);color:#04201c;border-color:var(--sonar)}
+#meCanvas{width:100%;aspect-ratio:1;display:block;background:#041114;border:1px solid var(--line);border-radius:8px;touch-action:none;cursor:crosshair}
+.meStatus{margin:0 0 10px;font-size:13.5px;padding:8px 10px;border-radius:8px;background:var(--raise);border:1px solid var(--line)}
+.meStatus.bad{border-color:var(--neg);color:#ffc1b9}.meStatus.good{border-color:var(--sonar)}
+.meH{font:600 11px var(--display);letter-spacing:.08em;text-transform:uppercase;color:var(--muted);margin:12px 0 6px}
+#meList{display:flex;flex-direction:column;gap:4px;max-height:220px;overflow:auto}
+#meList .mi{display:flex;gap:6px;align-items:center;justify-content:space-between;font-size:13px;padding:4px 6px;background:var(--raise);border-radius:6px}
+#meList .mi span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#meList .mi button{padding:3px 8px;font-size:12px}
+.sbCtl{display:flex;flex-direction:column;gap:10px}
+.sbCtl label{display:grid;grid-template-columns:9em 1fr 3.5em;gap:8px;align-items:center;font-size:13px}
+.sbCtl select{background:var(--abyss);color:var(--ink);border:1px solid var(--line);border-radius:6px;padding:5px 6px;font:13px var(--body)}
+#sbLoss{width:100%;height:170px;display:block;background:#041114;border:1px solid var(--line);border-radius:8px}
+#sbMap{width:100%;max-width:300px;aspect-ratio:1;display:block;background:#041114;border:1px solid var(--line);border-radius:8px}
+#keysList{display:grid;grid-template-columns:1fr 1fr;gap:4px 18px;max-height:min(56dvh,520px);overflow:auto;padding-right:4px}
+#keysList h3{grid-column:1/-1;margin:10px 0 2px;font:600 11px var(--display);letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+#keysList h3:first-child{margin-top:0}
+#keysList .keyRow{display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:13px;padding:2px 0}
+#keysList .keyRow button{min-width:64px;padding:4px 8px;font:600 12px var(--display);text-transform:none}
+#keysList .keyRow button.changed{border-color:var(--sonar);color:var(--sonar)}
+#keysList .keyRow button.wait{border-color:var(--light);color:var(--light)}
+@media (max-width:560px){#keysList{grid-template-columns:1fr}}
 #menuList{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:12px 0}
 #menuList button,#menuList .cell{position:relative;text-align:left;padding:9px 34px 9px 12px;text-transform:none;letter-spacing:.01em;line-height:1.3;border:1px solid var(--line);border-radius:6px;background:var(--raise)}
 #menuList b{display:block;font:600 14px var(--display);color:var(--ink)}
 #menuList small{display:block;font:400 12px var(--body);color:var(--muted);margin-top:2px}
 #menuList [data-k]::after{position:absolute;top:9px;right:9px;margin:0}
 #menuList .cell select{display:block;margin-top:6px;width:100%;background:var(--abyss);color:var(--ink);border:1px solid var(--line);border-radius:6px;padding:6px 8px;font:500 13px var(--body)}
+#menuList #caveWrap{grid-column:1 / -1}
 #menuList #m-host{grid-column:1 / -1;border-color:var(--sonar)}
 #menuList #m-host b{color:var(--sonar)}
 #toast{position:fixed;left:50%;top:92px;transform:translateX(-50%);z-index:30;background:#0d3038;border:1px solid var(--light);border-radius:10px;padding:10px 16px;box-shadow:0 8px 28px rgba(0,0,0,.55);text-align:center;max-width:min(440px,calc(100% - 24px));animation:toastIn .35s ease}
@@ -323,7 +352,8 @@ body.sl #weightsBox{display:flex!important}
 </main>
 
 <style>
-#app.first-hunt #turnTitle,#app.first-hunt #readout,#app.first-hunt #chartArea{display:none}
+#app.first-hunt{grid-template-columns:minmax(0,1fr)}
+#app.first-hunt #panel{display:none}
 #noticeLane{grid-column:1/-1;min-height:0;display:flex;flex-wrap:wrap;justify-content:center;gap:6px;background:var(--abyss)}
 #noticeLane:has(> :not([hidden])){padding:6px max(8px,env(safe-area-inset-right)) max(6px,env(safe-area-inset-bottom))}
 @media(max-width:980px){#stage{grid-row:1}#noticeLane{grid-row:2}#panel{grid-row:3}}
@@ -347,6 +377,8 @@ body.touring #tip{visibility:hidden}
 #tourCard{max-height:calc(100dvh - 16px);overflow:auto;overflow-wrap:anywhere;transition:none}
 #tourKeys{display:flex;gap:4px;flex-wrap:wrap;margin:0 0 6px}
 #tourKeys:empty{display:none}
+#tourKeys{align-items:center}
+#tourKeys .lead{font:600 11px var(--display);color:var(--muted);letter-spacing:.04em}
 #tourCard .row{gap:5px}
 #tourCard button{padding:5px 8px}
 #app [hidden],#setDlg [hidden],#helpDlg [hidden],#evoDlg [hidden]{display:none!important}
@@ -388,8 +420,8 @@ body:not(.adv) .legend{font-size:10.5px}
 .k-line{width:13px;height:0;border-top:2px solid var(--light)}
 .legend{display:flex;gap:12px;flex-wrap:wrap;font-size:11px;color:var(--muted)}
 .legend i{display:inline-block;vertical-align:middle;margin-right:4px}
-.k-said{width:8px;height:8px;border-radius:50%;background:var(--ink)}
-.k-now{width:8px;height:8px;border-radius:50%;border:2px solid var(--sonar)}
+.k-said{width:8px;height:8px;border-radius:50%;background:#ff9f43}
+.k-now{width:8px;height:8px;border-radius:50%;background:#4aa8ff}
 #readout{background:var(--raise);border:1px solid var(--line);border-radius:8px;padding:8px 10px;font-size:12.5px;display:flex;flex-direction:column;gap:6px}
 #readout .t{font:600 12px var(--display);letter-spacing:.04em;color:var(--ink)}
 #readout table{font-size:12.5px}
@@ -440,7 +472,7 @@ body:not(.adv) .legend{font-size:10.5px}
       </span>
     </div>
     <div id="stepRow" class="advOnly">
-      <label for="stepSize" title="How far one press of Teach moves the AI toward your number">Teaching strength</label>
+      <label for="stepSize" title="How far one press of Teach moves the AI toward your number. Start high, then lower it as the guesses get close so lessons do not overshoot.">Teaching strength</label>
       <input type="range" id="stepSize" min="10" max="50" step="5" value="30">
       <span class="num" id="stepVal">30%</span>
       <span class="note">per press</span>
@@ -585,7 +617,7 @@ textarea{width:100%;font-family:ui-monospace,Menlo,Consolas,monospace;font-size:
       <button id="m-senses" type="button" data-k="'"><b>Senses lab</b><small id="m-senses-note">Teach smell and affect, recognising things, and see the prediction net</small></button>
       <button id="m-sleep" type="button" data-k="`"><b>Sleep</b><small>Bring the brain back into balance and replay the day</small></button>
       <button id="m-memory" type="button" data-k="#"><b>Memory</b><small>The day's logbook and the long-term one</small></button>
-      <button id="m-test" type="button" data-k="I"><b>Tests and diagnostics</b><small id="m-test-note">Pass the test to unlock the steering net</small></button>
+      <button id="m-test" type="button" data-k="I"><b>Tests and diagnostics</b><small id="m-test-note">Pass the test to unlock more brainpower</small></button>
       <button id="m-guide" type="button" data-k="9"><b>Steering guide</b><small id="m-guide-note">Locked: pass the test first</small></button>
       <button id="m-credit" type="button" data-k=";"><b>Credit assignment</b><small id="m-credit-note">Locked: pass the test first</small></button>
       <button id="m-lab" type="button" data-k="0"><b>Mutation lab</b><small id="m-lab-note">Locked: pass the harder test first</small></button>
@@ -599,6 +631,9 @@ textarea{width:100%;font-family:ui-monospace,Menlo,Consolas,monospace;font-size:
       <button id="m-restart" type="button" data-k="B"><b>Restart cavern</b><small>Start this cavern again. Your AI keeps what it learned</small></button>
       <button id="m-offline" type="button"><b>Offline play</b><small>Download the game and your progress to play with no internet</small></button>
       <button id="m-settings" type="button" data-k="P"><b>Settings</b><small>Shortcut hints, sea life, motion, advanced controls</small></button>
+      <button id="m-keys" type="button"><b>Keyboard shortcuts</b><small>Choose which key does what</small></button>
+      <button id="m-mapedit" type="button"><b>Map editor</b><small>Build your own cavern, hunt it and share it</small></button>
+      <button id="m-sandbox" type="button"><b>Sandbox</b><small>Try any network size and learning rate, and watch the effect</small></button>
       <div class="cell" id="caveWrap" data-k="L"><b>Cavern</b><select id="caveSel" aria-label="Choose a cavern"></select></div>
       <button id="m-logout" type="button" hidden><b>Log out</b><small>Logged in</small></button>
       <button id="m-host" type="button" data-k="Y"><b>Host a competition</b><small>For the teacher: opens the class scoreboard, which collects everyone's AIs with a room code and races them</small></button>
@@ -740,6 +775,78 @@ textarea{width:100%;font-family:ui-monospace,Menlo,Consolas,monospace;font-size:
     <div class="field"><input type="password" id="offPass" maxlength="72" autocomplete="current-password" placeholder="Password" aria-label="Password"><button class="primary" id="offLogin" type="button">Log in and upload</button></div>
     <p class="note" id="offLoginNote" role="status"></p>
     <div class="field" style="margin-bottom:0"><button id="offLater" type="button" data-k="Esc">Later</button></div>
+  </div>
+</div>
+<div class="dlg" id="mapEdDlg" role="dialog" aria-labelledby="mapEdTitle">
+  <div class="card widecard">
+    <h2 id="mapEdTitle">Map editor</h2>
+    <p class="note" style="margin:0 0 10px">Build your own cavern one layer at a time, then hunt it, teach your AI on it, or share its code. A teacher can race the class on saved maps from the scoreboard.</p>
+    <div class="meRow">
+      <label>Name <input type="text" id="meName" maxlength="40"></label>
+      <label>Wide <input type="number" id="meW" min="4" max="20"></label>
+      <label>High <input type="number" id="meH" min="2" max="8"></label>
+      <label>Deep <input type="number" id="meD" min="4" max="20"></label>
+      <button type="button" id="meNew">New map</button>
+    </div>
+    <div class="meGrid">
+      <div>
+        <div class="meRow" role="radiogroup" aria-label="Tool">
+          <button type="button" class="meTool on" data-tool="rock" aria-pressed="true">Rock</button>
+          <button type="button" class="meTool" data-tool="water" aria-pressed="false">Water</button>
+          <button type="button" class="meTool" data-tool="start" aria-pressed="false">Start</button>
+          <button type="button" class="meTool" data-tool="prey" aria-pressed="false">Prey</button>
+        </div>
+        <div class="meRow"><button type="button" id="meDown" aria-label="Layer below">▼</button><b id="meLayer" class="num"></b><button type="button" id="meUp" aria-label="Layer above">▲</button>
+          <button type="button" id="meFill">Fill layer with rock</button><button type="button" id="meClear">Clear layer</button></div>
+        <canvas id="meCanvas" aria-label="The current layer of the cavern, seen from above. Click or drag to paint."></canvas>
+        <p class="note" style="margin:6px 0 0">Seen from above. Dark squares are rock; faint outlines show the rock on the layer below. A prey fills a 2 × 2 × 2 pocket (this layer and the one above). Click a prey again to remove it.</p>
+      </div>
+      <div>
+        <p id="meStatus" role="status" class="meStatus"></p>
+        <div class="meRow"><button class="primary" type="button" id="mePlay">Hunt this map</button><button type="button" id="meSave">Save</button><button type="button" id="meCopy">Copy map code</button></div>
+        <textarea id="meCode" rows="3" placeholder="Paste a map code here to load it" aria-label="Map code"></textarea>
+        <div class="meRow"><button type="button" id="meLoad">Load this code</button><span class="note" id="meNote" role="status"></span></div>
+        <h3 class="meH">My maps</h3>
+        <div id="meList"></div>
+      </div>
+    </div>
+    <div class="row" style="margin-top:12px"><button id="meClose" type="button" data-k="Esc">Close</button></div>
+  </div>
+</div>
+<div class="dlg" id="sandDlg" role="dialog" aria-labelledby="sandTitle">
+  <div class="card widecard">
+    <h2 id="sandTitle">Sandbox</h2>
+    <p class="note" style="margin:0 0 10px">A free lab, separate from your game. Build a network of any size, pick a learning rate, and watch it learn how far the prey is in one cavern. Then let it hunt. Nothing here changes your own AI.</p>
+    <div class="sbGrid">
+      <div class="sbCtl">
+        <label>Cavern <select id="sbCave"></select></label>
+        <label>Layers <input type="range" id="sbLayers" min="1" max="3" step="1" value="1"><b class="num" id="sbLayersVal"></b></label>
+        <label>Neurons per layer <input type="range" id="sbNeurons" min="1" max="32" step="1" value="8"><b class="num" id="sbNeuronsVal"></b></label>
+        <label>Learning rate <input type="range" id="sbRate" min="-4" max="0" step="0.25" value="-2"><b class="num" id="sbRateVal"></b></label>
+        <p class="note" id="sbSize"></p>
+        <div class="row"><button class="primary" type="button" id="sbRun">Train</button><button type="button" id="sbStep">One round</button><button type="button" id="sbReset">New random weights</button></div>
+        <div class="row"><button type="button" id="sbHunt">Let it hunt</button></div>
+        <p class="note" id="sbHelp">Try a tiny network, then a big one. Try a learning rate that is far too high: the error jumps around or blows up. Too low, and it barely moves.</p>
+      </div>
+      <div>
+        <h3 class="meH">Average error (moves) after each round</h3>
+        <canvas id="sbLoss" aria-label="Average prediction error after each training round"></canvas>
+        <p class="num" id="sbStat" role="status"></p>
+        <h3 class="meH">The hunt, seen from above</h3>
+        <canvas id="sbMap" aria-label="The cavern from above with the route the sandbox network took"></canvas>
+        <p class="note" id="sbHuntNote" role="status"></p>
+      </div>
+    </div>
+    <div class="row" style="margin-top:12px"><button id="sbClose" type="button" data-k="Esc">Close</button></div>
+  </div>
+</div>
+<div class="dlg" id="keysDlg" role="dialog" aria-labelledby="keysTitle">
+  <div class="card" style="width:min(620px,100%)">
+    <h2 id="keysTitle">Keyboard shortcuts</h2>
+    <p class="note" style="margin:0 0 10px">Press a key's button, then the key you want instead. A key already in use swaps over. Esc cancels. The arrow keys and Enter always move as well. Shortcuts are kept on this device.</p>
+    <div id="keysList"></div>
+    <p id="keysNote" role="status" class="note" style="min-height:1.4em;margin:8px 0"></p>
+    <div class="row"><button id="keysReset" type="button">Reset all to default</button><button class="primary" id="keysClose" type="button" data-k="Esc">Done</button></div>
   </div>
 </div>
 <div class="dlg" id="guideDlg" role="dialog" aria-labelledby="guideTitle">
@@ -938,9 +1045,9 @@ body.onland #hud{background:rgba(3,15,19,.62);border-radius:8px;padding:6px 9px;
       <li><b>Move.</b> Five moves, all relative to your animal: after <b>Up</b> it faces up, so <b>Straight</b> keeps climbing. Each move is one meter. A grayed button marked “rock” turns your fish into the wall. At zero health it recovers to 40 and can take up to two random setbacks. Drag the view to look around.</li>
       <li><b>Watch the AI.</b> Every turn your AI predicts two things: the <b>distance</b> to food (how many moves are left) and the <b>direction</b> to go. The distance comes from its <b>distance net</b>, which reads your four senses. At first the direction comes from a fixed rule that looks at how the distance has been changing. The move it picks lights up, and you can ignore it. Its predictions are kept as they were, so you can compare them with what it says after you teach it.</li>
       <li data-help-gate="teach"><b>Train it.</b> This is the heart of the game: the AI only improves from your lessons, and a better AI finds food in fewer moves. Each move toward the food should lower the distance answer by 1. Pick a turn (press <b>Back</b>, or click the turn on the chart), type what it should have said there, and press <b>Teach</b>. Each lesson moves the answer part of the way. <span data-help-gate="line">For quick teaching, draw a line across the chart and press <b>Teach line</b>.</span></li>
-      <li data-help-gate="m-evo"><b>Food and time.</b> Moving uses time and food. A meal gives food. Each day has 300 minutes of daylight. Practising skills uses food and time you could spend hunting. Find skills in <b>Evolution</b> (key <kbd>-</kbd>). The food-rate dial sets how hard you practise: 3× the progress uses 5× the food, and 0.5× the progress uses about a third.</li>
+      <li data-help-gate="m-evo"><b>Food and time.</b> Moving uses time and food. A meal gives food. Each day has 240 minutes of daylight. Practicing skills uses food and time you could spend hunting. Find skills in <b>Evolution</b> (key <kbd>-</kbd>). The food-rate dial sets how hard you practice: 3× the progress uses 5× the food, and 0.5× the progress uses about a third.</li>
       <li data-help-gate="m-test"><b>Take the tests.</b> Open <b>Tests and diagnostics</b>. Each test unlocks something new: a steering network, an inner map, smell that the brain can trust, recognising things on the floor, a sense of time, and on land, simulation.</li>
-      <li data-help-gate="m-evo"><b>The brain has limits.</b> Every part of the brain costs computing power, and the brain only has so much. Being at a comfortable temperature raises what it can do. Practise <b>Brain capacity</b> or <b>Lighter thinking</b> to fit more in. Simulation is the heaviest of all.</li>
+      <li data-help-gate="m-evo"><b>The brain has limits.</b> Every part of the brain costs computing power, and the brain only has so much. Being at a comfortable temperature raises what it can do. Practice <b>Brain capacity</b> or <b>Lighter thinking</b> to fit more in. Simulation is the heaviest of all.</li>
       <li data-help-gate="m-senses"><b>Good and bad.</b> Predators live in the caves from Cavern 4 on. They smell a lot like food. A second network, <b>affect</b>, turns smells into feelings: fear, unease, calm, interest, eagerness. Teach it in the <b>Senses lab</b> (key <kbd>'</kbd>). Once it passes the smell test, fear switches off what the body can do without (healing, practice, curiosity) and pulls the AI away from danger.</li>
       <li data-help-gate="m-race"><b>Race and dress up.</b> <b>Race a rival</b> sends your AI alone through three very large caverns against another animal. Each win unlocks a new body shape in <b>Skins</b> and a tougher rival. Medals, achievements and fin upgrades are kept in the <b>Logbook</b>.</li>
       <li data-help-gate="m-host"><b>Compete.</b> <b>Export / import AI</b> sends your AI to hunt alone in new caverns. The teacher runs it from <b>Menu → Host a competition</b>. Most food wins. Ties go to the fewest moves per meal, then the smallest distance prediction error.</li>
@@ -964,7 +1071,7 @@ body.onland #hud{background:rgba(3,15,19,.62);border-radius:8px;padding:6px 9px;
       <li data-help-gate="m-chal"><b>Challenges</b> in the menu are optional side missions: a borrowed AI, a small budget of lessons, and a prize for your animal.</li>
       <li>As the AI improves, try following its suggested moves to the food. You can take over at any time.</li>
       <li data-help-gate="teach">Once its predictions are useful, try TD learning. If the AI says <b>4</b> moves remain after a step, teach the previous turn <b>5</b> (1 step + 4 remaining).</li>
-      <li data-help-gate="m-evo">Keep some food in reserve before you practise. Practice never uses the last 20.</li>
+      <li data-help-gate="m-evo">Keep some food in reserve before you practice. Practice never uses the last 20.</li>
       <li data-help-gate="m-evo">Deep water hardly changes temperature, so cold blood is cheap and fine there. In the shallows it pays to be warm-blooded.</li>
       <li data-help-gate="m-bp">Curious how one press of Teach decides which of 337 weights to change? <button type="button" id="bpOpen" style="padding:2px 10px;font-size:12px">How Teach works</button> (key <kbd>/</kbd>) explains backpropagation without calculus.</li>
     </ul>
@@ -980,13 +1087,13 @@ body.onland #hud{background:rgba(3,15,19,.62);border-radius:8px;padding:6px 9px;
     <div class="pane" id="evSkills">
       <div class="skillGrid" id="skillGrid"></div>
       <div id="practice">
-        <h3 id="prTitle">Practise a skill</h3>
+        <h3 id="prTitle">Practice a skill</h3>
         <p class="note" style="margin:0 0 6px" id="prNote"></p>
-        <div class="prRow" id="practiceRateRow"><label for="prRate"><b>Food rate</b> <span class="num" id="prRateVal">1×</span></label><input type="range" id="prRate" min="0.5" max="3" step="0.25" value="1" aria-label="How hard to practise, from half speed to three times"><span id="prRateCost" class="note"></span></div>
+        <div class="prRow" id="practiceRateRow"><label for="prRate"><b>Food rate</b> <span class="num" id="prRateVal">1×</span></label><input type="range" id="prRate" min="0.5" max="3" step="0.25" value="1" aria-label="How hard to practice, from half speed to three times"><span id="prRateCost" class="note"></span></div>
         <div class="prRow"><span><b>Food</b> <span class="num" id="prFood"></span></span><div class="meter food" id="prFoodBar"><i></i></div><span class="note" id="prFoodNote"></span></div>
         <div class="prRow"><span><b>Daylight left</b> <span class="num" id="prDay"></span></span><div class="meter day" id="prDayBar"><i></i></div><span class="note" id="prDayNote"></span></div>
         <div class="prRow"><span><b id="prSkillName">Skill</b> <span class="num" id="prLv"></span></span><div class="meter" id="prSkillBar"><i></i></div><span class="note" id="prSkillNote"></span></div>
-        <div class="field" style="margin:8px 0 0"><button class="primary" id="prGo" type="button">Start practising</button><span class="note" id="prMsg" role="status"></span></div>
+        <div class="field" style="margin:8px 0 0"><button class="primary" id="prGo" type="button">Start practicing</button><span class="note" id="prMsg" role="status"></span></div>
       </div>
     </div>
     <div class="pane" id="evBrain" hidden>
@@ -1074,6 +1181,10 @@ body.onland #hud{background:rgba(3,15,19,.62);border-radius:8px;padding:6px 9px;
 #tour[hidden]{display:none}
 #tourBlock{position:absolute;inset:0}
 #tourSpot{position:absolute;border:2px solid var(--light);border-radius:14px;box-shadow:0 0 0 200vmax rgba(3,12,15,.76),0 0 22px rgba(255,226,122,.55);pointer-events:none}
+#tourShape{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;overflow:visible}
+#tourShape[hidden]{display:none}
+#tourRing{stroke:var(--light);filter:drop-shadow(0 0 6px rgba(255,226,122,.6))}
+#tourSpot.shape{display:none}
 #tourSpot.none{border-color:transparent;box-shadow:0 0 0 200vmax rgba(3,12,15,.76)}
 #tourCard{position:absolute;width:min(330px,calc(100% - 24px));background:var(--panel);border:1px solid var(--light);border-radius:10px;padding:13px 15px;box-shadow:0 8px 28px rgba(0,0,0,.5);transition:left .28s ease,top .28s ease}
 #tourCard{transition:none}
@@ -1086,6 +1197,7 @@ body.onland #hud{background:rgba(3,15,19,.62);border-radius:8px;padding:6px 9px;
 <div id="tour" hidden>
   <div id="tourBlock"></div>
   <div id="tourSpot"></div>
+  <svg id="tourShape" aria-hidden="true" hidden><defs><mask id="tourDimMask"><rect width="100%" height="100%" fill="#fff"/><g id="tourDimHoles" fill="#000"/></mask><mask id="tourRingMask"><rect width="100%" height="100%" fill="#fff"/><g id="tourRingHoles" fill="#000"/></mask></defs><rect width="100%" height="100%" fill="#030c0f" fill-opacity=".76" mask="url(#tourDimMask)"/><g id="tourRing" fill="none" stroke-width="4" stroke-linejoin="round" mask="url(#tourRingMask)"/></svg>
   <div id="tourCard" role="dialog" aria-labelledby="tourTitle" aria-live="polite">
     <div class="tag" id="tourStep"></div>
     <h3 id="tourTitle"></h3>
@@ -1127,7 +1239,7 @@ textarea{width:100%;font-family:ui-monospace,Menlo,Consolas,monospace;font-size:
 <main>
   <header>
     <h1>Deep Signal Competition <button id="toGame" type="button" style="float:right;font-size:12px">Back to the game</button></h1>
-    <p>Every AI drives alone through six caverns it has never seen. Most prey found wins. Ties go to the fewest moves per prey, then the smallest distance prediction error. Each AI drives with its own two networks. An AI made with an older version of the game has no steering network, so it is steered by the fixed rule that version used.</p>
+    <p>Every AI drives alone through caverns it has never seen: the standard six, or maps made in the game's map editor. Most prey found wins. Ties go to the fewest moves per prey, then the smallest distance prediction error. Each AI drives with its own two networks. An AI made with an older version of the game has no steering network, so it is steered by the fixed rule that version used.</p>
   </header>
 
 <style>
@@ -1140,6 +1252,10 @@ textarea{width:100%;font-family:ui-monospace,Menlo,Consolas,monospace;font-size:
 #chips{display:flex;flex-wrap:wrap;gap:6px;min-height:30px;margin:8px 0}
 .chip{display:inline-flex;align-items:center;gap:6px;background:var(--raise);border:1px solid var(--line);border-radius:999px;padding:3px 5px 3px 11px;font-size:13px}
 .chip button{padding:0 6px;border-radius:999px;font-size:12px;line-height:18px}
+#caveChoice{margin-top:14px;padding-top:12px;border-top:1px dashed var(--line);display:flex;flex-direction:column;gap:6px;font-size:14px}
+.cvH{font-size:13px;letter-spacing:.09em;text-transform:uppercase;color:var(--muted)}
+#customBox{display:flex;flex-direction:column;gap:6px;padding-left:22px}
+#customList{display:flex;flex-direction:column;gap:3px}
 </style>
   <section class="card" id="entry">
     <h2>1. Collect the AIs</h2>
@@ -1168,6 +1284,17 @@ textarea{width:100%;font-family:ui-monospace,Menlo,Consolas,monospace;font-size:
       <textarea id="paste" rows="4" placeholder="Paste an AI export code, one per line" aria-label="AI codes, one per line" style="margin-top:8px"></textarea>
       <div class="row" style="margin-top:8px"><button id="addBtn" type="button">Add these codes</button><span class="note" id="addNote"></span></div>
     </details>
+    <div id="caveChoice">
+      <h3 class="cvH">Caverns for this race</h3>
+      <label><input type="radio" name="caveSet" value="std" checked> The standard six caverns</label>
+      <label><input type="radio" name="caveSet" value="custom"> Custom maps</label>
+      <div id="customBox" hidden>
+        <p class="note" id="customNone">Maps saved in the game's map editor on this browser appear here. You can also paste map codes from students.</p>
+        <div id="customList"></div>
+        <textarea id="mapCodes" rows="2" placeholder="Paste map codes here, one per line" aria-label="Map codes, one per line"></textarea>
+        <p class="note" id="customNote" role="status"></p>
+      </div>
+    </div>
     <div class="row" style="margin-top:14px">
       <button class="primary" id="startBtn" type="button">Start the competition</button>
       <label class="note"><input type="checkbox" id="starter" checked> Include the vibration-only starter AI for comparison</label>
@@ -1739,7 +1866,7 @@ if (typeof module !== 'undefined') module.exports = LEVELS;
 /* ===== Evolution layer (no DOM): the early animal, its skills, its senses and the connected cave system =====
    The game is about how intelligence evolved in the first animals. The student's AI is the brain of one small animal.
    This file holds everything about that animal and its world that does not need the page:
-   - skills, and the time and food they cost to practise (the food-rate dial: 0.5x to 3x progress, 3x costs 5x food)
+   - skills, and the time and food they cost to practice (the food-rate dial: 0.5x to 3x progress, 3x costs 5x food)
    - the body plan (radial bodies cannot steer well; bilateral ones can)
    - the brain's computing capacity, what each part of the brain costs to run, and thermal comfort
    - warm and cold blood, and the water temperature, which varies more the shallower the water gets
@@ -1759,13 +1886,13 @@ const Evo = (() => {
   const P = k => k.split(',').map(Number);
   const DIRS = Object.values(C.WORLD);
 
-  /* ---------- practising skills: time and food ----------
-     The food-rate dial sets how hard the animal practises, from 0.5x to 3x. Progress grows in step with it; food grows
+  /* ---------- practicing skills: time and food ----------
+     The food-rate dial sets how hard the animal practices, from 0.5x to 3x. Progress grows in step with it; food grows
      faster: 3x the progress costs 5x the food, and every other setting follows the same curve, food = rate ^ 1.465. */
   const RATE_MIN = 0.5, RATE_MAX = 3, FOOD_EXP = Math.log(5) / Math.log(3);
   const foodFactor = r => Math.pow(r, FOOD_EXP);
   const PRACTICE = { food: 0.3, points: 0.1 };      // per minute of practice at 1x
-  const DAY = 300;      // minutes of daylight in a day: hunting and practice share them
+  const DAY = 240;      // minutes of daylight in a day: hunting and practice share them
   const NIGHT_FOOD = 8;      // a night's sleep uses this much food
   const MEAL = 30, FOOD_MAX = 100, RESERVE = 20;      // a meal, the most the animal can store, and what practice never touches
   const BASE_BURN = 0.25;      // food a minute just to stay alive (cold blood)
@@ -3057,6 +3184,72 @@ window.__switchMode = function (mode) {
 };
 </script>
 <script>
+/* ===== Player-made caverns (the map editor in the game, and custom races on the class scoreboard) =====
+   A map is a plain cavern spec, like the ones in LEVELS: { name, size, start, goals, rocks }. Each rock is one cell,
+   written as a box [x, y, z, x, y, z]. Maps are shared as a short code and kept in this browser under deepsignal.maps,
+   so a teacher who makes or loads maps here can race the class on them from the scoreboard. */
+window.DSMaps = (function () {
+  const KEY = 'deepsignal.maps', PREFIX = 'DSMAP1:';
+  const LIM = { w: [4, 20], h: [2, 8], d: [4, 20], goals: 3 };
+  const cellKey = p => p.join(',');
+  // The editor works with cells; the game with specs. A spec from a code is checked cell by cell before use.
+  function toSpec(m) {
+    return { name: String(m.name || 'My cavern').slice(0, 40), size: m.size.slice(), start: m.start.slice(), goals: m.goals.map(g => g.slice()),
+      rocks: [...m.rock].map(k => { const [x, y, z] = k.split(',').map(Number); return [x, y, z, x, y, z]; }) };
+  }
+  function fromSpec(spec) {
+    const rock = new Set();
+    for (const r of spec.rocks || []) for (let x = r[0]; x <= r[3]; x++) for (let y = r[1]; y <= r[4]; y++) for (let z = r[2]; z <= r[5]; z++) rock.add(x + ',' + y + ',' + z);
+    return { name: spec.name || 'My cavern', size: spec.size.slice(), start: spec.start.slice(), goals: (spec.goals || [spec.goal]).map(g => g.slice()), rock };
+  }
+  const pocket = g => { const out = []; for (let a = 0; a < 2; a++) for (let b = 0; b < 2; b++) for (let c = 0; c < 2; c++) out.push([g[0] + a, g[1] + b, g[2] + c]); return out; };
+  const inside = (m, p) => p.every((v, i) => Number.isInteger(v) && v >= 0 && v < m.size[i]);
+  // Checks a map and, when it can be played, returns the built level and its shortest route.
+  function check(m) {
+    const [w, h, d] = m.size;
+    if (!(w >= LIM.w[0] && w <= LIM.w[1] && h >= LIM.h[0] && h <= LIM.h[1] && d >= LIM.d[0] && d <= LIM.d[1])) return { ok: false, why: `Size must be ${LIM.w[0]} to ${LIM.w[1]} wide, ${LIM.h[0]} to ${LIM.h[1]} high and ${LIM.d[0]} to ${LIM.d[1]} deep.` };
+    if (!m.start || !inside(m, m.start)) return { ok: false, why: 'Place the start somewhere inside the cavern.' };
+    if (m.rock.has(cellKey(m.start))) return { ok: false, why: 'The start is inside rock. Move it into open water.' };
+    if (!m.goals.length) return { ok: false, why: 'Place at least one prey.' };
+    if (m.goals.length > LIM.goals) return { ok: false, why: `A map can have at most ${LIM.goals} prey.` };
+    for (const [i, g] of m.goals.entries()) {
+      const cells = pocket(g);
+      if (!cells.every(c => inside(m, c))) return { ok: false, why: `Prey ${i + 1} needs a 2 × 2 × 2 pocket of water, and it runs past the edge. Move it in by one cell.` };
+      if (cells.some(c => m.rock.has(cellKey(c)))) return { ok: false, why: `Prey ${i + 1} needs a 2 × 2 × 2 pocket of water, but rock is in the way.` };
+      if (cells.some(c => cellKey(c) === cellKey(m.start))) return { ok: false, why: `Prey ${i + 1} is right on the start. Move it away.` };
+    }
+    let L;
+    try { L = Core.buildLevel(toSpec(m)); } catch (e) { return { ok: false, why: 'This map could not be built.' }; }
+    for (let i = 0; i < L.count; i++) {
+      const alone = Core.buildLevel(Object.assign(toSpec(m), { goals: [m.goals[i]] }));
+      if (!Number.isFinite(alone.steps(L.start.p, 0))) return { ok: false, why: `Prey ${i + 1} cannot be reached from the start: rock cuts it off.` };
+    }
+    if (!Number.isFinite(L.optimal) || L.optimal < 1) return { ok: false, why: 'The prey cannot all be reached from the start.' };
+    return { ok: true, level: L, optimal: L.optimal };
+  }
+  function encode(m) { const json = JSON.stringify(toSpec(m)); return PREFIX + btoa(unescape(encodeURIComponent(json))); }
+  function decode(code) {
+    try {
+      const s = String(code || '').trim(); if (!s.startsWith(PREFIX)) return null;
+      const spec = JSON.parse(decodeURIComponent(escape(atob(s.slice(PREFIX.length)))));
+      if (!spec || !Array.isArray(spec.size) || spec.size.length !== 3 || !Array.isArray(spec.start) || !Array.isArray(spec.goals) || !Array.isArray(spec.rocks)) return null;
+      const m = fromSpec(spec);
+      return check(m).ok ? m : null;
+    } catch (e) { return null; }
+  }
+  function list() { try { const a = JSON.parse(localStorage.getItem(KEY) || '[]'); return Array.isArray(a) ? a.filter(q => q && typeof q.code === 'string' && decode(q.code)) : []; } catch (e) { return []; } }
+  function store(a) { try { localStorage.setItem(KEY, JSON.stringify(a)); return true; } catch (e) { return false; } }
+  function saveMap(m) {
+    const a = list().filter(q => q.name !== m.name);
+    a.unshift({ name: m.name, code: encode(m), t: Date.now() });
+    return store(a.slice(0, 40));
+  }
+  function remove(name) { return store(list().filter(q => q.name !== name)); }
+  function blank(w = 8, h = 3, d = 8) { return { name: 'My cavern', size: [w, h, d], start: [1, 1, 1], goals: [[w - 3, 0, d - 3]], rock: new Set() }; }
+  return { LIM, pocket, check, encode, decode, list, saveMap, remove, blank, toSpec, fromSpec };
+})();
+</script>
+<script>
 window.__apps.game = function () { return (function () {
 'use strict';
 let dead = false;      // set when the page switches to the class scoreboard: every loop and listener of the game stops
@@ -3153,7 +3346,7 @@ const ACH = [
   { id: 'bot5', t: 'Champion', how: 'Beat all five bots' },
   { id: 'evo5', t: 'Natural selection', how: 'Keep 5 perturbed copies', engine: true },
   { id: 'credit', t: 'Credit where due', how: 'Teach 10 short caverns in the credit assignment level' },
-  { id: 'bilateral', t: 'First skill', how: 'Raise a skill to level 1 by practising in Evolution', engine: true },
+  { id: 'bilateral', t: 'First skill', how: 'Raise a skill to level 1 by practicing in Evolution', engine: true },
   { id: 'smell', t: 'Gut feeling', how: 'Pass the smell test: affect tells food from predators' },
   { id: 'recog', t: 'Any way up', how: 'Pass the recognition test' },
   { id: 'long', t: 'Homing instinct', how: 'Pass the long hunt test with an inner map' },
@@ -3231,7 +3424,7 @@ const actS = () => steerOpen() && evSteerOn() ? myS : Core.INIT_S;
 /* ====================================================================================================================
    The evolution layer, on the page. It runs inside the game program, next to everything above.
    The journey: Caverns 1 to 24 joined into one cave system that climbs toward the surface, then four areas on land.
-   Each hunt is a dive from one meal to the next. Hunting uses time and food; spare time and food go into practising
+   Each hunt is a dive from one meal to the next. Hunting uses time and food; spare time and food go into practicing
    skills. Tests unlock new parts of the animal. All the logic without the page is in Evo (evo.js).
    ==================================================================================================================== */
 const EVK = 'deepsignal.evo';
@@ -3241,7 +3434,7 @@ const J = (() => {
     terrain: 1, mode: 'journey', F: 1, eaten: [], hunt: 0, kind: 'new', goal: null, pose: null, chamber: 0, visited: '',
     food: 60, day: 1, minute: 0, health: 100, body: 'bilateral', blood: 'cold', temp: 4, acclim: 4,
     skills: {}, unl: {}, aw: Evo.INIT_A.slice(), al: [], rw: null, rl: 0, tw: null, rate: 1, curio: 0, off: {}, simOn: false,
-    meant: 0, tried: 0, tips: {}, tipsOff: false, spots: [], meals: [], hist: [], best: {},
+    meant: 0, tried: 0, tips: {}, tipsOff: false, practiced: 0, spots: [], meals: [], hist: [], best: {},
   };
   const v = store.evo && typeof store.evo === 'object' ? store.evo : {};
   if (window.__evoLegacy && !store.evo) Object.assign(d, { mode: 'practice', body: 'bilateral', tipsOff: true });      // the older automatic checks play the training caverns with a bilateral body
@@ -3555,32 +3748,35 @@ const TIPS = [
   { id: 'move', ready: () => true, t: 'Move', x: "Use the arrow buttons to turn and swim. Straight continues in the direction you face." },
   { id: 'learn', ready: () => J.hunt >= 2 || reachedCount() >= 2, t: 'Why teaching matters', x: "Teach the AI after a hunt by correcting its guesses about how far away the food was." },
   { id: 'aicall', ready: () => reachedCount() >= 3, t: "The AI's two predictions", x: "The top box keeps the AI’s original guess. The lower line shows what it thinks after your lessons." },
+  { id: 'health', ready: () => started && typeof J.health === 'number' && J.health < 100, t: "Don't die", x: "Rock and predators cost health. At zero health your fish recovers, but with up to two random setbacks." },
   { id: 'rock', ready: () => S && S.hist.length > 1 && Core.MOVES.some(m => Core.blocked(S.level, S.hist[last()].pose, m)), t: 'Grayed means rock', x: "A button marked “rock” means swimming that way will hurt your fish. At zero health it recovers at 40 and can take two random setbacks." },
   { id: 'senses', ready: () => reachedCount() >= 3, t: 'You have four senses', x: "Vibration cuts through rock. Scent follows the water. Glow needs a clear line of sight. Salinity measures saltiness." },
   { id: 'teach0', ready: () => S && S.found && prog.lessons === 0, t: 'Teach it', x: "At the food, teach 0. Press Back and teach 1, then 2 as you rewind each turn." },
   { id: 'line', ready: () => prog.lessons >= 3, t: 'Quicker teaching', x: "Draw the answers you want on the graph: for a direct 6-move route, draw from 6 at the start to 0 at the food. Press Teach line to nudge each covered turn. Hold Shift for a straight line." },
-  { id: 'food', ready: () => evolutionOpen(), t: 'Food and time', x: "Swimming uses food. Evolving also takes time you could spend hunting." },
-  { id: 'step', ready: () => stepOpen() && !window.__evoLegacy, t: 'Teaching strength', x: "Stronger lessons move the prediction further. Gentler lessons change the AI less each time." },
+  { id: 'food', ready: () => evolutionOpen(), t: 'Food and time', x: "Swimming uses food. Practicing skills also takes time you could spend hunting." },
+  { id: 'step', ready: () => stepOpen() && !window.__evoLegacy, t: 'Teaching strength', x: "Teaching strength is how far one press of Teach moves the guess toward your number. Start high so the AI learns fast. As its guesses get close, lower it so a lesson doesn't overshoot your number or undo what it learned elsewhere." },
   { id: 'dirs', ready: () => dirOpen() && !window.__evoLegacy, t: 'Telling it the way', x: "Pick a past turn, then press the move the AI should have made." },
-  { id: 'rate', ready: () => J.hunt >= 3 || reachedCount() >= 3, t: 'Practice and the food-rate dial', x: "Faster practice leaves more time for hunting and uses more food per skill point." },
+  { id: 'practice100', ready: () => evolutionOpen() && J.food >= Evo.FOOD_MAX - 0.5 && !practicedOnce(), t: 'Time to practice skills', x: "Your animal has 100 food, as much as it can hold. Open Evolution in the Menu and practice a skill with the spare food." },
+  { id: 'rate', ready: () => practicedOnce() && (J.food >= Evo.FOOD_MAX - 0.5 || J.practiced >= 2), t: 'Practice and the food-rate dial', x: "Faster practice leaves more time for hunting and uses more food per skill point." },
   { id: 'td', ready: () => prog.lessons >= 12, t: 'TD learning', x: "TD learning uses the next guess to improve the current one. If the AI predicts 4 moves left after you take one move, teach the previous turn 5. It can learn before it reaches food, and later corrections can work backward through earlier guesses." },
-  { id: 'tests', ready: () => reachedCount() >= 3, t: 'Take the tests', x: "The first test sends the AI hunting alone. Passing unlocks a steering network and a map." },
+  { id: 'tests', ready: () => reachedCount() >= 3, t: 'Take the tests', x: "The first test sends the AI hunting alone. Passing unlocks more brainpower and a map." },
   { id: 'follow', ready: () => reachedCount() >= 4, t: 'Follow the AI', x: "Try following the AI’s picks. You can take over at any time." },
   { id: 'pred', ready: () => false, t: 'Something smells wrong', x: "Predators can smell like food. In Senses lab, teach the animal which signals mean danger." },
   { id: 'items', ready: () => false, t: 'Things on the floor', x: "Teach the AI to recognise prey and predator traces in Senses lab → Recognition." },
   { id: 'brainfull', ready: () => false, t: 'The brain is full', x: "Some tasks have paused. Check Evolution → Brain to see what’s using capacity." },
-  { id: 'map', ready: () => has('test1'), t: 'An inner map', x: "Use Map to revisit places you remember. Practise Spatial mapping to reduce drift." },
+  { id: 'map', ready: () => has('test1'), t: 'An inner map', x: "Use Map to revisit places you remember. Practice Spatial mapping to reduce drift." },
   { id: 'depth', ready: () => J.F >= 9 && !window.__evoLegacy, t: 'A pressure sense', x: "You can now see how deep you are. The caverns climb toward the surface." },
   { id: 'shallow', ready: () => J.F >= 13, t: 'Shallow water', x: "Water temperature now varies. Warm blood keeps the animal steady and uses extra food." },
   { id: 'land', ready: () => onLand(), t: 'On land', x: "Pass the land test to unlock simulation and preview where each move could lead." },
-  { id: 'keys', ready: () => reachedCount() >= 3 && keysOn, t: 'Keyboard shortcuts', x: "Q, E and R rewind. T then Enter teaches. See How to play for the full list." },
+  { id: 'keys', ready: () => reachedCount() >= 3 && keysOn, t: 'Keyboard shortcuts', x: () => `${['q', 'e', 'r'].map(k => keyLabel(keyOf(k))).join(', ')} rewind. ${keyLabel(keyOf('t'))} then Enter teaches. Change any key in Menu → Keyboard shortcuts.` },
 ];
 let tipAt = null;
+const practicedOnce = () => (J.practiced || 0) >= 1 || Evo.SKILLS.some(q => J.skills[q.id] && (J.skills[q.id].l > 0 || J.skills[q.id].pts > 0));
 function tipNow(id) { const t = TIPS.find(q => q.id === id); if (t && !J.tips[id]) t.force = true; tipCheck(); }
 function tipCheck() {
   if (J.tipsOff || dead || tipAt || !started || tourAt >= 0 || document.querySelector('.dlg.open')) return;
   const t = TIPS.find(q => !J.tips[q.id] && (q.force || q.ready())); if (!t) return;
-  tipAt = t.id; $('tipTitle').textContent = t.t; $('tipText').textContent = t.x; $('tip').hidden = false;
+  tipAt = t.id; $('tipTitle').textContent = t.t; $('tipText').textContent = typeof t.x === 'function' ? t.x() : t.x; $('tip').hidden = false;
 }
 function tipDone() { if (tipAt) { J.tips[tipAt] = true; save(); } tipAt = null; $('tip').hidden = true; setTimeout(tipCheck, 1800); }
 
@@ -3602,7 +3798,7 @@ function evoTab(id) {
     button.classList.toggle('on', button.dataset.pane === pane);
   }
   for (const name of Object.keys(open)) $(name).hidden = name !== pane;
-  $('practiceRateRow').hidden = !all && J.hunt < 3 && reachedCount() < 3;
+  $('practiceRateRow').hidden = !all && !practicedOnce();      // the food-rate dial comes after the first practice
   fillEvo();
 }
 let prSkill = null;
@@ -3629,7 +3825,7 @@ function skillEffect(id) {
 }
 function fillPractice() {
   const q = prSkill && SK[prSkill], st = q && J.skills[q.id], r = J.rate, ff = Evo.foodFactor(r);
-  $('prTitle').textContent = q ? 'Practise ' + q.name : 'Practise a skill';
+  $('prTitle').textContent = q ? 'Practice ' + q.name : 'Practice a skill';
   $('prRate').value = r; $('prRateVal').textContent = fmtRate(r);
   $('prRateCost').textContent = `${fmtRate(r)} progress, ${fmtRate(Math.round(ff * 100) / 100)} food`;
   const perMin = Evo.PRACTICE.food * ff, ptsMin = Evo.PRACTICE.points * r;
@@ -3637,7 +3833,7 @@ function fillPractice() {
   $('prFood').textContent = Math.round(J.food); $('prFoodBar').firstChild.style.width = J.food + '%'; $('prFoodNote').textContent = `reserve ${Evo.RESERVE}`;
   $('prDay').textContent = `${Math.floor((Evo.DAY - J.minute) / 60)}h ${String(Math.floor((Evo.DAY - J.minute) % 60)).padStart(2, '0')}m`; $('prDayBar').firstChild.style.width = (1 - J.minute / Evo.DAY) * 100 + '%'; $('prDayNote').textContent = `day ${J.day}`;
   if (q) { $('prSkillName').textContent = q.name; $('prLv').textContent = `level ${st.l}`; $('prSkillBar').firstChild.style.width = (st.l >= Evo.MAXL ? 100 : st.pts / Evo.need(st.l) * 100) + '%'; $('prSkillNote').textContent = st.l >= Evo.MAXL ? 'top level' : `${st.pts.toFixed(1)} of ${Evo.need(st.l)} points`; }
-  $('prGo').disabled = !q || (!PR && !practiceOk().ok); $('prGo').textContent = PR ? 'Stop' : 'Start practising';
+  $('prGo').disabled = !q || (!PR && !practiceOk().ok); $('prGo').textContent = PR ? 'Stop' : 'Start practicing';
   if (!PR) $('prMsg').textContent = q ? practiceOk().why : '';
 }
 function practiceOk() {
@@ -3652,7 +3848,7 @@ function practiceOk() {
 function practiceToggle() {
   if (PR) { PR = null; fillEvo(); save(); evHud(); return; }
   if (!practiceOk().ok) return;
-  PR = { t: performance.now() }; $('prMsg').textContent = 'Practising…'; fillPractice(); requestAnimationFrame(practiceTick);
+  J.practiced = (J.practiced || 0) + 1; PR = { t: performance.now() }; $('prMsg').textContent = 'Practicing…'; fillPractice(); requestAnimationFrame(practiceTick);
 }
 function practiceTick(now) {
   if (!PR || dead) return;
@@ -3660,10 +3856,10 @@ function practiceTick(now) {
   const q = SK[prSkill], st = J.skills[q.id], r = J.rate, food = Evo.PRACTICE.food * Evo.foodFactor(r) * dtm;
   let stop = '';
   if (J.food - food <= Evo.RESERVE) stop = `Stopped: only the reserve of ${Evo.RESERVE} food is left.`;
-  else if (J.minute + dtm >= Evo.DAY) stop = 'Stopped: it is night. Sleep (key `), then practise tomorrow.';
+  else if (J.minute + dtm >= Evo.DAY) stop = 'Stopped: it is night. Sleep (key `), then practice tomorrow.';
   if (!stop) {
     J.food -= food; J.minute += dtm; st.pts += Evo.PRACTICE.points * r * dtm;
-    while (st.l < Evo.MAXL && st.pts >= Evo.need(st.l)) { st.pts -= Evo.need(st.l); st.l++; award('bilateral'); toast(q.name + ' level ' + st.l, skillEffect(q.id)); memo(`Practised ${q.name} to level ${st.l}`); if (q.id === 'mapping' && MAPI) MAPI.lvl = st.l; }
+    while (st.l < Evo.MAXL && st.pts >= Evo.need(st.l)) { st.pts -= Evo.need(st.l); st.l++; award('bilateral'); toast(q.name + ' level ' + st.l, skillEffect(q.id)); memo(`Practiced ${q.name} to level ${st.l}`); if (q.id === 'mapping' && MAPI) MAPI.lvl = st.l; }
     if (st.l >= Evo.MAXL) { st.pts = 0; stop = 'This skill is at its top level.'; }
   }
   fillPractice(); evHud();
@@ -3689,7 +3885,7 @@ function fillBrain() {
 function fillBody() {
   $('bodyPlanText').textContent = 'A long, worm-like swimmer: a head end with eyes and a mouth, a tail end, and two matching sides, so moves go where the brain means them to. Its eyes, nerves and brain can all be improved by practice.';
   const warmOpen = J.F >= 13 || prog.teacher;
-  $('bloodText').textContent = (J.blood === 'warm' ? 'Warm-blooded. Your body stays at 37°C whatever the water does, so the brain is always comfortable. Keeping warm costs food, more in cold water. Practise Heat efficiency to waste less.' : 'Cold-blooded. Your body takes the temperature of the water. The brain works best at the temperature it is used to. In deep water that hardly changes, so this is cheap and fine.') + (warmOpen ? '' : ' Warm blood becomes possible in shallow water, from Cavern 13.');
+  $('bloodText').textContent = (J.blood === 'warm' ? 'Warm-blooded. Your body stays at 37°C whatever the water does, so the brain is always comfortable. Keeping warm costs food, more in cold water. Practice Heat efficiency to waste less.' : 'Cold-blooded. Your body takes the temperature of the water. The brain works best at the temperature it is used to. In deep water that hardly changes, so this is cheap and fine.') + (warmOpen ? '' : ' Warm blood becomes possible in shallow water, from Cavern 13.');
   $('bloodCold').classList.toggle('on', J.blood === 'cold'); $('bloodWarm').classList.toggle('on', J.blood === 'warm'); $('bloodWarm').disabled = !warmOpen;
   const k = S && S.kind === 'journey' ? Evo.chamberAt(S.hist[last()].pose.p) : 0, water = S && S.kind === 'journey' ? Evo.waterTemp(k, S.hist[last()].pose.p, J.minute) : 4;
   const body = { blood: J.blood, temp: J.temp, acclim: J.acclim, food: J.food };
@@ -3776,7 +3972,7 @@ function runEvoTest(id) {
     $('evtText').innerHTML = `<p>Radial body: food in <b>${found(r.radial)} of 6</b> caverns, ${clock(sum(r.radial) / speed())} in all. Only <b>${meant} of ${tot}</b> moves (${Math.round(meant / Math.max(1, tot) * 100)}%) went where the brain meant.</p><p>Bilateral body, same brain: food in <b>${found(r.bilateral)} of 6</b>, ${clock(sum(r.bilateral) / speed())}. Every move went where it was meant.</p><p class="note">A radial animal has no front, back or sides, so its nerve net cannot tell one direction from another. Even a perfect distance net cannot steer it well: whatever the brain decides, the body often goes some other way, and lessons about "left" or "right" mean nothing. A bilateral body has a head end, where the senses gather, and two matching sides, so "left" means something. The maps show Cavern ${Evo.BODY_CAVES.length}: radial (left) and bilateral (right).</p>`;
     fillTable(['Cavern', 'Radial', 'Bilateral'], Evo.BODY_CAVES.map((c, i) => [LEVELS.practice[c].name, r.radial[i].found ? r.radial[i].moves + ' moves' : 'not found', r.bilateral[i].found ? r.bilateral[i].moves + ' moves' : 'not found']));
     drawRuns([{ L: r.radial[5].L, trace: r.radial[5].trace, col: '#ff9d4d' }], [{ L: r.bilateral[5].L, trace: r.bilateral[5].trace, col: '#45e0c4' }]);
-    if (J.body === 'radial') { $('evtAct').hidden = false; $('evtAct').textContent = 'Evolve a bilateral body'; EVT_RUN.act = () => { J.body = 'bilateral'; J.unl.body = true; award('bilateral'); save(); applySkin(); toast('Bilateral body', 'Your animal now has a head end with eyes, and two matching sides. Sight, Reaction time, Brain capacity and Lighter thinking can be practised in Evolution.'); $('evtAct').hidden = true; fillEvoTests(); if (S) refreshAll(); }; }
+    if (J.body === 'radial') { $('evtAct').hidden = false; $('evtAct').textContent = 'Evolve a bilateral body'; EVT_RUN.act = () => { J.body = 'bilateral'; J.unl.body = true; award('bilateral'); save(); applySkin(); toast('Bilateral body', 'Your animal now has a head end with eyes, and two matching sides. Sight, Reaction time, Brain capacity and Lighter thinking can be practiced in Evolution.'); $('evtAct').hidden = true; fillEvoTests(); if (S) refreshAll(); }; }
   } else if (id === 'smell') {
     const r = Evo.smellTest(J.aw); cv.style.display = 'none';
     $('evtText').innerHTML = `<p><b>${r.score} of 20</b> right. ${r.pass ? 'Passed.' : `To pass: ${Evo.SMELL_PASS}. Teach more smells in the Senses lab.`}</p><p class="note">Each row is one smell: how much was food and how much predator, and what affect made of it. Watch the ones where the amines are high: they can be either.</p>`;
@@ -3789,7 +3985,7 @@ function runEvoTest(id) {
     if (r.pass && !J.unl.recog) { J.unl.recog = true; award('recog'); memo('Passed the recognition test'); save(); }
   } else if (id === 'long') {
     const r = Evo.longHunt(predict, s, has('test1') ? lvl('mapping') : null, J.curio);
-    $('evtText').innerHTML = `<p>Food found at <b>${r.found} of 4</b> feeding spots in ${r.total} moves (limit ${r.cap}; the shortest routes add up to ${r.best}). ${r.pass ? 'Passed.' : 'Not passed.'}</p><p class="note">Your animal was led past the four spots first, and its vestibular sense got ${r.slips} moves wrong on the way, so its map drifted. Spatial mapping level ${lvl('mapping')}: practise it in Evolution to make the map steadier and bigger. Curiosity (the dial under Hands off) is ${Math.round(J.curio * 100)}%. The map below shows the real route in teal and where the AI felt it was in orange.</p>`;
+    $('evtText').innerHTML = `<p>Food found at <b>${r.found} of 4</b> feeding spots in ${r.total} moves (limit ${r.cap}; the shortest routes add up to ${r.best}). ${r.pass ? 'Passed.' : 'Not passed.'}</p><p class="note">Your animal was led past the four spots first, and its vestibular sense got ${r.slips} moves wrong on the way, so its map drifted. Spatial mapping level ${lvl('mapping')}: practice it in Evolution to make the map steadier and bigger. Curiosity (the dial under Hands off) is ${Math.round(J.curio * 100)}%. The map below shows the real route in teal and where the AI felt it was in orange.</p>`;
     fillTable(['Return trip', 'Shortest', 'Moves', ''], r.legs.map((l, i) => ['Feeding spot ' + (i + 1), l.best || '', l.found ? l.moves : (l.moves ? l.moves + ' (gave up)' : 'not tried'), l.found ? '✓' : '✗']));
     drawLong(r);
     if (r.pass && !J.unl.long) { J.unl.long = true; award('long'); memo('Passed the long hunt test'); if (!J.tw) J.tw = myW.slice(Core.O2, Core.OB + 1); save(); toast('Long hunt test passed', 'Your AI now has a sense of time: it predicts how many minutes until food, and is disappointed when that moment passes with no food.'); }
@@ -4007,9 +4203,9 @@ function recoverFromKnockout(random = Math.random) {
       setSkin({ [slot]: fallback });
       return slot === 'hull' || slot === 'trim' || slot === 'glow' ? `${name} reset` : `${name} unequipped (still unlocked)`;
     });
-    const practising = Evo.SKILLS.filter(skill => J.skills[skill.id].pts >= 1);
-    if (practising.length) penalties.push(() => {
-      const skill = pick(practising), progress = J.skills[skill.id];
+    const practicing = Evo.SKILLS.filter(skill => J.skills[skill.id].pts >= 1);
+    if (practicing.length) penalties.push(() => {
+      const skill = pick(practicing), progress = J.skills[skill.id];
       const lost = Math.max(1, Math.floor(progress.pts * 0.15));
       progress.pts -= lost;
       return `${lost} ${skill.name} practice ${lost === 1 ? 'point' : 'points'} lost`;
@@ -5227,11 +5423,12 @@ function refreshAll() {
   $('trainedHint').hidden = (prog.lessons === 0 && !chal?.used) || fm(v.said) === fm(currentGuess);
   // HUD
   if (S.kind === 'journey') { $('hudLevel').innerHTML = `<b></b>` + (S.level.count > 1 ? ` · food <b class="num">${beaconsAt(v.pose)}</b> of ${S.level.count}` : ''); $('hudLevel').querySelector('b').textContent = Evo.layout().ch[Evo.chamberAt(v.pose.p)].name; }
+  else if (S.kind === 'custom') { $('hudLevel').innerHTML = `<b></b> · your map` + (S.level.count > 1 ? ` · food <b class="num">${beaconsAt(v.pose)}</b> of ${S.level.count}` : ''); $('hudLevel').querySelector('b').textContent = S.level.name; }
   else { $('hudLevel').innerHTML = `<b></b> of ${LEVELS.practice.length} · training` + (S.level.count > 1 ? ` · food <b class="num">${beaconsAt(v.pose)}</b> of ${S.level.count}` : ''); $('hudLevel').querySelector('b').textContent = S.level.name; }
   $('autoSpeedWrap').hidden = !driveSettingReady('speed');
   $('exploreWrap').hidden = !driveSettingReady('explore');
   $('curioWrap').hidden = !driveSettingReady('curiosity');
-  $('caveSel').value = S.kind === 'journey' ? 'j' : String(S.idx);
+  $('caveSel').value = S.kind === 'journey' ? 'j' : S.kind === 'custom' ? '' : String(S.idx);
   $('hudMoves').textContent = L; $('hudFace').textContent = FACE(v.pose.f); $('hudDepth').textContent = evDepth(v.pose);
   $('hudFaceWrap').hidden = !senseFacing(); $('hudDepthRow').hidden = !senseDepth(); $('teachLabel').textContent = `Turn ${k} should say`; gateMenu();
   perceive(); evHud(); cfRow(); $('simBtn').hidden = !has('land'); $('simBtn').disabled = !canSim(); $('mapBtn').hidden = !has('test1');
@@ -5274,8 +5471,14 @@ function drawChart() {
   const X = i => padL + (i + 0.5) * (W - padL - padR) / slots, Y = v => padT + (1 - Math.min(v, top) / top) * (H - padT - padB);
   c._x = X; c._slots = slots; c._n = n; c._top = top; c._val = py => (1 - (py - padT) / (H - padT - padB)) * top;
   g.font = '10px "Chakra Petch",sans-serif'; g.textBaseline = 'middle';
-  const ticks = expanded ? Array.from({ length: 6 }, (_, i) => top * i / 5) : [0, top / 2, top];
-  for (const v of ticks) { g.strokeStyle = 'rgba(134,172,171,.18)'; g.lineWidth = 1; g.beginPath(); g.moveTo(padL, Y(v)); g.lineTo(W - padR, Y(v)); g.stroke(); g.fillStyle = '#86acab'; g.textAlign = 'right'; g.fillText(String(v), padL - 5, Y(v)); }
+  if (expanded) {      // full screen: a line on every whole number, labels as close together as they fit
+    const unit = (H - padT - padB) / top, every = [1, 2, 5, 10].find(q => q * unit >= 14) || 10;
+    for (let v = 0; v <= top; v++) {
+      const major = v % every === 0;
+      g.strokeStyle = major ? 'rgba(134,172,171,.26)' : 'rgba(134,172,171,.09)'; g.lineWidth = 1; g.beginPath(); g.moveTo(padL, Y(v)); g.lineTo(W - padR, Y(v)); g.stroke();
+      if (major) { g.fillStyle = '#86acab'; g.textAlign = 'right'; g.fillText(String(v), padL - 5, Y(v)); }
+    }
+  } else for (const v of [0, top / 2, top]) { g.strokeStyle = 'rgba(134,172,171,.18)'; g.lineWidth = 1; g.beginPath(); g.moveTo(padL, Y(v)); g.lineTo(W - padR, Y(v)); g.stroke(); g.fillStyle = '#86acab'; g.textAlign = 'right'; g.fillText(String(v), padL - 5, Y(v)); }
   g.textAlign = 'center'; g.fillStyle = '#86acab';
   const labelEvery = expanded ? Math.max(1, Math.ceil(slots * 28 / (W - padL - padR))) : slots > 40 ? 10 : 5;
   for (let i = 0; i < slots; i += labelEvery) g.fillText(String(i), X(i), H - (steerOpen() ? 6 : 8));
@@ -5286,16 +5489,16 @@ function drawChart() {
   }
   g.fillStyle = 'rgba(255,226,122,.16)'; const bw = (W - padL - padR) / slots; g.fillRect(X(S.view) - bw / 2, padT - 2, bw, H - padT - padB + 4);
   const line = (arr, style, wd) => { g.strokeStyle = style; g.lineWidth = wd; g.beginPath(); arr.forEach((v, i) => i ? g.lineTo(X(i), Y(v)) : g.moveTo(X(i), Y(v))); g.stroke(); };
-  line(said, 'rgba(220,239,235,.45)', 1.2);
-  for (let i = 0; i < n; i++) { g.fillStyle = '#dcefeb'; g.beginPath(); g.arc(X(i), Y(said[i]), 2.4, 0, 7); g.fill(); }
+  line(said, 'rgba(255,159,67,.5)', 1.2);
+  for (let i = 0; i < n; i++) { g.fillStyle = '#ff9f43'; g.beginPath(); g.arc(X(i), Y(said[i]), 2.4, 0, 7); g.fill(); }
   if (drawn.length) {      // yellow diamonds, joined where the turns follow on
     g.strokeStyle = '#ffe27a'; g.lineWidth = 1.5; g.setLineDash([4, 3]); g.beginPath(); let prev = -9;
     for (const k of drawn) { if (k === prev + 1) g.lineTo(X(k), Y(tg[k])); else g.moveTo(X(k), Y(tg[k])); prev = k; }
     g.stroke(); g.setLineDash([]); g.fillStyle = '#ffe27a';
     for (const k of drawn) { const x = X(k), y = Y(tg[k]); g.beginPath(); g.moveTo(x, y - 3.6); g.lineTo(x + 3.6, y); g.lineTo(x, y + 3.6); g.lineTo(x - 3.6, y); g.closePath(); g.fill(); }
   }
-  line(live, '#45e0c4', 1.4);
-  for (let i = 0; i < n; i++) { g.strokeStyle = '#45e0c4'; g.lineWidth = 1.6; g.fillStyle = '#06171c'; g.beginPath(); g.arc(X(i), Y(live[i]), 3.1, 0, 7); g.fill(); g.stroke(); }
+  line(live, '#4aa8ff', 1.4);
+  for (let i = 0; i < n; i++) { g.fillStyle = '#4aa8ff'; g.beginPath(); g.arc(X(i), Y(live[i]), 3, 0, 7); g.fill(); }
   if (expanded && c._tip) {
     const { k, v } = c._tip;
     g.strokeStyle = 'rgba(255,226,122,.35)';
@@ -5316,7 +5519,7 @@ function applySettings() {
   $('m-chal-note').textContent = chal ? 'Running: ' + chal.def.title : 'Side missions with prizes for your animal';
   const set = (id, on) => { $(id).textContent = on ? 'On' : 'Off'; $(id).setAttribute('aria-pressed', on); };
   set('setKeys', keysOn); set('setLife', lifeOn); set('setMotion', motionOn);
-  $('m-test-note').textContent = !unlocked ? 'Pass the test to unlock the steering net' : !unlocked2 ? 'The harder test unlocks the mutation lab' : 'Run the tests again, or test one network alone';
+  $('m-test-note').textContent = !unlocked ? 'Pass the test to unlock more brainpower' : !unlocked2 ? 'The harder test unlocks the mutation lab' : 'Run the tests again, or test one network alone';
   $('m-guide').disabled = !unlocked; $('m-guide-note').textContent = unlocked ? 'How actor–critic works, and the controls for it' : 'Locked: pass the test first';
   $('m-credit').disabled = !crOpen() || !!chal; $('m-credit-note').textContent = crOpen() ? 'Hand out credit and blame for moves, and the AI learns to do it too' : 'Locked: pass the test first';
   $('m-lab').disabled = !unlocked2 || !!chal; $('m-lab-note').textContent = unlocked2 ? 'Breed better AIs from small random changes' : unlocked ? 'Locked: pass the harder test first' : 'Locked: two tests away';
@@ -5761,6 +5964,7 @@ function fillRouteList() {
   }
 }
 function openRoutes(idx) {
+  if (S && S.kind === 'custom' && idx === S.idx) idx = practiceIdx;      // on your own map, the routes window shows the training caverns
   if (S) { S.auto = false; clearTimeout(autoTimer); }
   saveDive();
   RV.idx = chal ? chal.def.cave : clamp(idx | 0, 0, LEVELS.practice.length - 1); RV.anim = null; RV.after = null;
@@ -5802,7 +6006,7 @@ function aiTry() {
     if (res) chalCelebrate(res);
   });
 }
-function tryNow() { if ($('routeDlg').classList.contains('open')) { if (!RV.anim) aiTry(); return; } if (document.querySelector('.dlg.open') || !S) return; openRoutes(S.idx); aiTry(); }
+function tryNow() { if (S && S.kind === 'custom' && !$('routeDlg').classList.contains('open')) { toast('Routes', 'Routes and AI tries are kept for the training caverns. On your own map, press Let AI drive instead.'); return; } if ($('routeDlg').classList.contains('open')) { if (!RV.anim) aiTry(); return; } if (document.querySelector('.dlg.open') || !S) return; openRoutes(S.idx); aiTry(); }
 
 /* ---------- side challenges: a borrowed AI, a small budget of lessons, and a prize for the sub ----------
    The student's own AI is set aside (chal.real) and comes back untouched. Nothing here feeds the main progression. */
@@ -5957,7 +6161,7 @@ function restartCavern() {
     restartArmed = Date.now(); b.firstChild.textContent = 'Press again to restart'; b.classList.add('armed');
     setTimeout(() => { if (!dead && Date.now() - restartArmed >= 2900) { b.firstChild.textContent = 'Restart cavern'; b.classList.remove('armed'); } }, 3000); return;
   }
-  restartArmed = 0; b.firstChild.textContent = 'Restart cavern'; b.classList.remove('armed'); closeDlg('menuDlg'); if (S.kind === 'journey') startJourney(); else startPractice(S.idx);
+  restartArmed = 0; b.firstChild.textContent = 'Restart cavern'; b.classList.remove('armed'); closeDlg('menuDlg'); if (S.kind === 'journey') startJourney(); else if (S.kind === 'custom') replayCustom(); else startPractice(S.idx);
 }
 function setSpeed(v) { autoSpeed = SPEEDS[clamp(SPEEDS.indexOf(v), 0, SPEEDS.length - 1)]; $('autoSpeed').value = SPEEDS.indexOf(autoSpeed); $('autoSpeedVal').textContent = autoSpeed + '×'; save(); }
 function setView(k, anim) {
@@ -5974,6 +6178,7 @@ function setView(k, anim) {
 const testedYet = () => !!(prog.lastTest || prog.times.test || unlocked);
 function showCard() {
   if (S.kind === 'journey') return journeyCard();
+  if (S.kind === 'custom') return customCard();
   if (S.chal) {      // a challenge dive earns no medals: it is there to give the student turns to teach on
     $('foundTitle').textContent = `Prey found in ${last()} moves`; $('foundText').textContent = 'Now rewind and teach the borrowed AI, or draw a line on the chart. Press Check whenever you think it is ready.';
     $('f-replay').hidden = false; $('f-try').hidden = false;
@@ -6580,6 +6785,362 @@ function onOnline() {
   offlineFill();
 }
 
+/* ---------- map editor (Menu → Map editor). Not part of the tour. ---------- */
+const ME = { m: null, layer: 1, tool: 'rock', paint: null };
+function meLoad(m) { ME.m = m; ME.layer = Math.min(m.start[1], m.size[1] - 1); meSync(); }
+function meSync() {
+  const m = ME.m;
+  $('meName').value = m.name; $('meW').value = m.size[0]; $('meH').value = m.size[1]; $('meD').value = m.size[2];
+  ME.layer = clamp(ME.layer, 0, m.size[1] - 1);
+  $('meLayer').textContent = `Layer ${ME.layer + 1} of ${m.size[1]}` + (ME.layer === 0 ? ' (floor)' : ME.layer === m.size[1] - 1 ? ' (top)' : '');
+  $('meDown').disabled = ME.layer === 0; $('meUp').disabled = ME.layer === m.size[1] - 1;
+  for (const b of document.querySelectorAll('.meTool')) { const on = b.dataset.tool === ME.tool; b.classList.toggle('on', on); b.setAttribute('aria-pressed', on); }
+  const r = DSMaps.check(m), st = $('meStatus');
+  st.className = 'meStatus ' + (r.ok ? 'good' : 'bad');
+  st.textContent = r.ok ? `Ready to hunt. Shortest route: ${r.optimal} moves. ${m.goals.length > 1 ? `${m.goals.length} prey, in any order. ` : ''}The AI gets ${Core.capFor(r.level)} moves in a race.` : r.why;
+  $('mePlay').disabled = !r.ok || !!chal; $('meSave').disabled = !r.ok; $('meCopy').disabled = !r.ok;
+  meDraw(); meList();
+}
+function meResize() {
+  const m = ME.m, w = clamp(Math.round(+$('meW').value) || m.size[0], DSMaps.LIM.w[0], DSMaps.LIM.w[1]), h = clamp(Math.round(+$('meH').value) || m.size[1], DSMaps.LIM.h[0], DSMaps.LIM.h[1]), d = clamp(Math.round(+$('meD').value) || m.size[2], DSMaps.LIM.d[0], DSMaps.LIM.d[1]);
+  m.size = [w, h, d];
+  for (const k of [...m.rock]) { const p = k.split(',').map(Number); if (p[0] >= w || p[1] >= h || p[2] >= d) m.rock.delete(k); }
+  m.start = [Math.min(m.start[0], w - 1), Math.min(m.start[1], h - 1), Math.min(m.start[2], d - 1)];
+  m.goals = m.goals.map(g => [Math.min(g[0], w - 2), Math.min(g[1], h - 2), Math.min(g[2], d - 2)]);
+  meSync();
+}
+function meGeom() {
+  const c = $('meCanvas'), W = c.clientWidth, [X, , Z] = ME.m.size, pad = 10, u = (W - 2 * pad) / Math.max(X, Z);
+  return { c, W, X, Z, u, ox: pad + (W - 2 * pad - u * X) / 2, oz: pad + (W - 2 * pad - u * Z) / 2 };
+}
+function meDraw() {
+  const { c, W, X, Z, u, ox, oz } = meGeom(); if (!W) return;
+  const dpr = Math.min(window.devicePixelRatio || 1, 2); c.width = c.height = Math.round(W * dpr);
+  const g = c.getContext('2d'); g.setTransform(dpr, 0, 0, dpr, 0, 0); g.clearRect(0, 0, W, W);
+  const m = ME.m, y = ME.layer, rock = (x, yy, z) => m.rock.has(x + ',' + yy + ',' + z);
+  g.fillStyle = '#0a2a31'; g.fillRect(ox, oz, u * X, u * Z);
+  for (let x = 0; x < X; x++) for (let z = 0; z < Z; z++) {
+    const px = ox + x * u, pz = oz + z * u;
+    if (rock(x, y, z)) { g.fillStyle = '#3b4f52'; g.fillRect(px + 0.5, pz + 0.5, u - 1, u - 1); }
+    else if (y > 0 && rock(x, y - 1, z)) { g.strokeStyle = 'rgba(134,172,171,.35)'; g.lineWidth = 1; g.strokeRect(px + 3, pz + 3, u - 6, u - 6); }
+  }
+  g.strokeStyle = 'rgba(134,172,171,.12)'; g.lineWidth = 1;
+  for (let i = 0; i <= X; i++) { g.beginPath(); g.moveTo(ox + i * u, oz); g.lineTo(ox + i * u, oz + u * Z); g.stroke(); }
+  for (let i = 0; i <= Z; i++) { g.beginPath(); g.moveTo(ox, oz + i * u); g.lineTo(ox + u * X, oz + i * u); g.stroke(); }
+  m.goals.forEach((q, i) => {
+    const here = y === q[1] || y === q[1] + 1;
+    g.fillStyle = here ? 'rgba(255,226,122,.55)' : 'rgba(255,226,122,.14)'; g.fillRect(ox + q[0] * u + 1, oz + q[2] * u + 1, 2 * u - 2, 2 * u - 2);
+    g.fillStyle = here ? '#2a2200' : 'rgba(255,226,122,.6)'; g.font = `600 ${Math.max(10, u * 0.55)}px "Chakra Petch",sans-serif`; g.textAlign = 'center'; g.textBaseline = 'middle';
+    g.fillText(here ? 'Prey ' + (i + 1) : 'P' + (i + 1) + (q[1] > y ? '↑' : '↓'), ox + (q[0] + 1) * u, oz + (q[2] + 1) * u);
+  });
+  const s = m.start, here = s[1] === y;
+  g.fillStyle = here ? '#45e0c4' : 'rgba(69,224,196,.3)'; g.beginPath(); g.arc(ox + (s[0] + 0.5) * u, oz + (s[2] + 0.5) * u, u * 0.32, 0, 7); g.fill();
+  if (!here) { g.fillStyle = '#45e0c4'; g.font = `600 ${Math.max(9, u * 0.4)}px "Chakra Petch",sans-serif`; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(s[1] > y ? '↑' : '↓', ox + (s[0] + 0.5) * u, oz + (s[2] + 0.5) * u); }
+}
+function meCell(ev) {
+  const { c, X, Z, u, ox, oz } = meGeom(), r = c.getBoundingClientRect();
+  const x = Math.floor((ev.clientX - r.left - ox) / u), z = Math.floor((ev.clientY - r.top - oz) / u);
+  return x >= 0 && x < X && z >= 0 && z < Z ? [x, ME.layer, z] : null;
+}
+function meApply(p, first) {
+  const m = ME.m, k = p.join(',');
+  if (ME.tool === 'rock' || ME.tool === 'water') {
+    if (first) ME.paint = ME.tool === 'rock' ? !m.rock.has(k) : false;
+    if (ME.paint) { if (k !== m.start.join(',') && !m.goals.some(g => DSMaps.pocket(g).some(c => c.join(',') === k))) m.rock.add(k); } else m.rock.delete(k);
+  } else if (ME.tool === 'start' && first) { m.start = p.slice(); m.rock.delete(k); }
+  else if (ME.tool === 'prey' && first) {
+    const hit = m.goals.findIndex(g => DSMaps.pocket(g).some(c => c.join(',') === k));
+    if (hit >= 0) m.goals.splice(hit, 1);
+    else if (m.goals.length >= DSMaps.LIM.goals) { $('meNote').textContent = `A map can have at most ${DSMaps.LIM.goals} prey. Click one to remove it first.`; return; }
+    else {
+      const g = [Math.min(p[0], m.size[0] - 2), Math.min(p[1], m.size[1] - 2), Math.min(p[2], m.size[2] - 2)];
+      for (const c of DSMaps.pocket(g)) m.rock.delete(c.join(','));
+      m.goals.push(g);
+    }
+  }
+  meSync();
+}
+function meList() {
+  const box = $('meList'), maps = DSMaps.list(); box.textContent = '';
+  if (!maps.length) { const p = document.createElement('p'); p.className = 'note'; p.style.margin = '0'; p.textContent = 'No saved maps yet.'; box.appendChild(p); return; }
+  for (const q of maps) {
+    const row = document.createElement('div'); row.className = 'mi';
+    const name = document.createElement('span'); name.textContent = q.name;
+    const open = document.createElement('button'); open.type = 'button'; open.textContent = 'Open'; open.addEventListener('click', () => { const m = DSMaps.decode(q.code); if (m) { meLoad(m); $('meNote').textContent = `Opened ${q.name}.`; } });
+    const del = document.createElement('button'); del.type = 'button'; del.textContent = 'Delete';
+    del.addEventListener('click', () => { if (del.dataset.armed) { DSMaps.remove(q.name); $('meNote').textContent = `Deleted ${q.name}.`; meList(); } else { del.dataset.armed = '1'; del.textContent = 'Sure?'; } });
+    const btns = document.createElement('span'); btns.style.display = 'flex'; btns.style.gap = '4px'; btns.append(open, del);
+    row.append(name, btns); box.appendChild(row);
+  }
+}
+function openMapEditor() {
+  if (!ME.m) { const saved = DSMaps.list()[0]; ME.m = (saved && DSMaps.decode(saved.code)) || DSMaps.blank(); }
+  if (S) { S.auto = false; clearTimeout(autoTimer); }
+  closeDlg('menuDlg'); openDlg('mapEdDlg'); $('meNote').textContent = '';
+  requestAnimationFrame(() => meLoad(ME.m));
+}
+// Playing a map: it becomes a session of its own kind, with no medals or routes, and teaching works as usual.
+function playCustom(m) {
+  if (chal) return;
+  const r = DSMaps.check(m); if (!r.ok) return;
+  saveDive();
+  LEVELS.custom = [DSMaps.toSpec(m)]; delete levelCache.custom0;
+  closeDlg('mapEdDlg');
+  enter(newSession('custom', 0, myW));
+}
+function replayCustom() { if (LEVELS.custom) enter(newSession('custom', 0, myW)); }
+function leaveCustom() { if (J.mode === 'journey') startJourney(); else startPractice(practiceIdx); }
+function customCard() {
+  $('foundTitle').textContent = (S.level.count > 1 ? `All ${S.level.count} prey found in ${last()} moves` : `Prey found in ${last()} moves`) + ' · ' + S.level.name;
+  $('foundText').textContent = `Shortest route: ${S.level.optimal} moves. Rewind to teach your AI on your map, hunt it again, or go back to the game.`;
+  $('f-replay').hidden = false; $('f-replay').textContent = 'Hunt this map again'; $('f-try').hidden = true; $('foundRemind').hidden = true;
+  $('f-next').textContent = 'Back to the game';
+  $('foundCard').style.display = 'block';
+  refreshAll();
+}
+function wireMapEditor() {
+  $('m-mapedit').addEventListener('click', openMapEditor);
+  $('meClose').addEventListener('click', () => closeDlg('mapEdDlg'));
+  $('meName').addEventListener('input', () => { ME.m.name = $('meName').value.trim() || 'My cavern'; });
+  for (const id of ['meW', 'meH', 'meD']) $(id).addEventListener('change', meResize);
+  $('meNew').addEventListener('click', () => { meLoad(DSMaps.blank()); $('meNote').textContent = 'A new empty map.'; });
+  for (const b of document.querySelectorAll('.meTool')) b.addEventListener('click', () => { ME.tool = b.dataset.tool; meSync(); });
+  $('meUp').addEventListener('click', () => { ME.layer++; meSync(); });
+  $('meDown').addEventListener('click', () => { ME.layer--; meSync(); });
+  $('meFill').addEventListener('click', () => { const m = ME.m; for (let x = 0; x < m.size[0]; x++) for (let z = 0; z < m.size[2]; z++) meApplyQuiet(m, [x, ME.layer, z], true); meSync(); });
+  $('meClear').addEventListener('click', () => { const m = ME.m; for (let x = 0; x < m.size[0]; x++) for (let z = 0; z < m.size[2]; z++) m.rock.delete(x + ',' + ME.layer + ',' + z); meSync(); });
+  const cv = $('meCanvas');
+  cv.addEventListener('pointerdown', ev => { const p = meCell(ev); if (!p) return; cv.setPointerCapture(ev.pointerId); ME.down = p.join(','); meApply(p, true); });
+  cv.addEventListener('pointermove', ev => { if (!ME.down || (ME.tool !== 'rock' && ME.tool !== 'water')) return; const p = meCell(ev); if (!p || p.join(',') === ME.down) return; ME.down = p.join(','); meApply(p, false); });
+  cv.addEventListener('pointerup', () => { ME.down = null; });
+  $('mePlay').addEventListener('click', () => playCustom(ME.m));
+  $('meSave').addEventListener('click', () => { $('meNote').textContent = DSMaps.saveMap(ME.m) ? `Saved ${ME.m.name}.` : 'This browser could not save it. Copy the code instead.'; meList(); });
+  $('meCopy').addEventListener('click', async () => {
+    const code = DSMaps.encode(ME.m); $('meCode').value = code; $('meCode').select();
+    try { await navigator.clipboard.writeText(code); $('meNote').textContent = 'Map code copied.'; } catch (e) { $('meNote').textContent = 'Map code is in the box. Copy it from there.'; }
+  });
+  $('meLoad').addEventListener('click', () => { const m = DSMaps.decode($('meCode').value); if (m) { meLoad(m); $('meNote').textContent = `Loaded ${m.name}.`; } else $('meNote').textContent = 'That is not a working map code.'; });
+  window.addEventListener('resize', () => { if ($('mapEdDlg').classList.contains('open')) meDraw(); if ($('sandDlg').classList.contains('open')) { sbDrawLoss(); sbDrawMap(); } }, { signal: ctl.signal });
+}
+function meApplyQuiet(m, p, solid) { const k = p.join(','); if (solid && k !== m.start.join(',') && !m.goals.some(g => DSMaps.pocket(g).some(c => c.join(',') === k))) m.rock.add(k); }
+
+/* ---------- sandbox (Menu → Sandbox). A free lab that never touches the player's AI. Not part of the tour. ----------
+   A plain network of any size learns the distance to the prey from the four senses, in one cavern, with plain
+   gradient descent at the learning rate the player picks. Then it can hunt that cavern with the fixed steering rule. */
+const SB = { net: null, L: null, data: null, hist: [], running: false, seed: 1, hunt: null };
+function sbRand() { SB.seed = (Math.imul(SB.seed, 1664525) + 1013904223) >>> 0; return SB.seed / 4294967296; }
+function sbSizes() { const n = +$('sbNeurons').value, l = +$('sbLayers').value; return [Core.NI, ...Array(l).fill(n), 1]; }
+function sbNewNet() {
+  const sizes = sbSizes(), W = [], B = [];
+  for (let i = 1; i < sizes.length; i++) {
+    const scale = Math.sqrt(2 / sizes[i - 1]);
+    W.push(Array.from({ length: sizes[i] }, () => Array.from({ length: sizes[i - 1] }, () => (sbRand() * 2 - 1) * scale)));
+    B.push(new Array(sizes[i]).fill(0));
+  }
+  SB.net = { sizes, W, B }; SB.hist = []; SB.hunt = null;
+}
+const SB_SCALE = 40;      // distances are learned as a fraction of 40 moves
+function sbForward(x) {
+  const acts = [x]; let a = x;
+  SB.net.W.forEach((Wl, li) => {
+    const last = li === SB.net.W.length - 1;
+    a = Wl.map((row, j) => { let t = SB.net.B[li][j]; for (let i = 0; i < row.length; i++) t += row[i] * a[i]; return last ? t : Math.max(0, t); });
+    acts.push(a);
+  });
+  return acts;
+}
+const sbPredict = x => Math.max(0, sbForward(x).pop()[0] * SB_SCALE);
+function sbTrainOne(x, y, lr) {
+  const acts = sbForward(x), Lc = SB.net.W.length;
+  let delta = [acts[Lc][0] - y / SB_SCALE];
+  for (let li = Lc - 1; li >= 0; li--) {
+    const Wl = SB.net.W[li], prev = acts[li], next = new Array(prev.length).fill(0);
+    for (let j = 0; j < Wl.length; j++) {
+      const dj = delta[j]; if (!dj) continue;
+      for (let i = 0; i < prev.length; i++) { next[i] += Wl[j][i] * dj; Wl[j][i] -= lr * dj * prev[i]; }
+      SB.net.B[li][j] -= lr * dj;
+    }
+    if (li > 0) delta = next.map((v, i) => acts[li][i] > 0 ? v : 0);
+  }
+}
+function sbData() {
+  const L = SB.L, out = [];
+  for (const key of L.open) { const p = key.split(',').map(Number), y = L.steps(p, 0); if (!Number.isFinite(y)) continue; for (let t = 0; t < 3; t++) out.push({ x: L.signals(p, t, 0), y }); }
+  return out;
+}
+function sbError() { let e = 0; for (const d of SB.data) e += Math.abs(sbPredict(d.x) - d.y); const v = e / SB.data.length; return Number.isFinite(v) ? v : Infinity; }
+function sbRound() {
+  const lr = Math.pow(10, +$('sbRate').value), D = SB.data;
+  for (let i = D.length - 1; i > 0; i--) { const j = Math.floor(sbRand() * (i + 1)); [D[i], D[j]] = [D[j], D[i]]; }
+  for (const d of D) sbTrainOne(d.x, d.y, lr);
+  SB.hist.push(sbError()); SB.hunt = null;
+  sbShow();
+}
+function sbCaves() {
+  const sel = $('sbCave'), was = sel.value; sel.textContent = '';
+  LEVELS.practice.slice(0, 20).forEach((l, i) => { const o = document.createElement('option'); o.value = 'p' + i; o.textContent = l.name; sel.appendChild(o); });
+  DSMaps.list().forEach((q, i) => { const o = document.createElement('option'); o.value = 'm' + i; o.textContent = q.name + ' (your map)'; sel.appendChild(o); });
+  if ([...sel.options].some(o => o.value === was)) sel.value = was;
+}
+function sbLevel() {
+  const v = $('sbCave').value;
+  if (v[0] === 'm') { const q = DSMaps.list()[+v.slice(1)], m = q && DSMaps.decode(q.code); if (m) return Core.buildLevel(DSMaps.toSpec(m)); }
+  return Core.buildLevel(LEVELS.practice[+v.slice(1) || 0]);
+}
+function sbSetup(keepNet) { SB.L = sbLevel(); SB.data = sbData(); if (!keepNet || !SB.net) sbNewNet(); SB.hist = []; SB.hunt = null; sbShow(); }
+function sbShow() {
+  const sizes = sbSizes(); let n = 0; for (let i = 1; i < sizes.length; i++) n += sizes[i] * (sizes[i - 1] + 1);
+  $('sbLayersVal').textContent = $('sbLayers').value; $('sbNeuronsVal').textContent = $('sbNeurons').value;
+  const lr = Math.pow(10, +$('sbRate').value); $('sbRateVal').textContent = lr >= 0.01 ? lr.toFixed(2) : lr.toPrecision(2);
+  $('sbSize').textContent = `${sizes.join(' → ')}: ${n} weights. Your game AI has ${Core.NW}.`;
+  const h = SB.hist, e = h.length ? h[h.length - 1] : sbError();
+  $('sbStat').textContent = !Number.isFinite(e) ? `Round ${h.length}: the error blew up. The learning rate is too high. Lower it and press New random weights.`
+    : `Round ${h.length}: off by ${e.toFixed(2)} moves on average` + (h.length > 1 && Number.isFinite(h[h.length - 2]) ? (e.toFixed(2) === h[h.length - 2].toFixed(2) ? ' (about the same as last round)' : ` (${e < h[h.length - 2] ? 'down' : 'up'} from ${h[h.length - 2].toFixed(2)})`) : '') + '.';
+  $('sbRun').textContent = SB.running ? 'Pause' : 'Train';
+  sbDrawLoss(); sbDrawMap();
+}
+function sbDrawLoss() {
+  const c = $('sbLoss'), W = c.clientWidth, H = c.clientHeight; if (!W) return;
+  const dpr = Math.min(window.devicePixelRatio || 1, 2); c.width = W * dpr; c.height = H * dpr;
+  const g = c.getContext('2d'); g.setTransform(dpr, 0, 0, dpr, 0, 0); g.clearRect(0, 0, W, H);
+  const h = SB.hist.map(v => Number.isFinite(v) ? v : NaN), pad = 30, top = Math.max(5, Math.ceil(Math.max(0, ...h.filter(Number.isFinite)) / 5) * 5);
+  const n = Math.max(20, h.length), X = i => pad + i * (W - pad - 8) / (n - 1 || 1), Y = v => 8 + (1 - Math.min(v, top) / top) * (H - 26);
+  g.font = '10px "Chakra Petch",sans-serif'; g.textBaseline = 'middle'; g.textAlign = 'right';
+  for (let v = 0; v <= top; v += top / 5) { g.strokeStyle = 'rgba(134,172,171,.15)'; g.beginPath(); g.moveTo(pad, Y(v)); g.lineTo(W - 8, Y(v)); g.stroke(); g.fillStyle = '#86acab'; g.fillText(String(Math.round(v)), pad - 5, Y(v)); }
+  g.strokeStyle = '#4aa8ff'; g.lineWidth = 1.8; g.beginPath(); let on = false;
+  h.forEach((v, i) => { if (!Number.isFinite(v)) { on = false; return; } if (on) g.lineTo(X(i), Y(v)); else g.moveTo(X(i), Y(v)); on = true; }); g.stroke();
+  g.fillStyle = '#86acab'; g.textAlign = 'center'; g.fillText('rounds', W / 2, H - 7);
+}
+function sbDrawMap() {
+  const c = $('sbMap'), W = c.clientWidth, L = SB.L; if (!W || !L) return;
+  const dpr = Math.min(window.devicePixelRatio || 1, 2); c.width = c.height = W * dpr;
+  const g = c.getContext('2d'); g.setTransform(dpr, 0, 0, dpr, 0, 0); g.clearRect(0, 0, W, W);
+  const [X, Y, Z] = L.size, pad = 10, u = (W - 2 * pad) / Math.max(X, Z), ox = pad + (W - 2 * pad - u * X) / 2, oz = pad + (W - 2 * pad - u * Z) / 2;
+  for (let x = 0; x < X; x++) for (let z = 0; z < Z; z++) {
+    let rock = 0; for (let y = 0; y < Y; y++) if (!L.isOpen([x, y, z])) rock++;
+    g.fillStyle = `rgba(${Math.round(10 + 50 * rock / Y)},${Math.round(42 + 40 * rock / Y)},${Math.round(49 + 35 * rock / Y)},1)`; g.fillRect(ox + x * u, oz + z * u, u, u);
+  }
+  for (const b of L.beacons) { g.fillStyle = 'rgba(255,226,122,.7)'; g.fillRect(ox + b.corner[0] * u, oz + b.corner[2] * u, 2 * u, 2 * u); }
+  const s = L.start.p; g.fillStyle = '#45e0c4'; g.beginPath(); g.arc(ox + (s[0] + 0.5) * u, oz + (s[2] + 0.5) * u, u * 0.35, 0, 7); g.fill();
+  if (SB.hunt) {
+    g.strokeStyle = SB.hunt.found ? '#4aa8ff' : '#ff7d6e'; g.lineWidth = 2; g.beginPath();
+    SB.hunt.trace.forEach((t, i) => { const px = ox + (t.pose.p[0] + 0.5) * u, pz = oz + (t.pose.p[2] + 0.5) * u; if (i) g.lineTo(px, pz); else g.moveTo(px, pz); }); g.stroke();
+  }
+}
+function sbLoop() {
+  if (!SB.running || dead || !$('sandDlg').classList.contains('open')) { SB.running = false; sbShow(); return; }
+  sbRound();
+  const e = SB.hist[SB.hist.length - 1];
+  if (!Number.isFinite(e) || SB.hist.length >= 300) { SB.running = false; sbShow(); return; }
+  requestAnimationFrame(sbLoop);
+}
+function openSandbox() {
+  if (S) { S.auto = false; clearTimeout(autoTimer); }
+  closeDlg('menuDlg'); openDlg('sandDlg'); sbCaves();
+  requestAnimationFrame(() => sbSetup(true));
+}
+function wireSandbox() {
+  $('m-sandbox').addEventListener('click', openSandbox);
+  $('sbClose').addEventListener('click', () => { SB.running = false; closeDlg('sandDlg'); });
+  $('sbCave').addEventListener('change', () => { SB.running = false; sbSetup(false); });
+  for (const id of ['sbLayers', 'sbNeurons']) $(id).addEventListener('input', () => { SB.running = false; sbNewNet(); sbShow(); });
+  $('sbRate').addEventListener('input', sbShow);
+  $('sbRun').addEventListener('click', () => { SB.running = !SB.running; if (SB.running) { if (!Number.isFinite(SB.hist[SB.hist.length - 1] ?? 0)) sbNewNet(); requestAnimationFrame(sbLoop); } sbShow(); });
+  $('sbStep').addEventListener('click', () => { SB.running = false; sbRound(); });
+  $('sbReset').addEventListener('click', () => { SB.running = false; sbNewNet(); sbShow(); });
+  $('sbHunt').addEventListener('click', () => {
+    const L = SB.L, cap = Core.capFor(L), r = Core.runBot(L, x => { const v = sbPredict(x); return Number.isFinite(v) ? v : 99; }, cap);
+    SB.hunt = r; sbDrawMap();
+    $('sbHuntNote').textContent = r.found ? `Found the prey in ${r.moves} moves (shortest ${L.optimal}).` : `Did not find the prey within ${cap} moves. Train it more, or try another size or learning rate.`;
+  });
+}
+
+/* ---------- keyboard shortcut editor (Menu → Keyboard shortcuts). Not part of the tour. ----------
+   Every shortcut keeps its built-in key inside the game; a custom key is translated to that built-in key as it is
+   pressed, and a built-in key that was moved elsewhere stops working, so the old key is free for something else. */
+const KEY_ACTIONS = [
+  ['Moving', [['w', 'Swim up'], ['a', 'Turn left'], ['d', 'Turn right'], ['s', 'Swim down'], [' ', 'Swim straight'], ['u', 'Undo move'], ['g', 'Let AI drive'], ['c', 'Recenter camera'], ['m', 'Map'], ['=', 'Simulate'], ['\\', 'Switch senses view']]],
+  ['Hunts', [['n', 'Next cavern'], ['b', 'Restart or hunt again'], ['7', 'Let the AI try']]],
+  ['Teaching', [['q', 'Rewind back'], ['e', 'Rewind forward'], ['r', 'Back to now'], ['t', 'Type a lesson'], ['z', 'Undo lesson'], ['3', 'Teach line'], ['4', 'Clear line'], ['f', 'Reinforce'], ['j', "Don't reinforce"], ['1', 'Distance net'], ['2', 'Steering net'], ['v', 'Advanced view']]],
+  ['AI driving', [['[', 'Slower'], [']', 'Faster'], [',', 'More exploit'], ['.', 'More explore'], ['{', 'Less curious'], ['}', 'More curious']]],
+  ['Windows', [['h', 'How to play'], ['p', 'Settings'], ['l', 'Cavern list'], ['-', 'Evolution'], ["'", 'Senses lab'], ['`', 'Sleep'], ['#', 'Memory'], ['i', 'Tests'], ['9', 'Steering guide'], [';', 'Credit assignment'], ['0', 'Mutation lab'], ['/', 'How Teach works'], ['8', 'Logbook'], ['5', 'Routes'], ['6', 'Challenges'], ['o', 'Race a bot'], ['k', 'Skins'], ['x', 'Export / import'], ['y', 'Host a competition']]],
+];
+const KEY_STORE = 'deepsignal.keys';
+let keyMap = {};      // built-in key → the player's key, only for the ones changed
+try { const m = JSON.parse(localStorage.getItem(KEY_STORE) || '{}'); if (m && typeof m === 'object') for (const [a, b] of Object.entries(m)) if (typeof b === 'string' && b.length === 1) keyMap[a] = b; } catch (e) { /* storage unavailable */ }
+let keyRev = {};
+const keyOf = def => keyMap[def] ?? def;
+const keyLabel = k => k === ' ' ? 'Space' : k.toUpperCase();
+function keyIndex() { keyRev = {}; for (const [def, k] of Object.entries(keyMap)) keyRev[k] = def; }
+// Turns the key pressed into the built-in key of the shortcut it now stands for ('' when that key was moved away).
+function keyAct(k) {
+  if (k.length !== 1) return k;
+  if (k in keyRev) return keyRev[k];
+  return k in keyMap ? '' : k;
+}
+function keySave() { try { if (Object.keys(keyMap).length) localStorage.setItem(KEY_STORE, JSON.stringify(keyMap)); else localStorage.removeItem(KEY_STORE); } catch (e) { /* kept for this visit */ } }
+// Shows the player's keys on every badge and on the move pad.
+function keyBadges() {
+  for (const el of document.querySelectorAll('[data-k]')) {
+    if (el.dataset.k0 === undefined) el.dataset.k0 = el.dataset.k;
+    const d = el.dataset.k0;
+    if (d.length === 1 && d !== '↵') el.dataset.k = keyLabel(keyOf(d.toLowerCase()));
+  }
+  for (const b of document.querySelectorAll('#pad button[data-move]')) {
+    if (b.dataset.key0 === undefined) b.dataset.key0 = b.dataset.key || '';
+    const d = b.dataset.key0 === 'Space' ? ' ' : b.dataset.key0.toLowerCase();
+    if (!d) continue;
+    const label = keyLabel(keyOf(d)); b.dataset.key = label;
+    const small = b.querySelector('small'); if (small && !b.classList.contains('rock')) small.textContent = label;
+  }
+}
+let keyWait = null;
+function keyList() {
+  const list = $('keysList'); list.textContent = '';
+  for (const [group, rows] of KEY_ACTIONS) {
+    const h = document.createElement('h3'); h.textContent = group; list.appendChild(h);
+    for (const [def, name] of rows) {
+      const row = document.createElement('div'); row.className = 'keyRow';
+      const label = document.createElement('span'); label.textContent = name;
+      const btn = document.createElement('button'); btn.type = 'button'; btn.dataset.def = def;
+      const waiting = keyWait === def;
+      btn.textContent = waiting ? 'Press a key…' : keyLabel(keyOf(def));
+      btn.className = waiting ? 'wait' : def in keyMap ? 'changed' : '';
+      btn.setAttribute('aria-label', `${name}: ${waiting ? 'press the new key' : keyLabel(keyOf(def))}`);
+      btn.addEventListener('click', () => { keyWait = keyWait === def ? null : def; $('keysNote').textContent = keyWait ? `Press the new key for ${name}.` : ''; keyList(); if (keyWait) list.querySelector(`[data-def="${CSS.escape(def)}"]`)?.focus(); });
+      row.append(label, btn); list.appendChild(row);
+    }
+  }
+}
+function keyBind(def, k) {
+  const name = KEY_ACTIONS.flatMap(g => g[1]).find(r => r[0] === def)?.[1] || '';
+  const other = KEY_ACTIONS.flatMap(g => g[1]).find(r => r[0] !== def && keyOf(r[0]) === k);
+  const old = keyOf(def);
+  const set = (d, key) => { if (key === d) delete keyMap[d]; else keyMap[d] = key; };
+  set(def, k);
+  if (other) set(other[0], old);
+  keyIndex(); keySave(); keyBadges();
+  $('keysNote').textContent = other ? `${name} is now ${keyLabel(k)}. ${other[1]} moved to ${keyLabel(old)}.` : `${name} is now ${keyLabel(k)}.`;
+}
+function openKeys() { keyWait = null; $('keysNote').textContent = ''; keyList(); closeDlg('menuDlg'); openDlg('keysDlg'); $('keysClose').focus({ preventScroll: true }); }
+function wireKeyEditor() {
+  keyIndex(); keyBadges();
+  $('m-keys').addEventListener('click', openKeys);
+  $('keysClose').addEventListener('click', () => { keyWait = null; closeDlg('keysDlg'); });
+  $('keysReset').addEventListener('click', () => { keyMap = {}; keyWait = null; keyIndex(); keySave(); keyBadges(); keyList(); $('keysNote').textContent = 'Every shortcut is back to its usual key.'; });
+  // Catch the next key while a shortcut is waiting, before the game's own key handling sees it.
+  window.addEventListener('keydown', e => {
+    if (!keyWait || !$('keysDlg').classList.contains('open')) return;
+    if (['Shift', 'Control', 'Alt', 'Meta', 'CapsLock', 'Tab'].includes(e.key)) return;
+    e.preventDefault(); e.stopImmediatePropagation();
+    const def = keyWait;
+    if (e.key === 'Escape') { keyWait = null; $('keysNote').textContent = 'Not changed.'; }
+    else if (e.key.length !== 1 || e.ctrlKey || e.metaKey || e.altKey) { $('keysNote').textContent = 'Pick a letter, number, symbol or Space. Arrow keys and Enter are kept for moving.'; return; }
+    else { keyWait = null; keyBind(def, e.key.toLowerCase()); }
+    keyList(); $('keysList').querySelector(`[data-def="${CSS.escape(def)}"]`)?.focus();
+  }, { capture: true, signal: ctl.signal });
+}
+
 /* ---------- guided tour: spotlights each control in turn and says what it is for ---------- */
 let TOUR = [];
 /* The tour comes in parts, each shown a little before the player needs it: the basics on the first dive, more tools
@@ -6605,7 +7166,7 @@ const tourSteps = id => ({
     { t: 'What each control does', x: "Here are the controls for your first hunt. You can skip at any time." },
     { t: 'How your AI learns', x: "On your first hunt, find the food. The teaching panel opens when you reach it." },
     { at: ['#hudInfo'], t: 'Where you are', x: "See your cavern and move count." },
-    { at: ['#padGroup'], t: 'Move the animal', x: "Turn and swim with the move buttons. Avoid “rock.” At zero health, your fish recovers with up to two random setbacks." },
+    { at: ['#padGroup'], t: 'Move the animal', x: "Turn and swim with the move buttons. Avoid “rock.”" },
     { at: ['#decision'], t: "The AI's prediction", x: "Watch how far away the AI thinks food is and which move it would pick." },
     { at: ['#handsOff'], t: 'Let AI drive', x: "Let the AI choose the moves. Press Stop the AI to take over." },
     { at: ['#viewGroup'], t: 'Look around', x: "Drag the water to look around. Recenter returns the camera behind the animal." },
@@ -6616,22 +7177,22 @@ const tourSteps = id => ({
   ],
   firstTeaching: [
     { t: 'Teach your first lesson', x: "You reached food. Teach the AI that it had 0 moves left." },
-    { at: ['#rewindGroup'], t: 'Rewind', x: "Back and Fwd review earlier turns. Now returns to the latest turn." },
+    { at: ['#keyT', '#teachBtn'], t: 'Teach', x: "Type how many moves were left to the food, then press Teach to nudge the AI's guess toward that number. Try 0 here, where you reached food. You can teach the same turn again." },
+    { at: ['#rewindGroup'], t: 'Rewind', x: "Back and Fwd review earlier turns, so you can teach those too. Now returns to the most recent turn.", low: true },
     { at: ['#turnTitle', '#readout'], t: 'The turn you are looking at', x: "Compare what the AI guessed then with what it guesses now." },
-    { at: ['#teachForm label', '#keyT', '#teachBtn'], t: 'Teach', x: "Pick a turn and type how many moves you think were left to the food. Press Teach to nudge the guess toward that number. Try 0 on the turn you reached food. You can teach the same turn again." },
     { at: ['#undoBtn'], t: 'Undo', x: "Take back the last lesson." },
-    { at: ['#chartTitle', '#chart'], t: 'What the AI said each turn', x: "Solid dots show the original guesses. Hollow dots show the updated guesses. Expand graph opens it full-screen for more precise teaching." },
+    { at: ['#chartTitle', '#chart'], t: 'What the AI said each turn', x: "Orange dots show the original guesses. Blue dots show the updated guesses. Expand graph opens it full-screen for more precise teaching." },
+    { at: ['#netTitle', '#net'], t: "The AI's brain, live", x: "Four sense readings go in. The network predicts how many moves are left. Watch the links change as you teach." },
   ],
   firstEvolution: [
-    { menu: true, at: ['#m-evo'], t: 'Evolution is open', x: "Practise skills in Evolution using food and time you could spend hunting." },
+    { menu: true, at: ['#m-evo'], t: 'Evolution is open', x: "Practice skills in Evolution using food and time you could spend hunting." },
   ],
   lineTeaching: [
     { at: ['#chartTitle', '#chart'], t: 'Teach several turns at once', x: "Draw how many moves were left at each turn. For a direct route, draw a countdown to 0 at the food. Hold Shift to draw straight, then press Teach line to nudge all those guesses at once." },
   ],
   more: [
-    { t: 'Three caverns found', x: "You can now see the network and test your AI." },
-    { at: ['#netTitle', '#net'], t: "The AI's brain, live", x: "Four sense readings go in. The network predicts how many moves are left." },
-    { menu: true, at: ['#m-test'], t: 'Tests and diagnostics', x: "Send your AI through Caverns 1 to 20. Passing unlocks the steering network." },
+    { t: 'Three caverns found', x: "You can now test your AI and use more of the menu." },
+    { menu: true, at: ['#m-test'], t: 'Tests and diagnostics', x: "Send your AI through Caverns 1 to 20. Passing unlocks more brainpower." },
     { menu: true, at: ['#m-routes'], t: 'Routes', x: "Replay your hunts and compare the AI’s first attempt with its latest one." },
     { menu: true, at: ['#m-bp'], t: 'How Teach works', x: "See how a lesson changes the network’s weights." },
     { menu: true, at: ['#m-log'], t: 'Logbook', x: "Find your medals, times and achievements here." },
@@ -6647,7 +7208,7 @@ const tourSteps = id => ({
     { menu: true, at: ['#m-export'], t: 'Export / import AI', x: "Copy your AI as a code, enter it in a competition, or load an older AI." },
     { menu: true, at: ['#m-host'], t: 'Host a competition', x: "Open the class scoreboard. Use the room code to collect entries." },
     { menu: true, at: ['#m-offline'], t: 'Offline play', x: "Download a copy with your progress so you can play without internet." },
-    { t: 'That is the whole menu', x: "Pass the test to unlock steering lessons." },
+    { t: 'That is the whole menu', x: "Pass the test to unlock more brainpower." },
   ],
   multi: [
     { t: 'More than one prey', x: "Reach every prey in any order. Signals come from the nearest prey still lit." },
@@ -6757,6 +7318,42 @@ function tourTargetBounds(elements, vw, vh, gap = TOUR_GAP) {
   return bounds;
 }
 
+// Steps that point at buttons trace the button's own outline instead of a box around it, and the line bends round
+// the shortcut badge where one sits on the button's corner.
+function tourButtonShapes(elements) {
+  // a shortcut wrapper round a text box (the T beside the Teach number) counts as that text box
+  const face = el => el.tagName === 'BUTTON' ? el : el.matches('span[data-k]') && el.querySelector(':scope > input') || null;
+  if (!elements.length || !elements.every(face)) return null;
+  const shapes = [], px = v => parseFloat(v) || 0;
+  for (const el of elements) {
+    const b = el.getBoundingClientRect(), cs = getComputedStyle(face(el));
+    const fb = face(el).getBoundingClientRect();
+    shapes.push({ x: fb.left, y: fb.top, w: fb.width, h: fb.height, r: px(cs.borderTopLeftRadius) });
+    if (!keysOn || !el.matches('[data-k]')) continue;
+    const a = getComputedStyle(el, '::after');
+    if (a.display === 'none' || a.position !== 'absolute') continue;      // an inline badge sits inside the button
+    const g = (tourInnerBox.ctx ||= document.createElement('canvas').getContext('2d'));
+    g.font = `${a.fontStyle} ${a.fontWeight} ${a.fontSize} ${a.fontFamily}`;
+    const w = Math.max(px(a.minWidth), g.measureText(el.dataset.k).width + px(a.paddingLeft) + px(a.paddingRight) + px(a.borderLeftWidth) * 2);
+    const h = px(a.height) || 16, right = b.right - px(a.right), top = b.top + px(a.top) + px(a.marginTop);
+    shapes.push({ x: right - w, y: top, w, h, r: px(a.borderTopLeftRadius) });
+  }
+  return shapes;
+}
+function tourDrawShapes(shapes) {
+  const svg = $('tourShape'), ns = 'http://www.w3.org/2000/svg';
+  svg.toggleAttribute('hidden', !shapes);
+  if (!shapes) return;
+  const make = (inset) => shapes.map(q => {
+    const e = document.createElementNS(ns, 'rect');
+    for (const [k, v] of Object.entries({ x: q.x + inset, y: q.y + inset, width: Math.max(0, q.w - inset * 2), height: Math.max(0, q.h - inset * 2), rx: Math.max(0, q.r - inset) })) e.setAttribute(k, v);
+    return e;
+  });
+  $('tourDimHoles').replaceChildren(...make(0));
+  $('tourRingHoles').replaceChildren(...make(1));      // the line covers the button's own 1px border and the 2px just outside it
+  $('tourRing').replaceChildren(...make(0));
+}
+
 function tourPlace() {
   if (tourAt < 0) return;
   const step = TOUR[tourAt], spot = $('tourSpot'), card = $('tourCard');
@@ -6765,7 +7362,7 @@ function tourPlace() {
   const bodyStyle = document.body.style;
   const docked = !!bodyStyle.getPropertyValue('--tour-dock');
   let r = tourTargetBounds(elements, vw, vh);
-  const obstacles = tourTargets({ at: ['#decision', '#hud', '#controls', '#menu', '#foundCard',
+  const obstacles = tourTargets({ at: ['#decision', '#hud', '#rewindGroup', '#padGroup', '#viewGroup', '#handsOff', '#menu', ...(step.low ? [] : ['#foundCard']),
     '#panel', '#menuDlg.open .card', '#mapBox', '#chalBar'] })
     .map(el => tourTargetBounds([el], vw, vh, 0)).filter(Boolean);
   const center = { l: vw / 2, t: 8 - 9, r: vw / 2, b: 8 - 9 };
@@ -6781,7 +7378,9 @@ function tourPlace() {
     if (r) { r.t = Math.max(dockHeight, r.t); if (r.t >= r.b) r = null; }
     at = { x: r ? clamp(r.l, 8, Math.max(8, vw - card.offsetWidth - 8)) : Math.max(8, (vw - card.offsetWidth) / 2), y: 8 };
   }
-  spot.className = r ? '' : 'none';
+  const shapes = r ? tourButtonShapes(tourTargets(step)) : null;
+  tourDrawShapes(shapes);
+  spot.className = shapes ? 'shape' : r ? '' : 'none';
   spot.style.left = (r?.l ?? vw / 2) + 'px';
   spot.style.top = (r?.t ?? vh / 2) + 'px';
   spot.style.width = (r ? r.r - r.l : 0) + 'px';
@@ -6804,7 +7403,9 @@ function tourKeyHints(step) {
     }
   }
   const row = $('tourKeys');
-  row.replaceChildren(...[...keys].map(key => {
+  const lead = document.createElement('span');
+  lead.className = 'lead'; lead.textContent = keys.size > 1 ? 'Keybinds:' : 'Keybind:';
+  row.replaceChildren(...(keys.size ? [lead] : []), ...[...keys].map(key => {
     const badge = document.createElement('kbd');
     badge.textContent = key;
     return badge;
@@ -6822,7 +7423,7 @@ function tourShow(i) {
   tourPlace(); $('tourNext').focus({ preventScroll: true });
 }
 function tourStart(onlyNew) { if (S) { S.auto = false; clearTimeout(autoTimer); } TOUR = tourList(!!onlyNew); if (!TOUR.length) return; document.body.classList.add('touring'); $('tour').hidden = false; tourShow(0); }
-function tourEnd() { tourAt = -1; resetTourDock(); document.body.classList.remove('touring'); closeDlg('menuDlg'); $('tour').hidden = true; tourDone = true; for (const id of TOUR_IDS) tourSeen()[id] = true; save(); setTimeout(tourCheck, 400); }
+function tourEnd() { tourAt = -1; tourDrawShapes(null); resetTourDock(); document.body.classList.remove('touring'); closeDlg('menuDlg'); $('tour').hidden = true; tourDone = true; for (const id of TOUR_IDS) tourSeen()[id] = true; save(); setTimeout(tourCheck, 400); }
 
 /* ---------- wiring ---------- */
 function boot() {
@@ -7160,9 +7761,10 @@ function boot() {
   $('f-next').addEventListener('click', () => {
     if (chal) return;
     if (S.kind === 'journey') { nextHunt(); return; }
+    if (S.kind === 'custom') { leaveCustom(); return; }
     if (S.idx < LEVELS.practice.length - 1) startPractice(S.idx + 1); else { refreshExport(); $('exportName').value = botName; openDlg('exportDlg'); }
   });
-  $('f-replay').addEventListener('click', () => { if (S.kind === 'journey') openEvo(); else startPractice(S.idx); });
+  $('f-replay').addEventListener('click', () => { if (S.kind === 'journey') openEvo(); else if (S.kind === 'custom') replayCustom(); else startPractice(S.idx); });
 
   $('startBtn').addEventListener('click', () => {
     if (gateWanted()) return;
@@ -7227,6 +7829,9 @@ function boot() {
   { const o = document.createElement('option'); o.value = 'j'; o.textContent = 'The journey (food and time count)'; sel.insertBefore(o, sel.firstChild); }
   sel.addEventListener('change', () => { if (sel.value === 'j') startJourney(); else startPractice(+sel.value); sel.blur(); });
 
+  wireKeyEditor(); wireMapEditor(); wireSandbox();
+  // keep the tour's highlight on its target when the layout shifts under it (a notice closing, the panel opening)
+  if (window.ResizeObserver) { let queued = 0; const ro = new ResizeObserver(() => { if (tourAt < 0 || queued) return; queued = requestAnimationFrame(() => { queued = 0; tourPlace(); }); }); ro.observe($('stage')); ro.observe($('panel')); ctl.signal.addEventListener('abort', () => ro.disconnect()); }
   const KEYS = { w: 'up', arrowup: 'up', s: 'down', arrowdown: 'down', a: 'left', arrowleft: 'left', d: 'right', arrowright: 'right', ' ': 'straight', enter: 'straight' };
   window.addEventListener('keydown', e => {
     const tag = (e.target.tagName || '').toLowerCase();
@@ -7244,7 +7849,7 @@ function boot() {
       else if (started) { openMenu(); e.preventDefault(); }
       return;
     }
-    const k = e.key.toLowerCase(), inMenu = $('menuDlg').classList.contains('open') && document.querySelectorAll('.dlg.open').length === 1 && "hxbiokply908567/;-'".includes(k) && k.length === 1;
+    const k = keyAct(e.key.toLowerCase()), inMenu = $('menuDlg').classList.contains('open') && document.querySelectorAll('.dlg.open').length === 1 && "hxbiokply908567/;-'".includes(k) && k.length === 1;
     if (k === '7' && tag !== 'input' && tag !== 'textarea' && $('routeDlg').classList.contains('open') && document.querySelectorAll('.dlg.open').length === 1 && !e.ctrlKey && !e.metaKey && !e.altKey) { e.preventDefault(); tryNow(); return; }      // 7 also works inside the Routes window
     if (tag === 'input' || tag === 'textarea' || tag === 'select' || tag === 'button' && (e.key === ' ' || e.key === 'Enter') || (document.querySelector('.dlg.open') && !inMenu) || e.ctrlKey || e.metaKey || e.altKey) return;
     if (inMenu && k !== 'b' && k !== 'l') closeDlg('menuDlg');
@@ -7347,7 +7952,7 @@ const $ = id => document.getElementById(id);
 const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
 const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
 const COLORS = ['#45e0c4', '#ffe27a', '#ff7d6e', '#6fc3ff', '#c79bff', '#ff9d4d', '#9be36b', '#ff8fd0', '#8fa8ff', '#e0e0e0', '#3fd0ff', '#ffc24a'];
-const CAVES = CONTEST.map(Core.buildLevel);
+let CAVES = CONTEST.map(Core.buildLevel);
 
 const decodeAI = Core.decodeAI;      // same code format the game exports
 
@@ -7550,7 +8155,24 @@ function showResults() {
   });
   $('results').scrollIntoView({ behavior: reduce ? 'auto' : 'smooth', block: 'start' });
 }
+// The caverns for this race: the standard six, or the custom maps ticked and pasted.
+function pickCaves() {
+  if (document.querySelector('input[name=caveSet]:checked').value !== 'custom') { CAVES = CONTEST.map(Core.buildLevel); return true; }
+  const maps = [...document.querySelectorAll('#customList input:checked')].map(b => DSMaps.decode(b.value));
+  const lines = $('mapCodes').value.split(/\s+/).filter(Boolean), bad = lines.filter(l => !DSMaps.decode(l)).length;
+  maps.push(...lines.map(DSMaps.decode).filter(Boolean));
+  if (!maps.length) { $('customNote').textContent = bad ? 'Those map codes do not work. Check them, or tick a saved map.' : 'Tick a saved map or paste a map code first.'; return false; }
+  CAVES = maps.map(m => Core.buildLevel(DSMaps.toSpec(m)));
+  $('customNote').textContent = `${CAVES.length} map${CAVES.length > 1 ? 's' : ''} in this race.` + (bad ? ` ${bad} code${bad > 1 ? 's' : ''} did not work and ${bad > 1 ? 'were' : 'was'} left out.` : '');
+  return true;
+}
+function fillCustom() {
+  const box = $('customList'), maps = DSMaps.list(); box.textContent = '';
+  $('customNone').hidden = false;
+  for (const q of maps) { const l = document.createElement('label'); const b = document.createElement('input'); b.type = 'checkbox'; b.value = q.code; b.checked = true; l.append(b, ' ' + q.name); box.appendChild(l); }
+}
 function start() {
+  if (!pickCaves()) { $('customBox').scrollIntoView({ block: 'center' }); return; }
   field = prepare();
   if (!field.length) { $('addNote').textContent = 'There are no AIs yet. Wait for students to send theirs, or add codes by hand.'; return; }
   $('results').hidden = true; $('race').hidden = false;
@@ -7586,6 +8208,7 @@ $('addBtn').addEventListener('click', () => {
   if (duplicates) $('replacementName').focus();
 });
 $('startBtn').addEventListener('click', start);
+for (const r of document.querySelectorAll('input[name=caveSet]')) r.addEventListener('change', () => { const on = document.querySelector('input[name=caveSet]:checked').value === 'custom'; $('customBox').hidden = !on; if (on) fillCustom(); });
 $('again').addEventListener('click', start);
 $('skipCave').addEventListener('click', () => startCave(cave + 1));
 $('skipAll').addEventListener('click', showResults);
