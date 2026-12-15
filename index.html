@@ -10,6 +10,7 @@
 </head>
 <body>
 <div id="app-root" style="display:contents"></div>
+<div id="tip" role="status" hidden><div class="tag" id="tipTag">Tip</div><b id="tipTitle"></b><p id="tipText"></p><div class="row"><button class="primary" id="tipOk" type="button">Got it</button><button id="tipHelp" type="button">How to play</button><button id="tipOff" type="button" style="margin-left:auto;background:transparent;border-color:transparent;color:var(--muted)">No more tips</button></div></div>
 <template id="tpl-game">
 <style>
 :root{ /* layout: dive view on the left, instrument panel on the right. One dark underwater theme by choice. */
@@ -316,9 +317,9 @@ body.sl #weightsBox{display:flex!important}
 body.touring #noticeLane{visibility:hidden}
 body.touring{padding-top:var(--tour-dock,0px)}
 body.touring .dlg{top:var(--tour-dock,0px)}
-#noticeLane #banner,#noticeLane #tip,#noticeLane #toast,#noticeLane #chalBar{position:static;inset:auto;transform:none;animation:none;min-width:0;margin:0;max-width:min(46ch,100%);max-height:25dvh;overflow:auto;overflow-wrap:anywhere}
-#noticeLane #tip{padding:7px 10px}
-#noticeLane #chalBar .row,#noticeLane #tip .row{flex-wrap:wrap;gap:5px}
+#noticeLane #banner,#noticeLane #toast,#noticeLane #chalBar{position:static;inset:auto;transform:none;animation:none;min-width:0;margin:0;max-width:min(46ch,100%);max-height:25dvh;overflow:auto;overflow-wrap:anywhere}
+#noticeLane #chalBar .row{flex-wrap:wrap;gap:5px}
+body.touring #tip{visibility:hidden}
 #noticeLane #toast{padding:7px 10px}
 #noticeLane #banner{white-space:normal;display:block}
 #noticeLane [hidden]{display:none!important}
@@ -451,7 +452,7 @@ body:not(.adv) .legend{font-size:10.5px}
   <div id="chalBar" hidden><div class="tag" id="chalKind"></div><b id="chalName"></b><div id="chalGoal"></div><div id="chalUsed" role="status"></div><div class="row"><button class="primary" id="chalCheck" type="button" data-k="7">Check</button><button id="chalAgain" type="button">Start over</button><button id="chalQuit" type="button">Back to my AI</button></div></div>
     <div id="banner" role="status" hidden></div>
   <div id="toast" role="status" hidden><b id="toastTitle"></b><span id="toastText"></span></div>
-<div id="tip" role="status" hidden><div class="tag" id="tipTag">Tip</div><b id="tipTitle"></b><p id="tipText"></p><div class="row"><button class="primary" id="tipOk" type="button">Got it</button><button id="tipHelp" type="button">How to play</button><button id="tipOff" type="button" style="margin-left:auto;background:transparent;border-color:transparent;color:var(--muted)">No more tips</button></div></div>
+
   </div>
 </div>
 
@@ -2799,8 +2800,11 @@ window.__offline = null;
       const lib = root.supabase;
       if (!lib || !lib.createClient) throw new Error('Load supabase-js before deepsignal-cloud.js');
       if (!o.url || !o.key) throw new Error('DeepSignalCloud.init needs url and key');
+      // Keep the login session in memory only. Clear an older saved session so existing players
+      // are prompted to log in again on this visit; game progress remains stored separately.
+      safeStore.removeItem('deepsignal.cloud.auth');
       sb = lib.createClient(o.url, o.key, {
-        auth: { persistSession: true, autoRefreshToken: true, detectSessionInUrl: false, storage: safeStore, storageKey: 'deepsignal.cloud.auth' }
+        auth: { persistSession: false, autoRefreshToken: true, detectSessionInUrl: false }
       });
     }
     sb.auth.onAuthStateChange((event, session) => {
