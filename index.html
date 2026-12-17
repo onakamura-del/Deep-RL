@@ -697,7 +697,7 @@ textarea{width:100%;font-family:ui-monospace,Menlo,Consolas,monospace;font-size:
       <button id="m-resume-hunt" type="button" hidden><b>Return to current hunt</b><small>Close the memory and resume your journey</small></button>
       <button id="m-restart" type="button" data-k="B"><b>Restart cavern</b><small>Start this cavern again. Your AI keeps what it learned</small></button>
       <button id="m-offline" type="button"><b>Offline play</b><small>Download the game and your progress to play with no internet</small></button>
-      <button id="m-settings" type="button" data-k="P"><b>Settings</b><small>Layout, sea life, motion, advanced controls</small></button>
+      <button id="m-settings" type="button" data-k="P"><b>Settings</b><small>Layout, motion, advanced controls</small></button>
       <button id="m-keys" type="button"><b>Keyboard shortcuts</b><small>Choose which key does what</small></button>
       <button id="m-mapedit" type="button"><b>Map editor</b><small>Build your own cavern, hunt it and share it</small></button>
       <button id="m-sandbox" type="button"><b>Sandbox</b><small>Try any network size and learning rate, and watch the effect</small></button>
@@ -738,8 +738,6 @@ textarea{width:100%;font-family:ui-monospace,Menlo,Consolas,monospace;font-size:
     </form>
     <div class="setRow" id="advancedRow"><div><b>Advanced controls</b><span>Weight sliders and teaching strength.</span></div><button id="advBtn" type="button" aria-pressed="false" data-k="V">Off</button></div>
     <div class="setRow" id="setKeysRow"><div><b>Shortcut hints</b><span>The small caps on the buttons that show which keyboard shortcut does the same thing. The shortcuts work either way.</span></div><button id="setKeys" type="button" aria-pressed="true">On</button></div>
-    <div class="setRow" id="jellyRow" hidden><div><b>Jellyfish filter</b><span>Jellyfish glow like the food. Your perception net sorts them out and dims them, but sometimes it mistakes the food for one. Levelling up the Perception net makes that rarer.</span></div><button id="setJelly" type="button" aria-pressed="true">On</button></div>
-    <div class="setRow"><div><b>Sea life</b><span>Fish, jellyfish, kelp and coral. Decoration only; turn it off for a plainer view or a slow computer.</span></div><button id="setLife" type="button" aria-pressed="true">On</button></div>
     <div class="setRow"><div><b>Smooth motion</b><span>Gliding and turning animations. Off makes every move and rewind nearly instant.</span></div><button id="setMotion" type="button" aria-pressed="true">On</button></div>
     <div class="setRow"><div><b>Access code</b><span id="codeNote">For teachers. The right word unlocks every stage, skin and fins without the tests.</span></div><input type="text" id="codeBox" maxlength="20" autocomplete="off" aria-label="Access code" style="width:96px"><button id="codeBtn" type="button" style="min-width:0">Enter</button></div>
     <div class="setRow"><div><b>Guided tour</b><span>Walks through every control you have reached so far again. New parts of the tour also appear by themselves as you progress.</span></div><button id="setTour" type="button">Start</button></div>
@@ -4237,7 +4235,7 @@ let exploreRate = normalizeExplore(store.explore);      // the explore-exploit d
 let autoSpeed = SPEEDS.includes(store.speed) ? store.speed : 1;      // how fast the AI drives when it is left to drive itself
 let mapOpen = store.map === true;
 let unlocked = store.unlocked === true;      // the test has been passed: the steering net is in use and can be trained
-let keysOn = store.keys !== false, lifeOn = store.life !== false, motionOn = store.motion !== false;      // settings
+let keysOn = store.keys !== false, motionOn = store.motion !== false;      // settings
 let chal = null;      // a side challenge in progress: the student is working on a borrowed AI, and their own waits in chal.real
 const slidersOn = () => advanced || !!(chal && chal.def.sliders);      // one mission switches the weight sliders on by itself
 const steerOpen = () => unlocked && !chal;      // the steering net is in use and can be trained (challenges use the fixed rule)
@@ -5989,8 +5987,8 @@ let PC = null;      // this turn's percept: where each thing seems to be, in eac
 const percOn = () => has2('perc') && S && S.kind === 'journey';
 /* The jellyfish filter. Jellyfish glow and pulse like the food. Once the perception net is unlocked it sorts them out
    and dims them, but now and then it takes the food for a jellyfish too and dims that. Each Perception net level makes
-   the mistake rarer. The player can switch the filter off in Settings. */
-const jellyFilterOn = () => percOn() && J.view === 'mind' && J.jellyFilter !== false;
+   the mistake rarer. */
+const jellyFilterOn = () => percOn() && J.view === 'mind';
 const jellyMissChance = () => clamp(0.2 - 0.018 * lvl('perceive'), 0.02, 0.2);
 function foodMisread() {
   if (!jellyFilterOn() || !S || S.found) return false;
@@ -6145,7 +6143,7 @@ TIPS.push(
   { id: 'predict', ready: () => false, t: 'Surprise', x: "The senses differed from the AI’s prediction. The animal paused to take stock." },
   { id: 'memory', ready: () => S && S.kind === 'journey' && J.hunt >= 3 && J.stm.length >= 3, t: 'Two logbooks', x: "Sleep moves recent experiences into long-term memory. Open Memory to see both logbooks." },
   { id: 'sleep', ready: () => S && S.kind === 'journey' && J.imb >= 0.45, t: 'Brain balance', x: "This meter shows how rested the brain is. It drains while your animal is awake, faster at night. Below 20% your animal feels sick and moves slower; at 0% it starts seeing things that are not there. Sleep refills it to 100%." },
-  { id: 'jelly', ready: () => jellyFilterOn() && J.tips.perc, t: 'The jellyfish filter', x: () => `Jellyfish glow like the food. Your perception net now dims the ones it recognises, but on about ${Math.round(jellyMissChance() * 100)}% of turns it dims the food by mistake. Level up the Perception net to make that rarer, or switch the filter off in Settings.` },
+  { id: 'jelly', ready: () => jellyFilterOn() && J.tips.perc, t: 'The jellyfish filter', x: () => `Jellyfish glow like the food. Your perception net now dims the ones it recognises, but on about ${Math.round(jellyMissChance() * 100)}% of turns it dims the food by mistake. Level up the Perception net to make that rarer.` },
   { id: 'perc', ready: () => percOn(), t: 'It sees what it thinks it sees', x: "The view now shows what the brain thinks it sees. Use the view button to compare it with the raw signal or the real scene." },
   { id: 'sleeprisk', ready: () => S && S.kind === 'journey' && J.F >= 8 && J.imb >= 0.5, t: 'Sleeping is dangerous now', x: "Move away from predator smells before sleeping. The Sleep window shows the risk." },
   { id: 'fill', ready: () => S && S.kind === 'journey' && has2('cross'), t: 'Filling in', x: "Smell can help the brain recognise things before the eyes see them." },
@@ -6188,7 +6186,7 @@ const resetFor = typeof store.resetFor === 'string' ? store.resetFor : '';
 let erasingProgress = false;
 let savedAt = Number.isFinite(store.t) ? store.t : 0;      // when this progress was last saved, to tell which of two copies is newer
 let booting = true;      // while the game starts up, save() rewrites what was loaded, which is not new progress
-function save() { if (erased || erasingProgress) return; if (!booting) savedAt = Date.now(); const data = { t: savedAt, resetAt, resetFor, evo: evoSave(), w: chal ? chal.real.w : myW, s: myS, base: steerBase, lessons, routes, name: botName, intro: introDone, level: practiceIdx, step: stepRate, room, adv: advanced, tour: tourDone, speed: autoSpeed, explore: exploreRate, map: mapOpen, beaten, skin, prog, unlocked, unlocked2, lab: { kind: lab.kind, size: lab.size, copies: lab.copies, caves: lab.caves, rounds: lab.rounds, log: lab.log, bench: lab.bench, past: lab.past }, keys: keysOn, life: lifeOn, motion: motionOn };
+function save() { if (erased || erasingProgress) return; if (!booting) savedAt = Date.now(); const data = { t: savedAt, resetAt, resetFor, evo: evoSave(), w: chal ? chal.real.w : myW, s: myS, base: steerBase, lessons, routes, name: botName, intro: introDone, level: practiceIdx, step: stepRate, room, adv: advanced, tour: tourDone, speed: autoSpeed, explore: exploreRate, map: mapOpen, beaten, skin, prog, unlocked, unlocked2, lab: { kind: lab.kind, size: lab.size, copies: lab.copies, caves: lab.caves, rounds: lab.rounds, log: lab.log, bench: lab.bench, past: lab.past }, keys: keysOn, motion: motionOn };
   if (CL.testMode) { writeTestProgress(data); return; }
   try { localStorage.setItem('deepsignal.v8', JSON.stringify(data)); } catch (e) { /* storage unavailable */ }
   cloudQueue(data);
@@ -6541,7 +6539,7 @@ function pickSpot(sc, far) {      // open water close to the sub and, when possi
 }
 function buildLife(level) {
   if (decor) { scene.remove(decor); decor.traverse(o => { if (o.isInstancedMesh) o.dispose(); if (o.userData.own) o.material.dispose(); }); }
-  decor = new T3.Group(); decor.visible = lifeOn; scene.add(decor); jellies = []; kelpData = []; ventData = [];
+  decor = new T3.Group(); scene.add(decor); jellies = []; kelpData = []; ventData = [];
   openList = [...level.open].map(k => k.split(',').map(Number));
   for (const sc of schools) { pickSpot(sc, true); sc.c.copy(sc.target); pickSpot(sc, false); }
   const farFrom = (c, p, d) => Math.abs(c[0] - p[0]) + Math.abs(c[1] - p[1]) + Math.abs(c[2] - p[2]) > d;
@@ -6561,7 +6559,7 @@ function buildLife(level) {
   const floor = openList.filter(c => !level.isOpen([c[0], c[1] - 1, c[2]]));
   const kelpAt = [], ventAt = [];
   const kindAt = c => S && S.kind === 'journey' ? Evo.caveKind(Evo.chamberAt(c)) : 'rock';
-  const forest = [];      // kelp forest caverns: tall plants on nearly every floor cell. Shown even with sea life off, since they matter
+  const forest = [];      // kelp forest caverns: tall plants on nearly every floor cell.
   for (const c of floor) { const r = h3(c[0] * 1.3, c[1] + 7, c[2] * 2.1);
     if (kindAt(c) === 'kelp') {
       // Group plants into groves and leave open water beside all shrimp.
@@ -6763,7 +6761,7 @@ function frame(now) {
   }
   if (S.kind === 'journey' && foodMisread()) {
     glow.material.opacity *= 0.15; bLight.intensity *= 0.3; bCore.opacity *= 0.35; bBase.opacity *= 0.35; bCore.emissiveIntensity *= 0.3;
-    if (!J.tips.misread && camera.position.distanceTo(beacon.position) < 6) { J.tips.misread = true; toast('Mistaken for a jellyfish', `Your perception net took the food for a jellyfish and dimmed it. This happens on about ${Math.round(jellyMissChance() * 100)}% of turns. Levelling up the Perception net in Skills practice makes it rarer, and the Jellyfish filter in Settings turns it off.`); }
+    if (!J.tips.misread && camera.position.distanceTo(beacon.position) < 6) { J.tips.misread = true; toast('Mistaken for a jellyfish', `Your perception net took the food for a jellyfish and dimmed it. This happens on about ${Math.round(jellyMissChance() * 100)}% of turns. Levelling up the Perception net in Skills practice makes it rarer.`); }
   }
   fogNow.lerp(new T3.Color(FOG).lerp(new T3.Color(WARMFOG), 0.18 * x[2] * x[2]), 1 - Math.exp(-dt * 3));
   scene.fog.color.copy(fogNow); scene.background.copy(fogNow);
@@ -7259,20 +7257,18 @@ function wireLayout() {
 }
 
 function applySettings() {
-  $('jellyRow').hidden = !has2('perc'); $('setJelly').textContent = J.jellyFilter === false ? 'Off' : 'On'; $('setJelly').setAttribute('aria-pressed', String(J.jellyFilter !== false));
   document.body.classList.toggle('nokeys', mobile || !keysOn); document.body.classList.toggle('open2', steerOpen());
   for (const id of ['m-test', 'm-race', 'm-export', 'm-host']) $(id).disabled = !!chal;      // these all use the student's own AI, which is set aside during a challenge
   $('caveSel').disabled = !!chal; $('resetBtn').disabled = !!chal;
   $('m-chal-note').textContent = chal ? 'Running: ' + chal.def.title : 'Side missions with prizes for your animal';
   const set = (id, on) => { $(id).textContent = on ? 'On' : 'Off'; $(id).setAttribute('aria-pressed', on); };
-  set('setKeys', keysOn); set('setLife', lifeOn); set('setMotion', motionOn);
+  set('setKeys', keysOn); set('setMotion', motionOn);
   $('m-test-note').textContent = !unlocked ? 'Take the Distance test first to unlock steering lessons' : !unlocked2 ? 'Pass the Steering test to unlock the mutation lab' : 'Run the tests again, or test one network alone';
   $('m-guide').disabled = !unlocked; $('m-guide-note').textContent = unlocked ? 'How actor–critic works, and the controls for it' : 'Locked: pass the Distance test first';
   $('m-credit').disabled = !crOpen() || !!chal; $('m-credit-note').textContent = crOpen() ? 'Hand out credit and blame for moves, and the AI learns to do it too' : 'Locked: pass the Distance test first';
   $('m-lab').disabled = !unlocked2 || !!chal; $('m-lab-note').textContent = unlocked2 ? 'Breed better AIs from small random changes' : unlocked ? 'Locked: pass the Steering test first' : 'Locked: two tests away';
   if (!steerOpen() && NET.mode === 'steer') setNetMode('dist');
   gateMenu();
-  if (decor) decor.visible = lifeOn; for (const sc of schools) sc.mesh.visible = lifeOn; if (motes) motes.visible = lifeOn;
 }
 function showMap() { const on = has('test1') && mapOpen; $('mapBox').hidden = !on; $('mapBtn').classList.toggle('on', on); $('mapBtn').setAttribute('aria-pressed', on); if (on && S) drawMap(); }
 /* The map is a small 3D model that can be turned by dragging. It holds only what the sub has found out: the spots it
@@ -9538,7 +9534,6 @@ function boot() {
   $('menuList').addEventListener('click', ev => { const b = ev.target.closest('button'); if (b && !(b.id === 'm-restart' && b.classList.contains('armed'))) closeDlg('menuDlg'); });
   $('caveSel').addEventListener('change', () => closeDlg('menuDlg'));
   const openSettings = () => {
-    $('jellyRow').hidden = !has2('perc');
     $('fishName').value = botName;
     $('fishNameNote').textContent = '';
     $('eraseNote').textContent = '';
@@ -9563,8 +9558,6 @@ function boot() {
     $('fishNameNote').textContent = 'Name saved.';
   });
   $('setKeys').addEventListener('click', () => { keysOn = !keysOn; save(); applySettings(); });
-  $('setLife').addEventListener('click', () => { lifeOn = !lifeOn; save(); applySettings(); });
-  $('setJelly').addEventListener('click', () => { J.jellyFilter = J.jellyFilter === false; save(); applySettings(); });
   $('setMotion').addEventListener('click', () => { setMotion(!motionOn); save(); applySettings(); });
   $('setTour').addEventListener('click', () => { closeDlg('setDlg'); tourStart(); });
   $('setErase').addEventListener('click', () => {
