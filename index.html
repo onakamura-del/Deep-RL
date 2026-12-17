@@ -59,6 +59,25 @@ h1,h2,h3{font-family:var(--display);margin:0;text-wrap:balance}
 #meCanvas{width:100%;aspect-ratio:1;display:block;background:#041114;border:1px solid var(--line);border-radius:8px;touch-action:none;cursor:crosshair}
 .meStatus{margin:0 0 10px;font-size:13.5px;padding:8px 10px;border-radius:8px;background:var(--raise);border:1px solid var(--line)}
 .meStatus.bad{border-color:var(--neg);color:#ffc1b9}.meStatus.good{border-color:var(--sonar)}
+.mePieces{display:flex;flex-wrap:wrap;gap:4px;margin:0 0 6px}.mePieces button{padding:4px 8px;font-size:12px;min-width:0}.mePieces button.on,.meTool.on{border-color:var(--sonar);background:rgba(69,224,196,.16)}
+#me3d{width:100%;height:190px;display:block;background:#041114;border:1px solid var(--line);border-radius:8px;touch-action:none;cursor:grab;margin:0 0 8px}
+.meRow small.note{font-size:11.5px}
+#xStatus{font-size:11px;margin-top:2px;max-width:260px}
+#fightBtn{border-color:#ff5a4a;color:#ffc1b9}
+#netBox{position:absolute;right:12px;top:96px;width:230px;background:rgba(6,23,28,.9);border:1px solid var(--line);border-radius:8px;padding:8px;font-size:12px;z-index:3}
+#netBox .nbHead{display:flex;justify-content:space-between;align-items:center;gap:6px;margin-bottom:4px}#netBox .nbHead button{padding:3px 8px;font-size:11.5px;min-width:0}
+#netBoxList div{display:grid;grid-template-columns:10px 1fr auto;gap:6px;align-items:center;padding:1px 0}#netBoxList i{width:9px;height:9px;border-radius:50%;display:block}
+#netBoxNote{color:var(--muted);font-size:10.5px;margin-top:4px}
+#egBox{position:absolute;right:12px;top:96px;width:250px;background:rgba(6,23,28,.9);border:1px solid var(--line);border-radius:8px;padding:8px;font-size:12px;z-index:3}
+#egBox .nbHead{display:flex;justify-content:space-between;align-items:center;gap:6px;margin-bottom:4px}#egBox button{padding:3px 8px;font-size:11.5px;min-width:0}#egKids{font-size:11px;margin-top:3px}
+.mobile #egBox{top:auto;bottom:calc(100% + 4px);right:8px;width:200px;font-size:11px}
+#recList table{width:100%;border-collapse:collapse;font-size:13px}#recList td,#recList th{padding:3px 6px;text-align:left;border-bottom:1px solid var(--line)}#recList button{padding:2px 8px;font-size:12px;min-width:0}
+.mobile #netBox{top:auto;bottom:calc(100% + 4px);right:8px;width:190px;font-size:11px}
+#netList .mi,#fishTable table{font-size:13px}
+#netModes,#fishTabs{display:flex;flex-wrap:wrap;gap:4px;margin:4px 0 8px}#netModes button[aria-pressed=true],#fishTabs button[aria-pressed=true]{border-color:var(--sonar);background:rgba(69,224,196,.16)}
+#fishCv{width:100%;height:240px;display:block;background:#041114;border:1px solid var(--line);border-radius:8px}
+.fishDot{display:inline-block;width:10px;height:10px;border-radius:50%}
+#fishTable table{width:100%;border-collapse:collapse}#fishTable td,#fishTable th{padding:3px 6px;text-align:left;border-bottom:1px solid var(--line)}#fishTable .up{color:#5be08f}#fishTable .down{color:var(--neg)}
 .meH{font:600 11px var(--display);letter-spacing:.08em;text-transform:uppercase;color:var(--muted);margin:12px 0 6px}
 #meList{display:flex;flex-direction:column;gap:4px;max-height:220px;overflow:auto}
 #meList .mi{display:flex;gap:6px;align-items:center;justify-content:space-between;font-size:13px;padding:4px 6px;background:var(--raise);border-radius:6px}
@@ -321,10 +340,13 @@ body.sl #weightsBox{display:flex!important}
 </style>
 <main id="stage">
   <canvas id="view" aria-label="Third-person view of the animal in the cavern"></canvas>
-  <div id="hud"><div id="hudInfo"><div id="hudLevel"></div><div>Moves <b id="hudMoves" class="num">0</b><span id="hudFaceWrap" hidden> · Facing <b id="hudFace">north</b></span></div><div id="hudDepthRow" hidden>Depth <b id="hudDepth" class="num">240 m</b></div><div id="hudEvo"></div></div></div>
+  <div id="hud"><div id="hudInfo"><div id="hudLevel"></div><div>Moves <b id="hudMoves" class="num">0</b><span id="hudFaceWrap" hidden> · Facing <b id="hudFace">north</b></span></div><div id="hudDepthRow" hidden>Depth <b id="hudDepth" class="num">240 m</b></div><div id="hudEvo"></div><div id="xStatus" hidden></div></div></div>
   <div id="mapBox" hidden><canvas id="map3d" aria-label="A 3D map of the parts of the cavern the animal has been through. Drag to turn it."></canvas><div class="cap">Drag to turn · <span class="keysOnly">double click to reset · </span>N points north · red dots mark past meals</div>
     <div class="row touchTools"><button type="button" id="mapReset">North up</button><button type="button" id="mapClose">Close map</button></div>
   </div>
+  <div id="egBox" hidden><div class="nbHead"><b>The Great Cavern</b><button id="egLeave" type="button">Leave</button></div><div id="egInfo"></div><div id="egKids" class="note"></div>
+    <div class="nbHead" style="margin-top:4px"><label style="font-size:11.5px">Levels train <select id="egFocus"></select></label><button id="egRepro" type="button" title="Costs 40 food">Have offspring</button></div></div>
+  <div id="netBox" hidden><div class="nbHead"><b id="netBoxTitle">Server cavern</b><button id="netLeave" type="button">Leave</button></div><div id="netBoxList"></div><div id="netBoxNote"></div></div>
   <div id="menu"><button class="touchOnly" id="openTeaching" type="button">Teach</button><button id="menuBtn" type="button" data-k="Esc">Menu</button></div>
   <div id="decision">
     <div class="tag" id="predictionTurn">Turn 0 · Original prediction</div>
@@ -357,7 +379,7 @@ body.sl #weightsBox{display:flex!important}
     <div id="rightCtl">
       <div class="group" id="viewGroup">
         <div class="tag">Drag to look around</div>
-        <div style="display:grid;grid-template-columns:auto auto;gap:12px 8px"><button id="recenter" type="button" data-k="C">Recenter</button><button id="mapBtn" type="button" aria-pressed="false" data-k="M" hidden>Map</button><button id="simBtn" type="button" aria-pressed="false" data-k="=" hidden title="Imagine where each move would lead, and show it">Simulate</button></div>
+        <div style="display:grid;grid-template-columns:auto auto;gap:12px 8px"><button id="recenter" type="button" data-k="C">Recenter</button><button id="mapBtn" type="button" aria-pressed="false" data-k="M" hidden>Map</button><button id="simBtn" type="button" aria-pressed="false" data-k="=" hidden title="Imagine where each move would lead, and show it">Simulate</button><button id="fightBtn" type="button" hidden data-k="⇧F" title="Stand and fight the predator that is close. Winning empties its den until dawn.">Fight back</button></div>
       </div>
       <div class="group" id="handsOff">
         <div class="tag">Hands off</div>
@@ -366,7 +388,7 @@ body.sl #weightsBox{display:flex!important}
         <div id="driveDials">
         <div class="row spd" id="autoSpeedWrap" hidden><label for="autoSpeed">Speed</label><input type="range" id="autoSpeed" min="0" max="4" step="1" value="1" aria-label="How fast the AI drives"><b id="autoSpeedVal">1×</b><span style="white-space:nowrap"><kbd>[</kbd><kbd>]</kbd></span></div>
         <div class="row spd" id="exploreWrap" hidden title="Explore or exploit: how OFTEN the AI tries something new. Exploit: it always takes the move it thinks is best. Explore: this often it takes a random move instead, in case something better is out there. Random moves have no aim. Tests, races and the lab always exploit."><label for="explore">Exploit</label><input type="range" id="explore" min="0" max="30" step="5" value="0" aria-label="Explore-exploit dial: how often the AI takes a random move"><span>Explore</span><b id="exploreVal">exploit</b><span style="white-space:nowrap"><kbd>,</kbd><kbd>.</kbd></span></div>
-        <div class="row spd" id="curioWrap" hidden title="Curiosity: WHERE to explore. The AI gets a small bonus for moving toward places it has not seen much, so it is pulled toward the unknown on purpose instead of wandering at random. Most useful in big caverns where the food is far away. Without an inner map it only remembers its last dozen moves. At 100% curiosity and 30% explore, assisted exploration guarantees a route to food within 80 AI moves on the built-in caverns."><label for="curio">Curiosity</label><input type="range" id="curio" min="0" max="100" step="5" value="0" aria-label="How curious the AI is"><b id="curioVal">0%</b><span style="white-space:nowrap"><kbd>{</kbd><kbd>}</kbd></span></div>
+        <div class="row spd" id="curioWrap" hidden title="Curiosity: WHERE to explore. The AI gets a small bonus for moving toward places it has not seen much, so it is pulled toward the unknown on purpose instead of wandering at random. Most useful in big caverns where the food is far away. Without an inner map it only remembers its last dozen moves. At 100% curiosity and 30% explore, assisted exploration explores for up to 110 AI moves on the built-in caverns, stays within 2 moves of the food from move 95, and always reaches it by move 110. Curiosity has a cost: a curious animal is noticed by predators from further away."><label for="curio">Curiosity</label><input type="range" id="curio" min="0" max="100" step="5" value="0" aria-label="How curious the AI is"><b id="curioVal">0%</b><span style="white-space:nowrap"><kbd>{</kbd><kbd>}</kbd></span></div>
         </div>
       </div>
     </div>
@@ -699,7 +721,11 @@ textarea{width:100%;font-family:ui-monospace,Menlo,Consolas,monospace;font-size:
       <button id="m-offline" type="button"><b>Offline play</b><small>Download the game and your progress to play with no internet</small></button>
       <button id="m-settings" type="button" data-k="P"><b>Settings</b><small>Layout, motion, advanced controls</small></button>
       <button id="m-keys" type="button"><b>Keyboard shortcuts</b><small>Choose which key does what</small></button>
-      <button id="m-mapedit" type="button"><b>Map editor</b><small>Build your own cavern, hunt it and share it</small></button>
+      <button id="m-mapedit" type="button"><b>Map editor</b><small>Build your own cavern from pieces, hunt it and share it</small></button>
+      <button id="m-servers" type="button"><b>Server caverns</b><small>Hunt the same cavern as other players, or host your own map</small></button>
+      <button id="m-fish" type="button"><b>Fish history</b><small>Every saved version of your AI hunts the same caverns</small></button>
+      <button id="m-records" type="button"><b>Cavern records</b><small>Moves each cavern took, and revisits to see your progress</small></button>
+      <button id="m-endgame" type="button"><b>The Great Cavern</b><small>One huge cavern with everything: level up, learning predators, offspring</small></button>
       <button id="m-sandbox" type="button"><b>Sandbox</b><small>Try any network size and learning rate, and watch the effect</small></button>
       <div class="cell" id="caveWrap" data-k="L"><b>Cavern</b><select id="caveSel" aria-label="Choose a cavern"></select></div>
       <button id="m-logout" type="button" hidden><b>Log out</b><small>Logged in</small></button>
@@ -738,6 +764,8 @@ textarea{width:100%;font-family:ui-monospace,Menlo,Consolas,monospace;font-size:
     </form>
     <div class="setRow" id="advancedRow"><div><b>Advanced controls</b><span>Weight sliders and teaching strength.</span></div><button id="advBtn" type="button" aria-pressed="false" data-k="V">Off</button></div>
     <div class="setRow" id="setKeysRow"><div><b>Shortcut hints</b><span>The small caps on the buttons that show which keyboard shortcut does the same thing. The shortcuts work either way.</span></div><button id="setKeys" type="button" aria-pressed="true">On</button></div>
+    <div class="setRow"><div><b>Network size</b><span id="netSizeNote">Neurons in each layer of the distance net.</span></div><button id="setNetSize" type="button">Large (16)</button></div>
+    <div class="setRow"><div><b>Show every revisit</b><span>In Cavern records, list the moves of every revisit of a cavern, so you can see your progress.</span></div><button id="setRevisits" type="button" aria-pressed="false">Off</button></div>
     <div class="setRow"><div><b>Smooth motion</b><span>Gliding and turning animations. Off makes every move and rewind nearly instant.</span></div><button id="setMotion" type="button" aria-pressed="true">On</button></div>
     <div class="setRow"><div><b>Access code</b><span id="codeNote">For teachers. The right word unlocks every stage, skin and fins without the tests.</span></div><input type="text" id="codeBox" maxlength="20" autocomplete="off" aria-label="Access code" style="width:96px"><button id="codeBtn" type="button" style="min-width:0">Enter</button></div>
     <div class="setRow"><div><b>Guided tour</b><span>Walks through every control you have reached so far again. New parts of the tour also appear by themselves as you progress.</span></div><button id="setTour" type="button">Start</button></div>
@@ -883,30 +911,35 @@ textarea{width:100%;font-family:ui-monospace,Menlo,Consolas,monospace;font-size:
 <div class="dlg" id="mapEdDlg" role="dialog" aria-labelledby="mapEdTitle">
   <div class="card widecard">
     <h2 id="mapEdTitle">Map editor</h2>
-    <p class="note" style="margin:0 0 10px">Build your own cavern one layer at a time, then hunt it, teach your AI on it, or share its code. A teacher can race the class on saved maps from the scoreboard.</p>
+    <p class="note" style="margin:0 0 10px">Build a cavern from pieces that snap together, layer by layer: tunnels, corners, junctions, ramps, shafts, rooms and halls. Add strong currents and moving prey, test-swim it at any time, let your AI try it, then share its code or host it as a server cavern. A teacher can race the class on saved maps from the scoreboard.</p>
     <div class="meRow">
       <label>Name <input type="text" id="meName" maxlength="40"></label>
-      <label>Wide <input type="number" id="meW" min="4" max="20"></label>
-      <label>High <input type="number" id="meH" min="2" max="8"></label>
-      <label>Deep <input type="number" id="meD" min="4" max="20"></label>
-      <button type="button" id="meNew">New map</button>
+      <label>Wide <input type="number" id="meW" min="4" max="32"></label>
+      <label>High <input type="number" id="meH" min="2" max="10"></label>
+      <label>Deep <input type="number" id="meD" min="4" max="32"></label>
+      <button type="button" id="meNew">New: open water</button><button type="button" id="meNewSolid">New: solid rock</button>
     </div>
     <div class="meGrid">
       <div>
+        <div class="meRow"><b style="font-size:12px">Pieces</b><button type="button" id="meRot" title="Turn the piece (R)">Turn ↻</button><button type="button" id="meSnap" aria-pressed="true" title="Pieces snap to a 3-cell grid, so they line up">Snap: on</button><button type="button" id="meUndo" title="Undo (Ctrl+Z)">Undo</button><button type="button" id="meRedo" title="Redo (Ctrl+Y)">Redo</button></div>
+        <div class="mePieces" id="mePieces" role="group" aria-label="Pieces"></div>
         <div class="meRow" role="radiogroup" aria-label="Tool">
           <button type="button" class="meTool on" data-tool="rock" aria-pressed="true">Rock</button>
           <button type="button" class="meTool" data-tool="water" aria-pressed="false">Water</button>
           <button type="button" class="meTool" data-tool="start" aria-pressed="false">Start</button>
           <button type="button" class="meTool" data-tool="prey" aria-pressed="false">Prey</button>
+          <button type="button" class="meTool" data-tool="mover" aria-pressed="false" title="Click a prey to make it move (or stay still again)">Moving prey</button>
+          <button type="button" class="meTool" data-tool="current" aria-pressed="false" title="Paint a strong current. The arrow button sets which way it flows.">Current</button><button type="button" id="meCDir" title="Which way the current flows">↓ north</button>
         </div>
         <div class="meRow"><button type="button" id="meDown" aria-label="Layer below">Lower</button><b id="meLayer" class="num"></b><button type="button" id="meUp" aria-label="Layer above">Higher</button>
           <button type="button" id="meFill">Fill layer with rock</button><button type="button" id="meClear">Clear layer</button></div>
         <canvas id="meCanvas" aria-label="The current layer of the cavern, seen from above. Click or drag to paint."></canvas>
-        <p class="note" style="margin:6px 0 0">Seen from above. Dark squares are rock; faint outlines show the rock on the layer below. A prey fills a 2 × 2 × 2 pocket (this layer and the one above). Click a prey again to remove it.</p>
+        <p class="note" style="margin:6px 0 0">Seen from above. Pick a piece and click to lay it: green carves water, orange puts rock back, arrows show cells on other layers. Start from <b>New: solid rock</b> and lay a route of pieces from the start to the prey. Q and E (or Page up / Page down) change layer, R turns the piece. Fine tools paint single cells. A prey fills a 2 × 2 × 2 pocket; click it again to remove it.</p>
       </div>
       <div>
+        <canvas id="me3d" aria-label="The whole map in 3D. Drag to turn it."></canvas>
         <p id="meStatus" role="status" class="meStatus"></p>
-        <div class="meRow"><button class="primary" type="button" id="mePlay">Hunt this map</button><button type="button" id="meSave">Save</button><button type="button" id="meCopy">Copy map code</button></div>
+        <div class="meRow"><button class="primary" type="button" id="mePlay">Test swim</button><button type="button" id="meAITry">Let my AI try</button><button type="button" id="meSave">Save</button><button type="button" id="meCopy">Copy map code</button></div>
         <textarea id="meCode" rows="3" placeholder="Paste a map code here to load it" aria-label="Map code"></textarea>
         <div class="meRow"><button type="button" id="meLoad">Load this code</button><span class="note" id="meNote" role="status"></span></div>
         <h3 class="meH">My maps</h3>
@@ -1180,7 +1213,7 @@ body.onland #hud{background:rgba(3,15,19,.62);border-radius:8px;padding:6px 9px;
       <li data-help-gate="m-senses"><b>Arousal</b> (from Cavern 21). Affect says whether a smell is good or bad. Arousal says how strongly the body reacts. A calm animal saves food but is slow and easy to catch. A very alert one moves faster and dodges better, and burns more. Teach it with the Calm, Alert and Very alert buttons under the smell lessons, or in <b>Senses lab → Smell and affect</b>: calm when nothing is near, very alert when food or a predator is close.</li>
       <li class="keysOnly"><b>Read a tip again.</b> Hold <kbd>Ctrl</kbd> (<kbd>⌘</kbd> on a Mac) and click any button to read what it does. The button does not act while the key is held.</li>
       <li data-help-gate="exploreWrap"><b>Explore or exploit.</b> This is about <i>how often</i> the AI tries something new. <b>Exploiting</b> means taking the move it already thinks is best. <b>Exploring</b> means sometimes taking a random move instead, in case something better is out there. The dial under Hands off sets how often: at 10% about one move in ten is random. The random moves have no aim.</li>
-      <li data-help-gate="curioWrap"><b>Curiosity.</b> This is about <i>where</i> to explore. The AI gets a small bonus for moving toward places it has not seen much (with the inner map, places it believes it has not been). So instead of wandering at random, it is pulled toward the unknown on purpose. In short: exploration is the willingness to try new things, and curiosity gives that willingness a direction. Curiosity matters most in big caverns where the food is far away, because random moves rarely get far enough to find it. Set Explore to 30% and Curiosity to 100% for assisted exploration: the game uses the real cavern layout to ensure the AI reaches all food within 80 moves from activation on the built-in caverns. Formal tests, races and competitions still use your trained AI alone.</li>
+      <li data-help-gate="curioWrap"><b>Curiosity.</b> This is about <i>where</i> to explore. The AI gets a small bonus for moving toward places it has not seen much (with the inner map, places it believes it has not been). So instead of wandering at random, it is pulled toward the unknown on purpose. In short: exploration is the willingness to try new things, and curiosity gives that willingness a direction. Curiosity matters most in big caverns where the food is far away, because random moves rarely get far enough to find it. Set Explore to 30% and Curiosity to 100% for assisted exploration: the game uses the real cavern layout so the AI explores for as long as it can, stays within 2 moves of the food from move 95 on, and reaches all food within 110 moves from activation on the built-in caverns. Curiosity has a cost: a curious animal pokes into more corners, so predators notice it from further away. Formal tests, races and competitions still use your trained AI alone.</li>
       <li data-help-gate="m-race"><b>Race and dress up.</b> <b>Race a rival</b> sends your AI alone through three very large caverns against another animal. Each win unlocks a new body shape in <b>Skins</b> and a tougher rival. Medals, achievements and fin upgrades are kept in the <b>Logbook</b>.</li>
       <li data-help-gate="m-host"><b>Compete.</b> <b>Export / import AI</b> sends your AI to hunt alone in new caverns. The teacher runs it from <b>Menu → Host a competition</b>. Most food wins. Ties go to the fewest moves per meal, then the smallest distance prediction error.</li>
     </ol>
@@ -1193,6 +1226,17 @@ body.onland #hud{background:rgba(3,15,19,.62);border-radius:8px;padding:6px 9px;
     </div>
     <p class="note">Readings wobble a little, and not every sense is equally useful.</p>
     <p class="note keys keysOnly" data-help-gate="m-host"><b>Keys.</b> Every button shows its keyboard shortcut in small caps. Move <kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd><kbd>Space</kbd> · undo a move <kbd>U</kbd> · rewind <kbd>Q</kbd><kbd>E</kbd><kbd>R</kbd> · number box <kbd>T</kbd> then <kbd>Enter</kbd> · undo a lesson <kbd>Z</kbd> · teach your line <kbd>3</kbd> · clear it <kbd>4</kbd> · routes <kbd>5</kbd> · challenges <kbd>6</kbd> · let the AI try <kbd>7</kbd> · recenter <kbd>C</kbd> · restart <kbd>B</kbd> · keep hunting <kbd>N</kbd> · menu <kbd>Esc</kbd> · cavern list <kbd>L</kbd> · networks <kbd>1</kbd><kbd>2</kbd> · race a rival <kbd>O</kbd> · skins <kbd>K</kbd> · logbook <kbd>8</kbd> · how Teach works <kbd>/</kbd> · tests <kbd>I</kbd> · steering guide <kbd>9</kbd> · mutation lab <kbd>0</kbd> · skills practice <kbd>-</kbd> · senses lab <kbd>'</kbd> · simulate <kbd>=</kbd> · curiosity <kbd>{</kbd><kbd>}</kbd> · host a competition <kbd>Y</kbd> · settings <kbd>P</kbd> · this page <kbd>H</kbd> · export <kbd>X</kbd> · close <kbd>Esc</kbd></p>
+    <h2>What each part of the journey focuses on</h2>
+    <table class="focusTable" style="width:100%;border-collapse:collapse;font-size:13px;margin:0 0 12px"><tr><th style="text-align:left">Caverns</th><th style="text-align:left">Challenge</th><th style="text-align:left">Main focus (opens here)</th></tr>
+      <tr><td>1–3</td><td>Finding food</td><td>Distance network</td></tr>
+      <tr><td>4–6</td><td>Navigating obstacles</td><td>Steering network</td></tr>
+      <tr><td>7–9</td><td>Misleading signals</td><td>Perception</td></tr>
+      <tr><td>10–12</td><td>Returning to familiar locations</td><td>Spatial memory</td></tr>
+      <tr><td>13–15</td><td>Avoiding predators</td><td>Affect network</td></tr>
+      <tr><td>16–18</td><td>Unreliable senses</td><td>Sensory networks (hearing and scent, vibration at 16, glow at 17, Far net at 18)</td></tr>
+      <tr><td>19–21</td><td>Managing limited resources</td><td>Arousal (19) and the time network (20), which turns an expected reward that does not come into disappointment, and an expected danger that does not come into relief</td></tr>
+      <tr><td>22–24</td><td>Planning several moves ahead</td><td>Simulation</td></tr>
+      <tr><td>25–28</td><td>Combining everything</td><td>General intelligence</td></tr></table>
     <h2>Tips and tricks</h2>
     <ul class="helpCols">
       <li>On your first hunt, steer yourself to the food. Use the moves you took as your first training examples.</li>
@@ -1306,6 +1350,41 @@ body.onland #hud{background:rgba(3,15,19,.62);border-radius:8px;padding:6px 9px;
   </div>
 </div>
 
+<div class="dlg" id="recDlg" role="dialog" aria-labelledby="recTitle">
+  <div class="card widecard">
+    <h2 id="recTitle">Cavern records</h2>
+    <p class="note" style="margin:0 0 8px">How many moves each cavern took the first time its own prey was eaten. Revisit any cavern you have reached: the same start and the same prey, outside the journey. A revisit gives no food and changes nothing in your journey, so it is for practice and teaching, not for farming.</p>
+    <div id="recList"></div>
+    <div class="field" style="margin-bottom:0"><span class="note">Show every revisit</span><button id="recShow" type="button" aria-pressed="false">Off</button><button id="recClose" type="button" data-k="Esc">Close</button></div>
+  </div>
+</div>
+<div class="dlg" id="fishDlg" role="dialog" aria-labelledby="fishTitle">
+  <div class="card widecard">
+    <h2 id="fishTitle">Fish history</h2>
+    <p class="note" style="margin:0 0 8px">Your AI is saved as it enters each cavern up to Cavern 10, then every second cavern. After each new save, every saved version hunts the same six yardstick caverns on its own (caverns the journey never uses), so you can see what your teaching changed. Oldest versions are grey, the newest is green.</p>
+    <p id="fishNote" role="status"></p>
+    <div id="fishTabs" role="group" aria-label="Yardstick cavern"></div>
+    <canvas id="fishCv" aria-label="All saved versions of your AI hunting one yardstick cavern, seen from above"></canvas>
+    <div id="fishTable"></div>
+    <div class="field" style="margin-bottom:0"><button id="fishReplay" type="button">Replay</button><button id="fishSaveNow" type="button">Save my fish now</button><span class="note">Replay after each save</span><button id="fishAuto" type="button" aria-pressed="true">On</button><button id="fishClose" type="button" data-k="Esc">Close</button></div>
+  </div>
+</div>
+<div class="dlg" id="netDlg" role="dialog" aria-labelledby="netTitle">
+  <div class="card widecard">
+    <h2 id="netTitle">Server caverns</h2>
+    <p class="note" style="margin:0 0 6px">Hunt the same cavern as other players. Everyone swims their own animal and sees the others as ghosts. Whoever reaches the prey first scores a point, then a new prey appears. Your AI can drive too, and you can teach it between rounds.</p>
+    <div><b style="font-size:13px">Connection</b><div id="netModes" role="group" aria-label="Connection"><button type="button" data-mode="cloud">Online</button><button type="button" data-mode="ws">Your own server</button><button type="button" data-mode="local">This computer</button></div>
+      <p class="note" id="netModeNote" style="margin:0 0 6px"></p>
+      <div class="meRow" id="netUrlRow" hidden><label>Server address <input type="text" id="netUrl" placeholder="ws://192.168.1.20:8787" style="width:220px"></label></div></div>
+    <h3 class="meH">Ten server caverns</h3>
+    <div id="netList"></div>
+    <h3 class="meH">Your own server cavern</h3>
+    <div class="meRow"><label>Map <select id="netHostMap"></select></label><button type="button" id="netHost" class="primary">Host it</button></div>
+    <div class="meRow"><label>Room code <input type="text" id="netCode" maxlength="8" style="width:90px"></label><button type="button" id="netJoinCode">Join</button></div>
+    <p class="note" id="netStatus" role="status"></p>
+    <div class="field" style="margin-bottom:0"><button id="netClose" type="button" data-k="Esc">Close</button></div>
+  </div>
+</div>
 <div class="dlg" id="memDlg" role="dialog" aria-labelledby="memTitle">
   <div class="card widecard">
     <h2 id="memTitle">Memory</h2>
@@ -2021,16 +2100,18 @@ const Core = (() => {
     return d>=0?d:Infinity;
   }
   // Explore only when the remaining budget still permits a legal route.
-  function boundedHuntPick(level, pose, proposed, budget, seenFn) {
+  function boundedHuntPick(level, pose, proposed, budget, seenFn, keepExploring) {
     const choices=MOVES.filter(m=>!blocked(level,pose,m)).map(m=>{
       const to=level.arrive(applyMove(pose,m));
       return {m,d:huntDistance(level,to),seen:seenFn?seenFn(to.p):0};
     }).filter(q=>Number.isFinite(q.d));
     if(!choices.length) return null;
     const best=Math.min(...choices.map(q=>q.d));
-    const safe=choices.filter(q=>q.d<=budget-1);
+    let safe=choices.filter(q=>q.d<=budget-1);
     if(!safe.length) return choices.find(q=>q.d===best).m; // unusually large user-made maps: closest possible
-    if(best<=2) return safe.find(q=>q.d===best).m;
+    if(best<=2 && !keepExploring) return safe.find(q=>q.d===best).m;
+    // keep exploring until the last stretch: do not eat early if another safe move exists
+    if(keepExploring==='late'){const keep=safe.filter(q=>q.d>0); if(keep.length) safe=keep;}
     // Prefer the normal choice if it explores a new cell; otherwise favor a less visited cell.
     const least=Math.min(...safe.map(q=>q.seen));
     return (safe.find(q=>q.m===proposed&&q.seen===least) ||
@@ -2456,19 +2537,23 @@ const Evo = (() => {
     { id: 'perceive', name: 'Perception net', unlock: 'perc', gen: true, what: 'The part of the brain that builds what you see. It makes up for the eye\'s delay, fills the gaps and filters out noise. It runs on predictions, so it costs sleep, and pushed past what the eyes can back up it makes things up.' },
     { id: 'hear', name: 'Hearing net', unlock: 'hear', what: 'A small network that listens to the vibration sense and filters out what is not prey: the rustle of plants in kelp forests, and the swish of a predator. It needs room in the brain to run. More levels filter more.' },
     { id: 'smell', name: 'Smell acuity', unlock: 'smell', what: 'A sharper nose: smell readings carry less noise, so affect can tell food from predators more surely.' },
+    { id: 'fins', name: 'Strong fins', unlock: 'current', what: 'Bigger, stronger fins. A strong current pushes your animal off course less often, and swimming against one costs less time.' },
+    { id: 'spines', name: 'Spines and bite', unlock: 'fight', what: 'A spiny back and a harder bite. When your animal stands and fights a predator, it drives it off more often and gets hurt less when it loses.' },
     { id: 'fill', name: 'Filling in', unlock: 'cross', gen: true, what: 'Spare brain areas take over from a weak sense. With a good nose, the brain works out what things look like before the eyes can see them. It costs sleep, and pushed further than smell acuity can support, it hallucinates.' },
   ];
   const MAXL = 10;
   const need = l => 6 + 3 * l;      // practice points to go from level l to l + 1
   const UNLOCK_TEXT = {
     body: 'Pass the body plan test',
-    test1: 'Pass the Distance test',
-    long: 'Pass the long hunt test',
+    test1: 'Pass the Distance test and reach Cavern 10',
+    long: 'Pass the long hunt test and reach Cavern 20',
     warm: 'Become warm-blooded (shallow water, Cavern 13 on)',
-    perc: 'Reach Cavern 5',
-    hear: 'Reach Cavern 6',
+    perc: 'Reach Cavern 7',
+    hear: 'Reach Cavern 16',
     smell: 'Pass the smell test',
-    cross: 'Reach Cavern 20, in shallow water',
+    cross: 'Reach Cavern 25',
+    current: 'Reach Cavern 17, where the strong currents begin',
+    fight: 'Reach Cavern 21',
   };
   // what each level of a skill does
   const fx = {
@@ -2491,6 +2576,10 @@ const Evo = (() => {
     hear: l => Math.min(0.95, 0.35 + 0.06 * l),      // share of the plants' rustle the hearing net filters out
     hearPred: l => 2 + Math.floor(l / 3),      // how far away (moves) it hears a predator
     fillRange: l => 0.6 * l,      // extra meters at which things are known by their smell
+    fins: l => Math.min(0.85, 0.1 + 0.075 * l),      // the chance of holding course when a strong current pushes
+    upstream: l => 2 - 0.08 * l,      // time per move when swimming straight against a current
+    fight: l => 0.3 + 0.05 * l,      // the base chance of driving a predator off (health and alertness add to it)
+    fightHurt: l => Math.round(30 - 1.5 * l),      // health lost when a fight is lost
   };
 
   /* ---------- the brain: what each part costs to run, and what fits ----------
@@ -2877,6 +2966,37 @@ const Evo = (() => {
     pools.set(F,pool);
     return pool;
   }
+  /* A back hunt: the water of this cavern and the one before, joined by their passage. From Cavern 18 some meals lie
+     far back in the cavern before (46 to 100 moves away), and the next meal is back in the newest cavern, so the faint
+     trace, and the Far net that reads it, has real work to do. */
+  const backPools = new Map();
+  function backPool(F) {
+    if (backPools.has(F)) return backPools.get(F);
+    if (F < 2) return huntPool(F);
+    const a = huntPool(F - 1), b = huntPool(F), ch = layout().ch, cells = new Set([...a.cells, ...b.cells, ...(ch[F - 2].passage || [])]);
+    const lo = [0, 1, 2].map(i => Math.min(a.lo[i], b.lo[i])), hi = [0, 1, 2].map(i => Math.max(a.hi[i], b.hi[i]));
+    for (const key of ch[F - 2].passage || []) { const p = P(key); for (let i = 0; i < 3; i++) { lo[i] = Math.min(lo[i], p[i]); hi[i] = Math.max(hi[i], p[i]); } }
+    const lairs = a.lairs.concat(b.lairs);
+    const pool = { F, back: true, cells, lo, hi, lairs, pred: lairs.length ? bfsFrom(cells, lairs, 14) : new Map() };
+    backPools.set(F, pool); return pool;
+  }
+  // a meal far away through the back pool: in the cavern before (home = false) or back in the newest cavern (home = true)
+  function farMeal(F, from, home, random=Math.random, lo=46, hi=100) {
+    if (F < 3) return null;
+    const pool = backPool(F), dist = bfsFrom(pool.cells, [from]), region = home ? huntPool(F).cells : huntPool(F - 1).cells;
+    const excluded = new Set(homeFood(F - 1).concat(homeFood(F - 2)).flatMap(pocket).map(K));
+    const options = [];
+    for (const [key, d] of dist) {
+      if (d < 30 || d > hi || !region.has(key)) continue;
+      const area = pocket(P(key));
+      if (!area.every(p => region.has(K(p)) && !excluded.has(K(p)) && (pool.pred.get(K(p)) ?? 99) >= 3)) continue;
+      options.push([P(key), d]);
+    }
+    if (!options.length) return null;
+    // the cavern before may be smaller than wanted: then the furthest spots it has
+    const top = Math.max(...options.map(o => o[1])), pick = options.filter(o => o[1] >= lo || o[1] >= top - 4);
+    return pick[Math.floor(random() * pick.length)][0];
+  }
   function localMeal(F, from, random=Math.random) {
     const pool = huntPool(F), dist = bfsFrom(pool.cells,[from]), home = homeFood(F-1);
     const excluded = new Set(home.flatMap(pocket).map(K));
@@ -2895,8 +3015,48 @@ const Evo = (() => {
     }
     return options.length ? options[Math.floor(random()*options.length)] : null;
   }
+  /* ---------- strong currents and moving prey (Caverns 17 to 24) ----------
+     A strong current is a straight stream of water through a cavern. After every move that ends in it, the animal is
+     pushed one cell along the stream, unless it swam straight against it (slow, but not pushed) or its fins held it.
+     From Cavern 17 there are two streams in each cavern, from Cavern 20 three. Moving prey begin at Cavern 18: they
+     graze slowly, and dart away when the animal comes close, until they tire. */
+  const CURRENT_FROM = 17, MOVING_FROM = 18;
+  const currentCache = new Map();
+  function currentsFor(F) {
+    if (currentCache.has(F)) return currentCache.get(F);
+    const out = new Map(), c = layout().ch[F - 1];
+    if (F < CURRENT_FROM || !c || c.land) { currentCache.set(F, out); return out; }
+    const pool = huntPool(F), cells = pool.cells, R = rng(F * 313 + 7);
+    const start = K(chamberStart(F - 1).p), food = new Set(homeFood(F - 1).flatMap(pocket).map(K));
+    const runs = [];
+    for (const axis of [0, 2]) {
+      const other = axis === 0 ? 2 : 0;
+      for (let y = pool.lo[1]; y <= pool.hi[1]; y++) for (let o = pool.lo[other]; o <= pool.hi[other]; o++) {
+        let run = [];
+        const flush = () => { if (run.length >= 7) runs.push({ axis, cells: run }); run = []; };
+        for (let a = pool.lo[axis]; a <= pool.hi[axis] + 1; a++) {
+          const p = [0, y, 0]; p[axis] = a; p[other] = o; const key = K(p);
+          if (cells.has(key) && key !== start && !food.has(key)) run.push(p); else flush();
+        }
+      }
+    }
+    runs.sort((a, b) => b.cells.length - a.cells.length || (K(a.cells[0]) < K(b.cells[0]) ? -1 : 1));
+    const want = F >= 20 ? 3 : 2, near = new Set();
+    let made = 0;
+    for (let tries = 0; tries < 400 && runs.length && made < want; tries++) {
+      const pick = runs.splice(Math.floor(R() * Math.min(runs.length, 30)), 1)[0];
+      const part = pick.cells.slice(0, Math.min(pick.cells.length, 12));
+      if (part.some(p => near.has(K(p)))) continue;
+      const dir = [0, 0, 0]; dir[pick.axis] = R() < 0.5 ? 1 : -1;
+      const d = Object.assign(dir.slice(), { stream: made });
+      for (const p of part) { out.set(K(p), d); for (const v of DIRS) for (const w of DIRS) near.add(K([p[0] + v[0] + w[0], p[1] + v[1] + w[1], p[2] + v[2] + w[2]])); }
+      made++;
+    }
+    currentCache.set(F, out); return out;
+  }
+  const movingPrey = (F, kind, huntNo) => F >= MOVING_FROM && F <= 24 && (kind === 'forage' || F >= 20 || huntNo % 2 === 1);
   function huntLevel(F, pose, goals, name, local=false) {
-    const W = local ? huntPool(F) : worldCells(F);
+    const W = local === 'back' ? backPool(F) : local ? huntPool(F) : worldCells(F);
     const spec = { name: name || 'Hunt', size: [W.hi[0] - W.lo[0] + 1, W.hi[1] - W.lo[1] + 1, W.hi[2] - W.lo[2] + 1], cells: [...W.cells], start: pose.p.slice(), f: pose.f.slice(), u: pose.u.slice(), goals: goals.map(g => g.slice()) };
     const L = C.buildLevel(spec); L.world = W; L.F = F; return L;
   }
@@ -3206,7 +3366,7 @@ const Evo = (() => {
     ODOURS, PF, PP, smellMix, smellTruth, AW, INIT_A, affect, teachAffect, feelWord, sniffSample, SMELL_TEST, SMELL_PASS, smellTest,
     RWN, INIT_AR, arousal, arousalTruth, AROUSAL_LEVELS, AROUSAL_WORDS, arousalClass, arousalWord, teachArousal, AROUSAL_TEST, AROUSAL_PASS, arousalTest,
     ITEMS, SIDE, RW, itemImage, recog, teachRecog, INIT_R, RECOG_TEST, RECOG_PASS, recogTest,
-    layout, LAND, chamberAt, worldCells, huntLevel, huntPool, localMeal, CAVE_KIND, CAVE_INFO, caveKind, caveSight, caveFog, caveSignals, senseNoise, RUSTLE, CURRENT, forageSpot, homeFood, chamberStart, depthAt, predScent, predNear, itemsFor, sees, routeOf, bfsFrom, pocket,
+    layout, LAND, chamberAt, worldCells, huntLevel, huntPool, backPool, farMeal, localMeal, currentsFor, movingPrey, CURRENT_FROM, MOVING_FROM, CAVE_KIND, CAVE_INFO, caveKind, caveSight, caveFog, caveSignals, senseNoise, RUSTLE, CURRENT, forageSpot, homeFood, chamberStart, depthAt, predScent, predNear, itemsFor, sees, routeOf, bfsFrom, pocket,
     RADIAL_SLIP, slipMove, feltStep, newMap, mapMove, mapFelt, mapSeen, mapMeal, homeMove, HOME_SCENT, MAP_WRONG, curiousBonus, MEMORY_SHORT, drive, BODY_CAVES, bodyTest, LONG_F, longSpots, longTour, longHunt, landLevels, landTest, simulate,
   };
 })();
@@ -3243,10 +3403,10 @@ if (typeof module !== 'undefined') module.exports = CONTEST;
 const Senses = (() => {
   const C = typeof Core !== 'undefined' ? Core : require('./core.js');
   const NETS = [
-    { id: 'scent', sense: 2, name: 'Scent net', short: 'Scent', unlock: 10, colour: '#7fdc8c', what: 'Reads the scent only. Scent follows the water around rock, so it is the best guide to the real route, but currents smear it in open water.' },
-    { id: 'vib', sense: 0, name: 'Vibration net', short: 'Vibration', unlock: 12, colour: '#c79bff', what: 'Reads the vibration sense only. Vibration cuts straight through rock, and kelp rustle muddies it.' },
-    { id: 'glow', sense: 1, name: 'Glow net', short: 'Glow', unlock: 14, colour: '#ffe27a', what: 'Reads the food\'s glow only. It sees nothing until the food is in view, then it is the sharpest sense of all. Open water lets the glow carry far; kelp blocks it.' },
-    { id: 'far', sense: 4, far: true, name: 'Far net', short: 'Far', unlock: 16, colour: '#ff9d6b', what: 'Reads the faint trace: a thin thread of the prey\'s scent that drifts much further than the scent itself, from about 35 to 130 moves away. It answers only when the food is too far for the other senses, and then the AI goes by it.' },
+    { id: 'scent', sense: 2, name: 'Scent net', short: 'Scent', unlock: 16, colour: '#7fdc8c', what: 'Reads the scent only. Scent follows the water around rock, so it is the best guide to the real route, but currents smear it in open water.' },
+    { id: 'vib', sense: 0, name: 'Vibration net', short: 'Vibration', unlock: 16, colour: '#c79bff', what: 'Reads the vibration sense only. Vibration cuts straight through rock, and kelp rustle muddies it.' },
+    { id: 'glow', sense: 1, name: 'Glow net', short: 'Glow', unlock: 17, colour: '#ffe27a', what: 'Reads the food\'s glow only. It sees nothing until the food is in view, then it is the sharpest sense of all. Open water lets the glow carry far; kelp blocks it.' },
+    { id: 'far', sense: 4, far: true, name: 'Far net', short: 'Far', unlock: 18, colour: '#ff9d6b', what: 'Reads the faint trace: a thin thread of the prey\'s scent that drifts much further than the scent itself, from about 35 to 130 moves away. It answers only when the food is too far for the other senses, and then the AI goes by it.' },
   ];
   /* The faint trace (the Far net's sense): full strength within TRACE_NEAR moves of the food, fading to nothing at
      TRACE_NEAR + TRACE_RANGE moves, with a little noise worked out from the spot and the turn. So it tells far-away
@@ -4044,7 +4204,10 @@ window.__offline = null;
     } catch (e) { return friendly(e); }
   }
 
-  const api = { init, onChange, signUp, logIn, logOut, getPlayer, resetPassword, loadSave, saveNow, queueSave, flush, pushLocal, pullToLocal, deleteSave, GAME_KEY };
+  // Realtime channels (broadcast only, no tables) carry the server caverns. They work without logging in.
+  const channel = (name, opts) => sb && sb.channel ? sb.channel(name, opts) : null;
+  const removeChannel = ch => { if (sb && ch) sb.removeChannel(ch); };
+  const api = { init, onChange, signUp, logIn, logOut, getPlayer, resetPassword, loadSave, saveNow, queueSave, flush, pushLocal, pullToLocal, deleteSave, channel, removeChannel, GAME_KEY };
   root.DeepSignalCloud = api;
   if (typeof module === 'object' && module.exports) module.exports = api;
 })(typeof window !== 'undefined' ? window : globalThis);
@@ -4110,17 +4273,23 @@ window.__switchMode = function (mode) {
    so a teacher who makes or loads maps here can race the class on them from the scoreboard. */
 window.DSMaps = (function () {
   const KEY = 'deepsignal.maps', PREFIX = 'DSMAP1:';
-  const LIM = { w: [4, 20], h: [2, 8], d: [4, 20], goals: 3 };
+  const LIM = { w: [4, 32], h: [2, 10], d: [4, 32], goals: 3 };
   const cellKey = p => p.join(',');
   // The editor works with cells; the game with specs. A spec from a code is checked cell by cell before use.
   function toSpec(m) {
-    return { name: String(m.name || 'My cavern').slice(0, 40), size: m.size.slice(), start: m.start.slice(), goals: m.goals.map(g => g.slice()),
+    const spec = { name: String(m.name || 'My cavern').slice(0, 40), size: m.size.slice(), start: m.start.slice(), goals: m.goals.map(g => g.slice()),
       rocks: [...m.rock].map(k => { const [x, y, z] = k.split(',').map(Number); return [x, y, z, x, y, z]; }) };
+    if (m.currents && m.currents.size) spec.currents = [...m.currents].filter(([k]) => !m.rock.has(k)).map(([k, d]) => k.split(',').map(Number).concat([d]));
+    if (m.movers && m.movers.size) spec.movers = [...m.movers].filter(i => i < m.goals.length);
+    return spec;
   }
   function fromSpec(spec) {
     const rock = new Set();
     for (const r of spec.rocks || []) for (let x = r[0]; x <= r[3]; x++) for (let y = r[1]; y <= r[4]; y++) for (let z = r[2]; z <= r[5]; z++) rock.add(x + ',' + y + ',' + z);
-    return { name: spec.name || 'My cavern', size: spec.size.slice(), start: spec.start.slice(), goals: (spec.goals || [spec.goal]).map(g => g.slice()), rock };
+    const currents = new Map(), movers = new Set();
+    for (const c of Array.isArray(spec.currents) ? spec.currents : []) if (Array.isArray(c) && c.length === 4 && c.every(Number.isInteger) && c[3] >= 0 && c[3] < 6) currents.set(c.slice(0, 3).join(','), c[3]);
+    for (const i of Array.isArray(spec.movers) ? spec.movers : []) if (Number.isInteger(i) && i >= 0 && i < 3) movers.add(i);
+    return { name: spec.name || 'My cavern', size: spec.size.slice(), start: spec.start.slice(), goals: (spec.goals || [spec.goal]).map(g => g.slice()), rock, currents, movers };
   }
   const pocket = g => { const out = []; for (let a = 0; a < 2; a++) for (let b = 0; b < 2; b++) for (let c = 0; c < 2; c++) out.push([g[0] + a, g[1] + b, g[2] + c]); return out; };
   const inside = (m, p) => p.every((v, i) => Number.isInteger(v) && v >= 0 && v < m.size[i]);
@@ -4165,7 +4334,7 @@ window.DSMaps = (function () {
     return store(a.slice(0, 40));
   }
   function remove(name) { return store(list().filter(q => q.name !== name)); }
-  function blank(w = 8, h = 3, d = 8) { return { name: 'My cavern', size: [w, h, d], start: [1, 1, 1], goals: [[w - 3, 0, d - 3]], rock: new Set() }; }
+  function blank(w = 8, h = 3, d = 8) { return { name: 'My cavern', size: [w, h, d], start: [1, 1, 1], goals: [[w - 3, 0, d - 3]], rock: new Set(), currents: new Map(), movers: new Set() }; }
   return { LIM, pocket, check, encode, decode, list, saveMap, remove, blank, toSpec, fromSpec };
 })();
 </script>
@@ -4184,7 +4353,30 @@ const fm = v => (Math.round(v * 10) / 10).toFixed(1);      // answers are shown 
 const levelCache = {};
 const getLevel = (kind, i) => levelCache[kind + i] || (levelCache[kind + i] = Core.buildLevel(LEVELS[kind][i]));
 const validW = w => Array.isArray(w) && w.length === Core.NW && w.every(Number.isFinite);
-const clampW = w => w.map((v, i) => { const [a, b] = Core.LIMITS(i); return Math.fround(clamp(v, a, b)); });
+const NET_SIZES = [6, 10, 16], NET_RATE = { 6: 1.4, 10: 1.2, 16: 1 }, NET_NAME = { 6: 'Small', 10: 'Medium', 16: 'Large' };
+const netSize = () => (typeof J !== 'undefined' && J && NET_SIZES.includes(J.netSize) ? J.netSize : 16);
+// is weight i outside a distance net of n neurons per layer?
+function netMasked(i, n) {
+  if (n >= Core.NH) return false;
+  if (i < Core.O1) return Math.floor(i / Core.NI) >= n;
+  if (i < Core.O2) { const r = i - Core.O1; return Math.floor(r / Core.NH) >= n || r % Core.NH >= n; }
+  if (i < Core.OB) return i - Core.O2 >= n;
+  return false;
+}
+const clampW = w => { let n = Core.NH; try { n = chal ? Core.NH : netSize(); } catch (e) { /* still loading: the saved weights are already the right size */ } return w.map((v, i) => { const [a, b] = Core.LIMITS(i); return Math.fround(netMasked(i, n) ? 0 : clamp(v, a, b)); }); };
+function setNetSize(n) {
+  if (!NET_SIZES.includes(n) || chal || glideW) return;
+  const old = netSize(); if (n === old) return;
+  J.netSpare = Array.isArray(J.netSpare) && J.netSpare.length === Core.NW ? J.netSpare : new Array(Core.NW).fill(null);
+  for (let i = 0; i < Core.NW; i++) {
+    const was = netMasked(i, old), now = netMasked(i, n);
+    if (!was && now) { J.netSpare[i] = myW[i]; myW[i] = 0; }
+    else if (was && !now) { myW[i] = J.netSpare[i] ?? (Math.random() - 0.5) * 0.1; J.netSpare[i] = null; }
+  }
+  J.netSize = n; save(); showNetSize(); if (S) refreshAll();
+  toast(`${NET_NAME[n]} distance net`, n < old ? `Down to ${n} neurons in each layer. The neurons it put away are kept, and come back as they were if you make it larger again. A smaller net learns faster from each lesson, but cannot hold as much.` : `Up to ${n} neurons in each layer. A larger net can learn finer differences, but each lesson moves it less, so it takes longer to train.`);
+}
+function showNetSize() { const b = $('setNetSize'); if (!b) return; const n = netSize(); b.textContent = `${NET_NAME[n]} (${n})`; $('netSizeNote').textContent = `Neurons in each layer of the distance net. Small (6) learns ${Math.round((NET_RATE[6] - 1) * 100)}% faster from each lesson but holds less; Large (16) holds the most but trains slowest. Now ${n}: each lesson moves the AI ${Math.round(lessonRate() * 100)}% of the way.`; }
 const validS = s => Array.isArray(s) && s.length === Core.SW && s.every(Number.isFinite);
 const clampS = s => s.map(v => Math.fround(clamp(v, -8, 8)));
 const validLesson = l => l && (l.a === undefined || Number.isFinite(l.a)) && Number.isInteger(l.t) && l.t >= 0 && l.t < 5 && Array.isArray(l.X) && l.X.length === 5 && Array.isArray(l.X[l.t]) && l.X.every(u => u === null || (Array.isArray(u) && u.length === Core.SI && u.every(Number.isFinite)));
@@ -4238,8 +4430,8 @@ let unlocked = store.unlocked === true;      // the test has been passed: the st
 let keysOn = store.keys !== false, motionOn = store.motion !== false;      // settings
 let chal = null;      // a side challenge in progress: the student is working on a borrowed AI, and their own waits in chal.real
 const slidersOn = () => advanced || !!(chal && chal.def.sliders);      // one mission switches the weight sliders on by itself
-const steerOpen = () => unlocked && !chal;      // the steering net is in use and can be trained (challenges use the fixed rule)
-const lessonRate = () => chal ? 0.3 : stepRate;      // challenges always use the standard step, so their budgets mean the same for everyone
+const steerOpen = () => unlocked && !chal && fo('steer');      // the steering net is in use and can be trained (challenges use the fixed rule)
+const lessonRate = () => chal ? 0.3 : Math.min(0.6, stepRate * NET_RATE[netSize()]);      // challenges always use the standard step, so their budgets mean the same for everyone
 const TESTN = 20;      // the test and the medals cover caverns 1 to 20. Caverns 21 to 24, with several beacons, are extra.
 const PASS = 1140;      // the test: all 20 caverns inside 19 minutes at engine Mk I (a move takes one second; an unfinished cavern costs its full limit)
 
@@ -4361,6 +4553,8 @@ const J = (() => {
     skills: {}, unl: {}, aw: Evo.INIT_A.slice(), al: [], arw: Evo.INIT_AR.slice(), arl: [], rw: null, rl: 0, rb: [], tw: null, rate: 1, curio: 0, off: {}, simOn: false,
     meant: 0, tried: 0, tips: {}, tipsOff: false, practiced: 0, spots: [], meals: [], hist: [], best: {},
     cavernStarts: {}, cavernCompareShown: {}, sn: null, snLines: true, tdAuto: false,
+    fishLog: [], fishAuto: true, fishPending: false, drivenOff: {}, fights: 0, fightWins: 0,
+    back: false, records: {}, showRevisits: false, netSize: 16, netSpare: null, endgame: null,
   };
   const v = store.evo && typeof store.evo === 'object' ? store.evo : {};
   if (window.__evoLegacy && !store.evo) Object.assign(d, { mode: 'practice', body: 'bilateral', tipsOff: true });      // the older automatic checks play the training caverns with a bilateral body
@@ -4370,6 +4564,13 @@ const J = (() => {
   if (!(Array.isArray(d.aw) && d.aw.length === Evo.AW && d.aw.every(Number.isFinite))) d.aw = Evo.INIT_A.slice();
   if (!(Array.isArray(d.arw) && d.arw.length === Evo.RWN && d.arw.every(Number.isFinite))) d.arw = Evo.INIT_AR.slice();
   if (!Array.isArray(d.arl)) d.arl = [];
+  d.fishLog = Array.isArray(d.fishLog) ? d.fishLog.filter(q => q && Number.isInteger(q.F) && typeof q.code === 'string').slice(-24) : [];
+  if (!d.drivenOff || typeof d.drivenOff !== 'object' || Array.isArray(d.drivenOff)) d.drivenOff = {};
+  if (!d.records || typeof d.records !== 'object' || Array.isArray(d.records)) d.records = {};
+  for (const k of Object.keys(d.records)) if (!Array.isArray(d.records[k])) delete d.records[k]; else d.records[k] = d.records[k].filter(q => q && Number.isFinite(q.m)).slice(-40);
+  d.showRevisits = !!d.showRevisits; if (![6, 10, 16].includes(d.netSize)) d.netSize = 16;
+  if (!Array.isArray(d.netSpare) || d.netSpare.length !== 337) d.netSpare = null;
+  if (!d.endgame || typeof d.endgame !== 'object' || Array.isArray(d.endgame)) d.endgame = null;
   d.rb = Array.isArray(v.rb) ? v.rb.filter(l => l && typeof l.i === 'string' && l.i.length === Evo.SIDE * Evo.SIDE && Number.isInteger(l.c) && l.c >= 0 && l.c < Evo.ITEMS.length).slice(-60) : [];
   d.F = clamp(d.F | 0, 1, Evo.layout().total); d.food = clamp(+d.food || 0, 0, Evo.FOOD_MAX); d.health = clamp(+d.health || 0, 0, 100);
   d.emptyMinutes = d.food === 0 && Number.isFinite(d.emptyMinutes) ? clamp(d.emptyMinutes, 0, STARVATION_MINUTES) : 0;
@@ -4399,8 +4600,28 @@ const J = (() => {
 })();
 const lvl = id => J.skills[id].l;
 // what the animal can use. 'body' = bilateral; 'test1' = the first test; 'smell' = smell test; 'recog' = recognition test; 'long' = long hunt test; 'land' = land test; 'warm' = warm blood chosen
-const has = id => prog.teacher || (id === 'test1' ? unlocked : id === 'warm' ? J.blood === 'warm' : id === 'body' ? J.body === 'bilateral' : !!J.unl[id]);
-const skillOpen = q => q.unlock === 'perc' || q.unlock === 'cross' || q.unlock === 'hear' ? has2(q.unlock) : has(q.unlock);
+/* Which caverns focus on what. Each ability opens when the animal reaches the first cavern of its focus (tests that
+   already guard an ability still have to be passed too). */
+const FOCUS = [
+  { from: 1, to: 3, ch: 'Finding food', net: 'Distance network', key: 'dist', what: 'The distance net guesses how many moves are left to the food.' },
+  { from: 4, to: 6, ch: 'Navigating obstacles', net: 'Steering network', key: 'steer', what: 'The steering net (after the Distance test) learns which way to turn around rock.' },
+  { from: 7, to: 9, ch: 'Misleading signals', net: 'Perception', key: 'perc', what: 'The perception net builds what the eyes see, filling gaps and filtering noise.' },
+  { from: 10, to: 12, ch: 'Returning to familiar locations', net: 'Spatial memory', key: 'map', what: 'The inner map (after the Distance test) remembers places and feeding spots.' },
+  { from: 13, to: 15, ch: 'Avoiding predators', net: 'Affect network', key: 'affect', what: 'Fear, relief and disappointment, and the smell test that sharpens them.' },
+  { from: 16, to: 18, ch: 'Unreliable senses', net: 'Sensory networks', key: 'senses', what: 'Hearing, and a net for each sense: scent and vibration at 16, glow at 17, the Far net at 18.' },
+  { from: 19, to: 21, ch: 'Managing limited resources', net: 'Arousal, and the time network', key: 'arousal', what: 'Arousal sets pace and burn at 19. At 20 the time network (after the long hunt test) expects food at a time: when it does not come that is disappointment, when an expected danger does not come that is relief, and both teach the move that led there extra hard.' },
+  { from: 22, to: 24, ch: 'Planning several moves ahead', net: 'Simulation', key: 'sim', what: 'Simulation imagines a few moves ahead, even in water (further on land).' },
+  { from: 25, to: 28, ch: 'Combining everything', net: 'General intelligence', key: 'general', what: 'Filling in: spare brain areas take over from a weak sense.' },
+];
+const FOCUS_AT = { dist: 1, steer: 4, perc: 7, map: 10, affect: 13, senses: 16, arousal: 19, time: 20, sim: 22, general: 25 };
+const fo = k => prog.teacher || !!window.__evoLegacy || J.F >= FOCUS_AT[k];
+const affectOpen = () => fo('affect');
+function focusToast(F) {
+  const f = FOCUS.find(q => q.from === F); if (!f) return;
+  setTimeout(() => toast(`Caverns ${f.from}–${f.to}: ${f.ch.toLowerCase()}`, `Main focus: ${f.net}. ${f.what}`), 1600);
+}
+const has = id => prog.teacher || (id === 'test1' ? unlocked && fo('map') : id === 'long' ? !!J.unl.long && fo('time') : id === 'warm' ? J.blood === 'warm' : id === 'body' ? J.body === 'bilateral' : !!J.unl[id]);
+const skillOpen = q => q.unlock === 'perc' || q.unlock === 'cross' || q.unlock === 'hear' || q.unlock === 'current' || q.unlock === 'fight' ? has2(q.unlock) : has(q.unlock);
 // the visited spots of the whole journey, packed as bits over Evo's fixed numbering of cells
 const visited = (() => {
   const set = new Set();
@@ -4446,8 +4667,8 @@ const mapOn = () => has('test1') && !!MAPI;
 function zoneHere() { const p = S ? S.hist[S.view].pose.p : [0, 0, 0]; return S && S.kind === 'journey' ? Evo.zoneOf(Evo.chamberAt(p)) : 'deep'; }
 function avail() {
   const a = new Set(['dist']);
-  if (unlocked) a.add('steer');
-  if (J.unl.metPred || J.F >= 4) a.add('affect');
+  if (unlocked && fo('steer')) a.add('steer');
+  if (affectOpen()) a.add('affect');
   if (arOpen()) a.add('arousal');
   if (recogOpen()) a.add('recog');
   if (has2('hear')) a.add('hear');
@@ -4477,7 +4698,7 @@ const evSteerOn = () => !S || S.kind !== 'journey' || running('steer');
 const RECOG_FROM = 19;
 const recogEarly = () => !!(J.unl.recog || J.rl > 0 || J.unl.metItem);
 const recogOpen = () => prog.teacher || J.F >= RECOG_FROM || recogEarly();
-const AR_FROM = 21, arOpen = () => !window.__evoLegacy && (prog.teacher || J.F >= AR_FROM);      // arousal grows late, in the shallows
+const AR_FROM = 19, arOpen = () => !window.__evoLegacy && (prog.teacher || J.F >= AR_FROM);      // arousal grows late, in the shallows
 
 /* ---------- sense nets and lesson memory, on the page (the logic is in Senses) ---------- */
 const SNS = Senses.state(J.sn); J.sn = SNS;
@@ -4572,7 +4793,9 @@ function snSleep() {
 
 /* ---------- the land, and simulation ---------- */
 const onLand = () => !!(S && S.kind === 'journey' && Evo.layout().ch[Evo.chamberAt(S.hist[last()].pose.p)].land);
-const canSim = () => has('land') && onLand();
+const simWater = () => fo('sim') && !!S && S.kind === 'journey' && !onLand();
+const canSim = () => (has('land') && onLand()) || simWater();
+const simShown = () => has('land') || fo('sim');
 
 /* ---------- a hunt ---------- */
 // what the hearing net and the nose do to the senses in kelp forests and open water (see Evo.caveSignals)
@@ -4586,7 +4809,8 @@ function startJourney() {
   saveDive();
   if (chal) { startPractice(chal.def.cave); return; }
   J.mode = 'journey';
-  const pool = Evo.huntPool(J.F), home = Evo.homeFood(J.F-1);
+  if (J.back && J.F < 3) J.back = false;
+  const pool = J.back ? Evo.backPool(J.F) : Evo.huntPool(J.F), home = Evo.homeFood(J.F-1);
   // Migrate saves whose old hunt crossed a passage, keeping skills and lessons.
   if (!J.pose || !pool.cells.has(Evo.K(J.pose.p))) J.pose = Evo.chamberStart(J.F-1);
   const valid = g => Array.isArray(g) && g.length===3 && g.every(Number.isInteger) &&
@@ -4600,10 +4824,10 @@ function startJourney() {
     J.kind='new'; J.goal=home;
     if (home.some(g=>Evo.pocket(g).some(p=>Evo.K(p)===Evo.K(J.pose.p)))) J.pose=Evo.chamberStart(J.F-1);
   }
-  const L = Evo.caveSignals(Evo.huntLevel(J.F, J.pose, J.goal, 'Hunt ' + (J.hunt + 1), true), caveOpts);
+  const L = Evo.caveSignals(Evo.huntLevel(J.F, J.pose, J.goal, 'Hunt ' + (J.hunt + 1), J.back ? 'back' : true), caveOpts);
   const s = { kind: 'journey', idx: Math.min(Evo.chamberAt(J.pose.p), LEVELS.practice.length - 1), compareCavern: J.F <= 2 ? Math.max(0, J.F - 1) : -1, level: L, w: myW, hist: [], view: 0, found: false, auto: false, cap: 99999, chal: false, targets: {} };
   s.items = Evo.itemsFor(L, J.F, J.hunt, recogEarly() ? 5 : RECOG_FROM - 1); s.clock = { bias: (Math.random() - 0.5) * 2 * Evo.fx.clockErr(lvl('clock')), commit: null, sad: 0 };
-  s.hunt = J.hunt; s.t0 = { day: J.day, minute: J.minute };
+  s.hunt = J.hunt; s.t0 = { day: J.day, minute: J.minute }; if (J.back) s.xLocal = 'back';
   pushState(s, { p: J.pose.p.slice(), f: J.pose.f.slice(), u: J.pose.u.slice() }, null);
   // Save the first-turn forecast for the first two caverns. The meal card
   // compares it with the taught network using the exact same sensory input.
@@ -4614,7 +4838,7 @@ function startJourney() {
   }
   s.bestSteps = L.steps(s.hist[0].pose.p, s.hist[0].pose.got) || 0;
   s.noProgress = 0; s.stuckAssist = false;
-  practiceS = s; save(); mapReset(); enter(s); setTimeout(tourCheck, 700);
+  practiceS = s; save(); mapReset(); enter(s); setTimeout(tourCheck, 700); fishCheck();
 }
 // food has been eaten: the meal, and what opens up
 function huntDone() {
@@ -4622,7 +4846,7 @@ function huntDone() {
   const end = S.hist[last()].pose, k = Evo.chamberAt(end.p), out = { news: [], opened: null, kind: J.kind, chamber: k };
   J.emptyMinutes = 0;
   J.food = Math.min(Evo.FOOD_MAX, J.food + Evo.MEAL * S.level.count); J.meals.push(Evo.K(end.p)); J.meals = J.meals.slice(-20); memo(`Ate after ${last()} moves`, {
-    world: J.F, local:true, name: Evo.layout().ch[k].name,
+    world: J.F, local: S.xLocal || true, name: Evo.layout().ch[k].name,
     start: S.hist[0].pose, goals: S.level.beacons.map(beacon => beacon.corner)
   });
   J.hist.push({ h: J.hunt, m: last(), k }); J.best[k] = J.best[k] === undefined ? last() : Math.min(J.best[k], last());
@@ -4632,7 +4856,8 @@ function huntDone() {
   if (J.kind === 'new' && k === J.F - 1 && !J.eaten[k]) {
     J.eaten[k] = true;
     if (k < 24) { prog.best[k] = prog.best[k] === undefined ? last() : prog.best[k]; }
-    if (J.F < Evo.layout().total) { J.F++; out.opened = J.F - 1; memo(`Found the way into ${Evo.layout().ch[J.F - 1].name}`); }
+    recordAdd(k, { m: last(), by: (S.aiMoves || 0) > last() / 2 ? 'AI' : 'you' });
+    if (J.F < Evo.layout().total) { J.F++; out.opened = J.F - 1; focusToast(J.F); memo(`Found the way into ${Evo.layout().ch[J.F - 1].name}`); if (fishDue(J.F) && J.F <= 24) fishSave(J.F); }
     const found = reachedCount(); award('first'); if (found >= 5) award('five'); if (found >= 10) award('ten'); if (found >= LEVELS.practice.length) award('all');
     if (out.opened === 12) toast('Shallower water', 'From here on the water temperature changes more and more from place to place. Warm blood is now possible: see Skills practice → Body.');
     if (out.opened === 24) { award('landfall'); toast('Land ahead', 'The next cave opens onto the shore. On land you can see far, so simulation becomes possible (after the land test).'); }
@@ -4640,9 +4865,14 @@ function huntDone() {
   J.pose = out.opened !== null ? Evo.chamberStart(J.F-1)
     : {p:end.p.slice(),f:end.f.slice(),u:end.u.slice()};
   const forage = (out.opened !== null && J.F >= 3) || J.eaten[J.F-1];
-  const spot = forage && Evo.localMeal(J.F,J.pose.p);
-  J.kind = spot ? 'forage' : 'new';
-  J.goal = spot ? [spot] : Evo.homeFood(J.F-1);
+  const away = !Evo.huntPool(J.F).cells.has(Evo.K(J.pose.p));      // the last meal was back in the cavern before
+  // From Cavern 18 (the Far net) some meals lie far back in the cavern before. After one, the next hunt starts there.
+  const far = !away && forage && J.F >= FAR_HUNT_FROM && J.F <= 24 && Math.random() < FAR_HUNT_SHARE && Evo.farMeal(J.F, J.pose.p, false, Math.random, 46, 100);
+  const spot = !far && !away && forage && Evo.localMeal(J.F,J.pose.p);
+  J.back = !!far || away;
+  J.kind = far || spot ? 'forage' : 'new';
+  J.goal = far ? [far] : spot ? [spot] : Evo.homeFood(J.F-1);
+  if (far && !J.tips.farHunt) { J.tips.farHunt = true; setTimeout(() => toast('A meal far away', 'The next prey is far off, back in the cavern before. Only the faint trace reaches this far: watch the Far net in the Senses lab, and teach it on far turns by typing the real number of moves left, even over 47.'), 1800); }
   J.hunt++;
   if (J.F >= 25 && k >= 24) award('landfall');
   save(); S.rewarded = out; return out;
@@ -4733,7 +4963,9 @@ function predStrikes(p) {
   if (d === undefined) return false;
   if (!predStakes()) return d <= 1;
   if (!J.tips.predStakes) { J.tips.predStakes = true; toast('Predators are hunting', 'Now that your animal can feel fear, predators matter more: they lunge from 2 meters away, bite harder (35 health, 8 food) and find sleepers more easily. Teach affect to fear their smell in the Senses lab.'); }
-  return d <= 1 || (d === 2 && Math.random() < (Evo.chamberAt(p) >= 7 ? 0.75 : 0.5));      // from Cavern 8 on they lunge from 2 meters three times in four
+  // a curious animal pokes into more corners, so predators notice it from further away
+  const cu = clamp(J.curio || 0, 0, 1);
+  return d <= 1 || (d === 2 && Math.random() < Math.min(0.95, (Evo.chamberAt(p) >= 7 ? 0.75 : 0.5) + 0.2 * cu)) || (d === 3 && Math.random() < 0.15 * cu);      // from Cavern 8 on they lunge from 2 meters three times in four
 }
 // the move the animal makes is the one meant (an older version had a radial body that slipped)
 function evBodyMove(m) { return m; }
@@ -4741,10 +4973,10 @@ function evBodyMove(m) { return m; }
 function evAfterMove(e, prev) {
   if (S.kind !== 'journey') return;
   const ar = e.arousal === null || e.arousal === undefined ? null : e.arousal;      // how alert the body is on this turn: it sets the pace, the burn and the dodge
-  const p = e.pose.p, k = Evo.chamberAt(p), plan = brain(), mins = minutesPerMove() * (ar === null ? 1 : Evo.fx.arousalTime(ar));
+  const p = e.pose.p, k = Evo.chamberAt(p), plan = brain(), mins = minutesPerMove() * (ar === null ? 1 : Evo.fx.arousalTime(ar)) * (e.slow || 1);
   const water = Evo.waterTemp(k, p, J.minute), body = { blood: J.blood, temp: J.temp, acclim: J.acclim, food: J.food };
   const heat = Evo.bodyStep(body, water, mins, lvl('heat')); J.temp = body.temp; J.acclim = body.acclim;
-  let extra = mins * Evo.BASE_BURN * (1 + (ar === null ? 0 : Evo.fx.arousalBurn(ar))) + heat;
+  let extra = mins * Evo.BASE_BURN * tradeBurn() * (1 + (ar === null ? 0 : Evo.fx.arousalBurn(ar))) + heat;
   if (plan.on.has('heal') && J.health < 100) { J.health = Math.min(100, J.health + 2); extra += 0.1; }
   e.mins = mins; e.water = water; e.temp = J.temp;
   if (spendTime(mins, extra)) { toast('Dawn, without sleep', `Your animal stayed awake all night. The night used ${Evo.NIGHT_FOOD} food. Day ${J.day} begins, and its brain is still out of balance: sleep soon.`); memo('Stayed awake all night'); }
@@ -4767,11 +4999,15 @@ function evAfterMove(e, prev) {
     }
   }
   // relief: fear fades away
-  const pf = prev && prev.feel; if (pf !== null && pf !== undefined && e.feel !== null && pf < -0.4 && e.feel > -0.1 && has('smell')) { e.relief = true; toast('Relief', 'The bad smell has faded. Fear switches back off, and what it shut down starts again.'); }
+  const pf = prev && prev.feel; if (pf !== null && pf !== undefined && e.feel !== null && pf < -0.4 && e.feel > -0.1 && has('smell')) {
+    e.relief = true;
+    if (timeNetOn() && S.hist.length >= 3) relieve([S.hist.length - 2, S.hist.length - 1]);
+    else toast('Relief', 'The bad smell has faded. Fear switches back off, and what it shut down starts again.');
+  }
   // disappointment: the distance net said food was right here three turns running, and none came
   if (has('smell') && !S.found) {
     const H = S.hist, n = H.length;
-    if (n >= 4 && H.slice(-3).every(q => q.said <= 1.5) && !H.slice(-4, -1).some(q => q.sad)) { e.sad = true; disappoint([n - 3, n - 2, n - 1], 'Disappointment', 'The AI was sure food was right here for three turns, and none came. That surprise is a lesson: those three answers are raised (you can Undo it).'); }
+    if (n >= 4 && H.slice(-3).every(q => q.said <= 1.5) && !H.slice(-4, -1).some(q => q.sad)) { e.sad = true; disappoint([n - 3, n - 2, n - 1], 'Disappointment', timeNetOn() ? 'The AI was sure food was right here for three turns, and none came. The time network expected it, so the surprise teaches extra hard: those three answers are raised by 3 (you can Undo it).' : 'The AI was sure food was right here for three turns, and none came. That surprise is a lesson: those three answers are raised (you can Undo it).'); }
   }
   // time sense: it expected food by a certain time on its inner clock, and that time has passed
   if (has('long') && running('clock') && J.tw && !S.found) {
@@ -4782,10 +5018,20 @@ function evAfterMove(e, prev) {
   }
   if (S.found && S.hist.slice(-4).some(q => q.sad)) { e.relief = true; toast('Relief', 'Food after all. The disappointment is over.'); }
 }
+const timeNetOn = () => has('long') && running('clock') && !!J.tw;
+// relief: a danger the animal expected did not come. With the time network, the moves that got it out are rewarded:
+// their answers are lowered a little, so the AI likes them more next time.
+function relieve(turns) {
+  pushUndo();
+  let w = (glideW ? glideW.to : myW).slice();
+  for (const k of turns) { const x = S.hist[k].x, now = Core.forward(w, x).y; w = Core.teach(w, x, Math.max(0, now - 1.5), 0.3); }
+  glideTo(clampW(w), myW.slice());
+  toast('Relief', 'The danger the time network expected did not come. Fear switches off, and the moves that got your animal out are rewarded: the AI likes them a little more (you can Undo it).');
+}
 function disappoint(turns, title, text) {
   pushUndo();
   let w = (glideW ? glideW.to : myW).slice();
-  for (const k of turns) { const x = S.hist[k].x, now = Core.forward(w, x).y; w = Core.teach(w, x, now + 2, 0.3); }
+  for (const k of turns) { const x = S.hist[k].x, now = Core.forward(w, x).y; w = Core.teach(w, x, now + (timeNetOn() ? 3 : 2), 0.3); }
   glideTo(clampW(w), myW.slice()); toast(title, text);
 }
 // the time head: a second output on the distance net's last layer, "minutes until food"
@@ -4818,7 +5064,7 @@ function evHud() {
   if (J.F >= 13 && !onLand()) {
     lines.push(`<div>Body temperature <b class="num">${J.temp.toFixed(1)}°C</b></div>`);
   }
-  if ((J.F >= 4 || J.unl.metPred) && e.feel != null) {
+  if (affectOpen() && e.feel != null) {
     const color = e.feel < -0.2 ? 'var(--neg)' : e.feel > 0.2 ? '#5be08f' : 'var(--ink)';
     lines.push(`<div>Feeling <b class="feel" style="color:${color}">${Evo.feelWord(e.feel)}</b></div>`);
     if (e.arousal !== null && e.arousal !== undefined) lines.push(`<div title="How strongly the body is reacting. Calm saves food. Very alert moves faster and dodges better, and burns more.">Arousal <b>${Evo.arousalWord(e.arousal)}</b></div>`);
@@ -4862,7 +5108,7 @@ const TIPS = [
   { id: 'items', ready: () => false, t: 'Things on the floor', x: "Your animal has grown a recognition net. Prey and predators leave droppings, shells and spines on the floor, lying any way round. When it sees one, the teaching panel shows the clue: press what it really is to teach the net. More practice is in Senses lab → Recognition." },
   { id: 'brainfull', ready: () => false, t: 'The brain is full', x: "Some tasks have paused. Check Skills practice → Brain to see what’s using capacity." },
   { id: 'map', ready: () => has('test1'), t: 'An inner map', x: "Use Map to revisit places you remember. Practice Spatial mapping to reduce drift." },
-  { id: 'hearnet', ready: () => J.F >= 6 && !window.__evoLegacy, t: 'A hearing net', x: "Your animal can now pick sounds out of the vibration sense. It filters out plant rustle and hears predators before it sees them. Level it up in Skills practice." },
+  { id: 'hearnet', ready: () => fo('senses') && !window.__evoLegacy, t: 'A hearing net', x: "Your animal can now pick sounds out of the vibration sense. It filters out plant rustle and hears predators before it sees them. Level it up in Skills practice." },
   { id: 'lessonbook', ready: () => prog.lessons >= 10 && !window.__evoLegacy && !chal, t: 'Lesson memory', x: "Your AI keeps every number lesson in a book. After each new lesson it studies a few old ones again, so a new cavern no longer undoes the old ones. Sleep studies the whole book." },
   { id: 'ctrlclick', ready: () => reachedCount() >= 2 && !mobile && !window.__evoLegacy, t: 'Read a tip again', x: "Hold Ctrl (⌘ on a Mac) and click any button to read what it does. The button does not act while you hold the key." },
   { id: 'snet0', ready: () => snOpen(0) && !prog.teacher, t: 'A scent net', x: "Your animal has grown a net that reads the scent alone and remembers its last four readings. The AI now blends its guess with the distance net's, trusting each by how close it has been to your lessons. Your number lessons teach both. See Senses lab → Sense nets." },
@@ -4928,9 +5174,15 @@ function fillEvo() {
   }
   fillPractice(); fillBrain(); fillBody();
 }
-function skillEffect(id) {
+// what each body upgrade costs
+const tradeBurn = () => 1 + 0.025 * lvl('brain') + 0.02 * lvl('sight') + 0.025 * lvl('reaction');
+const TRADE = { brain: [0.025, 'A larger brain burns more food: +{p}% food a minute.'], sight: [0.02, 'Better eyes need more energy: +{p}% food a minute.'], reaction: [0.025, 'Faster reactions raise the metabolism: +{p}% food a minute.'], memory: [0.05, 'A larger memory needs more sleep: the brain goes out of balance {p}% faster.'] };
+function skillEffect(id) { const t = TRADE[id]; return skillEffect0(id) + (t ? ' Cost: ' + t[1].replace('{p}', Math.round(t[0] * lvl(id) * 100)) : ''); }
+function skillEffect0(id) {
   const l = lvl(id);
-  return { sight: `Now: sees things up to ${Evo.fx.sightRange(l, 'deep').toFixed(1)} meters away in deep water.`, reaction: `Now: a move takes ${Evo.fx.minutes(l).toFixed(2)} min; dodges ${Math.round(Evo.fx.dodge(l) * 100)}% of lunges.`, brain: `Now: capacity ${Evo.fx.capacity(l).toFixed(1)} at full comfort.`, lighter: `Now: every part costs ${Math.round(Evo.fx.lighter(l) * 100)}% of its full load.`, mapping: `Now: the vestibular sense errs on ${Math.round(Evo.fx.slip(l) * 100)}% of moves; the map holds ${Evo.fx.memory(l)} spots.`, clock: `Now: the inner clock is off by up to ${Math.round(Evo.fx.clockErr(l) * 100)}%.`, heat: `Now: keeping warm costs ${Math.round(100 / Evo.fx.heat(l))}% of the food it did.`, memory: `Now: the day's logbook holds ${Evo.fx.stm(l)} things, each for up to ${Evo.fx.stmLife(l)} awake minutes.`, perceive: `Now: makes up for ${Math.round(Evo.fx.perceive(l) * 100)}% of the eye's delay, gaps and noise, and mistakes the food for a jellyfish on ${Math.round(clamp(0.2 - 0.018 * l, 0.02, 0.2) * 100)}% of turns.${l > lvl('sight') + 3 ? ' This is more than the eyes can back up (Sight + 3): your animal hallucinates.' : ''}`, smell: `Now: smell noise is ${Math.round(Evo.fx.smellNoise(l) * 100)}% of what it was.`, hear: `Now: filters out ${Math.round(Evo.fx.hear(l) * 100)}% of the plants' rustle, and hears a predator up to ${Evo.fx.hearPred(l)} moves away. Needs room in the brain to run.`, fill: `Now: knows what things look like from their smell ${Evo.fx.fillRange(l).toFixed(1)} meters further than it can see.${l > lvl('smell') ? ' This is further than Smell acuity supports: your animal hallucinates.' : ''}` }[id] || '';
+  return { sight: `Now: sees things up to ${Evo.fx.sightRange(l, 'deep').toFixed(1)} meters away in deep water.`, reaction: `Now: a move takes ${Evo.fx.minutes(l).toFixed(2)} min; dodges ${Math.round(Evo.fx.dodge(l) * 100)}% of lunges.`, brain: `Now: capacity ${Evo.fx.capacity(l).toFixed(1)} at full comfort.`, lighter: `Now: every part costs ${Math.round(Evo.fx.lighter(l) * 100)}% of its full load.`, mapping: `Now: the vestibular sense errs on ${Math.round(Evo.fx.slip(l) * 100)}% of moves; the map holds ${Evo.fx.memory(l)} spots.`, clock: `Now: the inner clock is off by up to ${Math.round(Evo.fx.clockErr(l) * 100)}%.`, heat: `Now: keeping warm costs ${Math.round(100 / Evo.fx.heat(l))}% of the food it did.`, memory: `Now: the day's logbook holds ${Evo.fx.stm(l)} things, each for up to ${Evo.fx.stmLife(l)} awake minutes.`, perceive: `Now: makes up for ${Math.round(Evo.fx.perceive(l) * 100)}% of the eye's delay, gaps and noise, and mistakes the food for a jellyfish on ${Math.round(clamp(0.2 - 0.018 * l, 0.02, 0.2) * 100)}% of turns.${l > lvl('sight') + 3 ? ' This is more than the eyes can back up (Sight + 3): your animal hallucinates.' : ''}`, smell: `Now: smell noise is ${Math.round(Evo.fx.smellNoise(l) * 100)}% of what it was.`, hear: `Now: filters out ${Math.round(Evo.fx.hear(l) * 100)}% of the plants' rustle, and hears a predator up to ${Evo.fx.hearPred(l)} moves away. Needs room in the brain to run.`, fill: `Now: knows what things look like from their smell ${Evo.fx.fillRange(l).toFixed(1)} meters further than it can see.${l > lvl('smell') ? ' This is further than Smell acuity supports: your animal hallucinates.' : ''}`,
+    fins: `Now: holds course in a strong current ${Math.round(Evo.fx.fins(l) * 100)}% of the time; swimming against one takes ${Evo.fx.upstream(l).toFixed(2)}× as long.`,
+    spines: `Now: drives off a predator about ${Math.round(Evo.fx.fight(l) * 100)}% of the time at 60 health, and loses ${Evo.fx.fightHurt(l)} health when it loses.` }[id] || '';
 }
 function fillPractice() {
   const q = prSkill && SK[prSkill], st = q && J.skills[q.id], r = J.rate, ff = Evo.foodFactor(r);
@@ -4981,7 +5233,7 @@ function fillBrain() {
   $('brainBar').classList.toggle('over', plan.over); $('brainBar').firstChild.style.width = clamp(plan.load / Math.max(0.1, plan.cap), 0, 1) * 100 + '%';
   const list = $('modList'); list.textContent = '';
   const rows = plan.rows.slice().reverse();
-  if (has('land')) rows.unshift({ id: 'sim', name: 'Simulation', cost: plan.simCost, state: J.simOn ? (plan.simState === 'on' ? 'on' : plan.simState === 'full' ? 'full' : 'manual') : 'manual', what: 'Imagines where each move would lead and shows it. The distance net and every sense net that is running judge each imagined route. Only on land.' });
+  if (simShown()) rows.unshift({ id: 'sim', name: 'Simulation', cost: plan.simCost, state: J.simOn ? (plan.simState === 'on' ? 'on' : plan.simState === 'full' ? 'full' : 'manual') : 'manual', what: 'Imagines where each move would lead and shows it. The distance net and every sense net that is running judge each imagined route. In water it looks 4 moves ahead with what it can see; on land (after the land test) 8.' });
   for (const r of rows) {
     const d = document.createElement('div'); d.className = 'modRow';
     const st = r.state === 'on' ? 'running' : r.state === 'full' ? 'off: no room' : r.state === 'affect' ? 'off: fear' : 'off';
@@ -5177,7 +5429,7 @@ function recogLesson(cls) { const before = J.rw.slice(), o = Evo.recog(J.rw, RG.
 /* ---------- the evolution tests ---------- */
 const EVT = [
   { id: 'body', hidden: true, t: 'Body plan test', x: 'The same brain drives Caverns 1 to 6 with a radial body, then with a bilateral one. Unlocks a bilateral body, and with it Sight, Reaction time, Brain capacity and Lighter thinking.', ready: () => true },
-  { id: 'smell', t: 'Smell test', x: `Identify food and predators by smell. Get ${Evo.SMELL_PASS} out of 20 right to unlock fear, relief and disappointment.`, ready: () => J.F >= 4 || J.unl.metPred || prog.teacher, need: 'Reach Cavern 4 or meet a predator.' },
+  { id: 'smell', t: 'Smell test', x: `Identify food and predators by smell. Get ${Evo.SMELL_PASS} out of 20 right to unlock fear, relief and disappointment.`, ready: () => affectOpen(), need: 'Reach Cavern 13, where avoiding predators is the focus.' },
   { id: 'recog', t: 'Recognition test', x: `Sort ${Evo.RECOG_PASS} out of 24 clues into prey or predator groups so your animal can act on what it sees.`, ready: () => recogOpen(), need: 'Reach Cavern 19.' },
   { id: 'long', t: 'Long hunt test', x: 'Use the inner map to revisit four feeding spots in a new order. Passing unlocks a sense of time.', ready: () => has('test1'), need: 'Pass the Distance test first.' },
   { id: 'land', t: 'Land test', x: 'Finish all four land areas in at most twice the shortest total route to unlock simulation on land.', ready: () => J.F >= 25 || prog.teacher, need: 'Reach land after Cavern 24.' },
@@ -5455,6 +5707,7 @@ function evPredMesh() {
 function floorOf(L, p) { let y = p[1]; while (L.isOpen([p[0], y - 1, p[2]]) && y > p[1] - 6) y--; return y - 0.45; }
 function evBuild(level) {
   for (const o of evItems) scene.remove(o); for (const o of evPreds) scene.remove(o); evItems = []; evPreds = [];
+  xBuild(level);
   if (!S || S.kind !== 'journey') return;
   for (const it of S.items || []) { const m = evItemMesh(it.cls); m.position.set(it.p[0], floorOf(level, it.p), it.p[2]); m.rotation.y = it.angle; if (it.flip) m.rotation.z = Math.PI; m.userData.it = it; m.userData.home = m.position.clone(); scene.add(m); evItems.push(m); }
   for (const lair of level.world.lairs) { const m = evPredMesh(); m.position.set(lair[0], lair[1], lair[2]); m.userData.home = lair; scene.add(m); evPreds.push(m); }
@@ -5492,10 +5745,10 @@ function evFrame(now, dt) {
   }
 }
 function simulateNow() {
-  if (!S || S.kind !== 'journey' || !canSim()) { toast('Simulation is not possible here', has('land') ? 'Only on land can your animal see far enough to imagine where its moves lead.' : 'Pass the land test first. In water it is impossible to see far enough to simulate.'); return; }
+  if (!S || S.kind !== 'journey' || !canSim()) { toast('Simulation is not possible here', fo('sim') ? 'Simulation works in the journey: in water from Cavern 22, and on land after the land test.' : 'Simulation opens at Cavern 22, where planning several moves ahead is the focus.'); return; }
   const plan = brain(); if (!J.simOn) { J.simOn = true; save(); }
   const p2 = brain(); if (!p2.on.has('sim')) { toast('No room in the brain', `Simulation costs ${p2.simCost.toFixed(1)} and only ${(p2.cap - p2.load).toFixed(1)} is free. Switch something off in Skills practice → Brain, or grow the brain.`); J.simOn = false; save(); return; }
-  const e = S.hist[last()], sim = Evo.simulate(S.level, e.pose, simPredict(S, last()), evSteerOn() && steerOpen() ? myS : Core.INIT_S, Evo.fx.sightRange(lvl('sight'), 'land'), 8), simNets = snNames(snOn(S));
+  const e = S.hist[last()], sim = Evo.simulate(S.level, e.pose, simPredict(S, last()), evSteerOn() && steerOpen() ? myS : Core.INIT_S, Evo.fx.sightRange(lvl('sight'), onLand() ? 'land' : zoneHere()), onLand() ? 8 : 4), simNets = snNames(snOn(S));
   evGhost(sim); e.sim = sim; if (sim.length) { e.act = sim[0].move; e.actWhy = 'it imagined each move, and this one looked best'; }
   $('banner').hidden = false; $('banner').textContent = (simNets.length ? `Simulated with the ${listWords(['distance net'].concat(simNets))}: ` : 'Simulated: ') + sim.map(r => `${LABEL[r.move]} → ${r.end.toFixed(1)} left after ${r.path.length}`).join(' · ');
   setTimeout(() => { if (!dead) $('banner').hidden = true; }, 5200);
@@ -5739,6 +5992,8 @@ const MENU_GATE = {
   'm-export': () => reachedCount() >= 6, 'm-guide': () => unlocked, 'm-credit': () => crOpen(), 'm-lab': () => unlocked2, 'm-sleep': sleepOpen, 'm-memory': () => J.hunt >= 3 || J.stm?.some(entry => entry.hunt) || J.ltm?.some(entry => entry.hunt),
   'm-log': teachingOpen, 'caveWrap': networkOpen, 'm-skins': () => reachedCount() >= 6 || beaten > 0,
   'm-offline': () => reachedCount() >= 6, 'm-host': () => reachedCount() >= 6,
+  'm-fish': () => (J.fishLog || []).length > 0, 'm-servers': () => reachedCount() >= 2,
+  'm-records': () => reachedCount() >= 1 || Object.keys(J.records || {}).length > 0, 'm-endgame': () => egOpen(),
 };
 function gateMenu() {
   const all = allFeatures();
@@ -5774,7 +6029,7 @@ const evHooks = {};      // functions from inside boot(), filled in there
 const isNight = () => J.minute >= Evo.DAY;
 const dayText = () => isNight() ? `night, ${Math.max(0, Math.round(Evo.DAY + NIGHT - J.minute))} min to dawn` : `${Math.floor((Evo.DAY - J.minute) / 60)}h ${String(Math.floor((Evo.DAY - J.minute) % 60)).padStart(2, '0')}m of daylight left`;
 const genLevels = () => Evo.SKILLS.filter(q => q.gen).reduce((n, q) => n + lvl(q.id), 0);
-const has2 = id => prog.teacher || (id === 'perc' ? J.F >= 5 : id === 'hear' ? J.F >= 6 : id === 'cross' ? (J.F >= 20 || (J.F >= 17 && recogEarly())) : id === 'cf' ? (steerOpen() && (J.F >= 12 || unlocked2)) : id === 'smell' ? !!J.unl.smell : false);
+const has2 = id => prog.teacher || (id === 'current' ? J.F >= 17 : id === 'fight' ? J.F >= 21 : id === 'perc' ? fo('perc') : id === 'hear' ? fo('senses') : id === 'cross' ? fo('general') : id === 'cf' ? (steerOpen() && (J.F >= 12 || unlocked2)) : id === 'smell' ? !!J.unl.smell : false);
 
 /* ---------- the two logbooks ---------- */
 function memo(text, hunt) {
@@ -5793,7 +6048,7 @@ function fadeMemory() {
 /* ---------- the balance between the generative and recognition parts of the brain ---------- */
 // Awake, the networks mostly recognise (a forward sweep, senses to answer). Predicting and imagining run them
 // generatively (a backward sweep, answer to senses). The two drift apart the longer the animal is awake; sleep re-aligns them.
-const imbRate = () => (1 + 0.07 * genLevels()) / (Evo.DAY * 1.15);
+const imbRate = () => (1 + 0.07 * genLevels()) * (1 + 0.05 * lvl('memory')) / (Evo.DAY * 1.15);      // a larger memory needs more sleep
 function awakeStep(minutes) {
   J.awake += minutes;
   J.imb = Math.max(0, J.imb + minutes * imbRate() * (isNight() ? 1.6 : 1));
@@ -5893,13 +6148,13 @@ function rememberHuntIsPlayable(hunt) {
   const { start, goals } = hunt;
   if (!point(start?.p) || !axis(start.f) || !axis(start.u) || Core.dot(start.f, start.u)) return false;
   if (!Array.isArray(goals) || !goals.length || goals.length > 4 || !goals.every(point)) return false;
-  const cells = (hunt.local ? Evo.huntPool(hunt.world) : Evo.worldCells(hunt.world)).cells;
+  const cells = (hunt.local === 'back' ? Evo.backPool(hunt.world) : hunt.local ? Evo.huntPool(hunt.world) : Evo.worldCells(hunt.world)).cells;
   return cells.has(Evo.K(start.p)) && goals.every(goal => Evo.pocket(goal).every(p => cells.has(Evo.K(p))));
 }
 function openRememberedHunt(hunt) {
   if (busy || chal || !S || !rememberHuntIsPlayable(hunt)) return;
   const name = typeof hunt.name === 'string' ? hunt.name.slice(0, 80) : 'Cavern';
-  const level = Evo.caveSignals(Evo.huntLevel(hunt.world, hunt.start, hunt.goals, name, !!hunt.local), caveOpts);
+  const level = Evo.caveSignals(Evo.huntLevel(hunt.world, hunt.start, hunt.goals, name, hunt.local === 'back' ? 'back' : !!hunt.local), caveOpts);
   const session = { kind: 'custom', idx: 0, level, w: myW, hist: [], view: 0, found: false,
     auto: false, cap: 99999, chal: false, targets: {}, memoryHunt: hunt };
   pushState(session, level.start, null);
@@ -6743,6 +6998,7 @@ function frame(now) {
   if (skin.trail === 'rainbow') bubbles.material.color.setHSL((now * 0.0004) % 1, 0.9, 0.62);
   evFrame(now, dt);
   perceptFrame(now);
+  xFrame(now, dt);
   // beacon glow shows only with a clear line; water looks warmer near it
   const x = S.hist[S.view].x, pulse = 0.65 + 0.35 * Math.sin(now * 0.005);
   beacon.rotation.y = Math.sin(now * 0.0009) * 0.6; if (beacon.userData.segs) beacon.userData.segs.forEach((m, i) => { m.rotation.z = Math.sin(now * 0.004 + i) * 0.08; }); for (const b of extraB) b.rotation.y = Math.sin(now * 0.0009 + 2) * 0.6;
@@ -7040,7 +7296,7 @@ function refreshAll() {
   $('caveSel').value = S.kind === 'journey' ? 'j' : S.kind === 'custom' ? '' : String(S.idx);
   $('hudMoves').textContent = L; $('hudFace').textContent = FACE(v.pose.f); $('hudDepth').textContent = evDepth(v.pose);
   $('hudFaceWrap').hidden = !senseFacing(); $('hudDepthRow').hidden = !senseDepth(); $('teachLabel').textContent = `Turn ${k} should say`; gateMenu();
-  perceive(); evHud(); cfRow(); $('simBtn').hidden = !has('land'); $('simBtn').disabled = !canSim(); $('mapBtn').hidden = !has('test1');
+  perceive(); evHud(); cfRow(); $('simBtn').hidden = !simShown(); $('simBtn').disabled = !canSim(); $('mapBtn').hidden = !has('test1');
   // pad
   $('pad').classList.toggle('wait', busy);
   document.querySelectorAll('#pad button[data-move]').forEach(btn => {
@@ -7066,6 +7322,7 @@ function refreshAll() {
   fillSmellRow(); fillArRow(); fillClueRow(); fillSenseRow();
   document.querySelectorAll('#dirBtns button').forEach(b => { const rock = Core.blocked(S.level, v.pose, b.dataset.dir); b.disabled = !!glideW || rock; b.title = rock ? 'Rock that way' : 'Teach the steering net: this was the right move from this turn'; });
   $('undoMove').disabled = busy || L === 0 || k !== L;
+  xRefresh();
   drawChart(); drawMap();
 }
 const hasLine = () => !!S && Object.keys(S.targets).some(k => +k <= last());
@@ -7944,13 +8201,778 @@ function fillChal() {
 function openChal() { if (S) { S.auto = false; clearTimeout(autoTimer); } fillChal(); openDlg('chalDlg'); }
 const chalBlocks = () => { if (!chal) return false; toast('A challenge is running', 'That waits until you go back to your own AI. Press "Back to my AI" first.'); return true; };
 
+/* ---------- late-game hazards: strong currents, moving prey, and fighting back (Caverns 17 to 24) ----------
+   All three hang off the hunt's level: L.currents (cell -> flow direction), L.movers (which prey move) and
+   L.preyState (how tired each moving prey is). Map-editor maps and server caverns can carry the same things. */
+const xDirName = d => d[0] > 0 ? 'west' : d[0] < 0 ? 'east' : d[2] > 0 ? 'north' : d[2] < 0 ? 'south' : d[1] > 0 ? 'up' : 'down';
+const xHash = (a, b, c, d) => { let h = 2166136261; for (const v of [a, b, c, d]) { h ^= (v * 374761393 + 0x9e3779b9) | 0; h = Math.imul(h, 16777619); h ^= h >>> 15; } return (h >>> 0) / 4294967296; };
+// What a session's level carries. Journey hunts take it from the cavern; maps take it from their spec.
+function xSetup(s) {
+  if (!s || s.xReady) return; s.xReady = true;
+  const L = s.level; let F = null, spec = null;
+  if (s.kind === 'journey') F = J.F;
+  else if (s.memoryHunt && s.memoryHunt.local) F = s.memoryHunt.world;
+  else if (s.kind === 'custom' && LEVELS.custom && LEVELS.custom[0]) spec = LEVELS.custom[0];
+  L.currents = new Map(); L.movers = new Set(); L.preyState = [];
+  if (F) {
+    L.currents = Evo.currentsFor(F);
+    if (s.kind === 'journey' && Evo.movingPrey(F, J.kind, J.hunt)) L.beacons.forEach((b, i) => L.movers.add(i));
+  } else if (spec) {
+    for (const c of spec.currents || []) if (Array.isArray(c) && c.length === 4) { const d = ME_DIRS[c[3]]; if (d && L.isOpen(c.slice(0, 3))) L.currents.set(c.slice(0, 3).join(','), d); }
+    for (const i of spec.movers || []) if (Number.isInteger(i) && i >= 0 && i < L.count) L.movers.add(i);
+  }
+  L.beacons.forEach((b, i) => { L.preyState[i] = { darts: 0, grazed: 0 }; });
+  s.xF = F; s.xSpec = spec;
+  if (s.kind === 'journey') xApplyDrivenOff(L);
+  if (L.currents.size && !J.tips.currents) tipNow('currents');
+  if (L.movers.size && !J.tips.movers) tipNow('movers');
+}
+const xMaxDarts = () => S && S.xF && S.xF >= 21 ? 3 : 2;
+/* A strong current. Called with the move the player made; returns where the animal really ends up. */
+function xCurrentPush(s, from, to, m) {
+  const L = s.level; s.xPush = null; s.xSlow = 1;
+  if (!L.currents || !L.currents.size) return to;
+  const flow = L.currents.get(to.p.join(','));
+  if (!flow) return to;
+  const went = Core.add(to.p, Core.neg(from.p));
+  if (Core.dot(went, flow) === -1) { s.xSlow = Evo.fx.upstream(lvl('fins')); s.xPush = { up: true, flow }; return to; }      // straight against it: slow, not pushed
+  const held = xHash(to.p[0] * 31 + to.p[2], to.p[1], s.hist.length, 41) < Evo.fx.fins(lvl('fins'));
+  if (held) { s.xPush = { held: true, flow }; return to; }
+  const q = Core.add(to.p, flow);
+  if (!L.isOpen(q)) return to;
+  s.xPush = { flow, from: to.p.slice() };
+  return Object.assign({}, to, { p: q });
+}
+/* Moving prey: after each move it grazes (one cell every third turn) or, when the animal is within two moves, darts
+   four to eight moves away from it, until it has darted xMaxDarts() times and is too tired to run. */
+// maximum exploration promises to end within 2 moves of the prey from move 95: from then on the prey stop darting
+// how many spare moves maximum exploration has left before it would break that promise (Infinity when it is not on)
+function xMaxHuntSlack(s) {
+  if (s !== S || !maximumHunt() || s.boundedStart === undefined) return Infinity;
+  const d = Core.huntDistance(s.level, s.hist[s.hist.length - 1].pose);
+  return Number.isFinite(d) ? maxHuntRoom(last() - s.boundedStart) - d : Infinity;
+}
+const xMaxHuntCalm = s => s === S && maximumHunt() && s.boundedStart !== undefined && (last() - s.boundedStart >= MAX_HUNT_NEAR - 15 || xMaxHuntSlack(s) < 9);
+function xPreyStep(s) {
+  const L = s.level; if (!L.movers || !L.movers.size || s.found) return;
+  const pose = s.hist[s.hist.length - 1].pose, got = pose.got || 0, turn = s.hist.length;
+  const open = L.open, me = Evo.bfsFrom(open, [pose.p], 12);
+  const pocketOk = g => Evo.pocket(g).every(c => open.has(c.join(',')));
+  let goals = L.beacons.map(b => b.corner.slice()), moved = null;
+  for (const i of L.movers) {
+    if (got >> i & 1) continue;
+    const st = L.preyState[i], g = goals[i], cells = Evo.pocket(g).map(c => c.join(','));
+    const dMe = Math.min(...cells.map(k => me.get(k) ?? 99));
+    if (dMe <= 2 && st.darts < xMaxDarts() && !xMaxHuntCalm(s)) {
+      const near = Evo.bfsFrom(open, [g], 8); let best = null, bs = -1;
+      for (const [key, d] of near) {
+        if (d < 3) continue; const c = key.split(',').map(Number); if (!pocketOk(c) || goals.some((o, j) => j !== i && Evo.pocket(o).some(p => Evo.pocket(c).some(q => q.join(',') === p.join(','))))) continue;
+        if (Evo.pocket(c).some(p => p.join(',') === pose.p.join(','))) continue;
+        const away = Math.min(...Evo.pocket(c).map(p => me.get(p.join(',')) ?? 13));
+        const sc = away + xHash(c[0], c[1], c[2], turn) * 0.5; if (away >= 4 && sc > bs) { bs = sc; best = c; }
+      }
+      if (best) { goals[i] = best; st.darts++; moved = { i, dart: true, tired: st.darts >= xMaxDarts() }; }
+      else if (!st.cornered) { st.cornered = true; moved = { i, cornered: true }; }
+    } else if (dMe > 4 && turn % 3 === 0 && xMaxHuntSlack(s) >= 2) {
+      const opts = Core.MOVES.length ? Object.values(Core.WORLD).map(v => Core.add(g, v)).filter(c => pocketOk(c) && !Evo.pocket(c).some(p => (me.get(p.join(',')) ?? 99) <= 3)) : [];
+      if (opts.length) { goals[i] = opts[Math.floor(xHash(g[0], g[2], turn, 9) * opts.length)]; st.grazed++; moved = moved || { i, graze: true }; }
+    }
+  }
+  if (!moved) return;
+  if (!moved.cornered) xMoveGoals(s, goals);
+  if (moved.dart) toast(moved.tired ? 'The prey darts away, worn out' : 'The prey darts away', moved.tired ? 'It is too tired to run again. Go and catch it.' : `It fled from you. It can dart ${xMaxDarts() - L.preyState[moved.i].darts} more time${xMaxDarts() - L.preyState[moved.i].darts === 1 ? '' : 's'} before it tires. Corner it against rock, or let it run itself out.`);
+  else if (moved.cornered) toast('Cornered', 'The prey has nowhere to run. Close in now.');
+}
+// Rebuilds the hunt's level with the prey somewhere else. The turns so far keep what was sensed on them.
+function xMoveGoals(s, goals) {
+  const old = s.level; let L;
+  if (s.xF && (s.kind === 'journey' || s.memoryHunt)) L = Evo.caveSignals(Evo.huntLevel(s.xF, s.hist[0].pose, goals, old.name, (s.memoryHunt ? s.memoryHunt.local : s.xLocal) === 'back' ? 'back' : true), caveOpts);
+  else { const spec = Object.assign({}, s.xSpec || DSMaps.toSpec(DSMaps.fromSpec({ name: old.name, size: old.size, start: old.start.p, goals, rocks: [] })), { goals, start: s.hist[0].pose.p.slice() }); L = Core.buildLevel(spec); }
+  for (const k of ['currents', 'movers', 'preyState']) L[k] = old[k];
+  if (old.world && L.world) L.world = old.world;
+  if (old.serverRound !== undefined) L.serverRound = old.serverRound;
+  s.level = L; s.found = L.done(s.hist[s.hist.length - 1].pose);
+  if (s.kind === 'journey') s.bestSteps = L.steps(s.hist[s.hist.length - 1].pose.p, s.hist[s.hist.length - 1].pose.got) || 0;
+  if (S === s) { extraB.forEach((g, i) => { if (!L.beacons[i + 1]) g.visible = false; }); }
+}
+/* ---------- standing up to a predator (from Cavern 21) ---------- */
+const fightOpen = () => prog.teacher || J.F >= 21;
+function xPredNear() {
+  if (!S || S.kind !== 'journey' || S.found || !S.level.world) return null;
+  const d = S.level.world.pred.get(Evo.K(S.hist[last()].pose.p));
+  return d !== undefined && d <= 2 ? d : null;
+}
+function xFightChance(d) {
+  const e = S.hist[last()], ar = e.arousal == null ? 0.5 : e.arousal;
+  return clamp(Evo.fx.fight(lvl('spines')) + (J.health - 60) / 200 + 0.4 * (ar - 0.5) - (d <= 1 ? 0.12 : 0) - (isNight() ? 0.1 : 0), 0.05, 0.92);
+}
+function xApplyDrivenOff(L) {
+  if (!L.world || !J.drivenOff) return;
+  const gone = Object.keys(J.drivenOff).filter(k => J.drivenOff[k] === J.day);
+  if (!gone.length) return;
+  const lairs = L.world.lairs.filter(p => !gone.includes(Evo.K(p)));
+  if (lairs.length === L.world.lairs.length) return;
+  L.world = Object.assign({}, L.world, { lairs, pred: lairs.length ? Evo.bfsFrom(L.world.cells, lairs, 14) : new Map() });
+}
+function fightPredator(byAI) {
+  const d = xPredNear();
+  if (!fightOpen() || d === null || busy) return false;
+  const W = S.level.world, here = S.hist[last()].pose.p;
+  let lair = null, bd = 99; for (const p of W.lairs) { const dd = Evo.bfsFrom(W.cells, [p], 3).get(Evo.K(here)); if (dd !== undefined && dd < bd) { bd = dd; lair = p; } }
+  if (!lair) return false;
+  const chance = xFightChance(d), won = Math.random() < chance;
+  J.food = Math.max(0, J.food - 4); spendTime(8, 0);
+  J.fights = (J.fights || 0) + 1;
+  if (won) {
+    J.drivenOff = J.drivenOff || {}; J.drivenOff[Evo.K(lair)] = J.day; J.fightWins = (J.fightWins || 0) + 1;
+    xApplyDrivenOff(S.level); evBuild(S.level);
+    J.food = Math.min(Evo.FOOD_MAX, J.food + 10);
+    toast(byAI ? 'Your animal fought back, and won' : 'Predator driven off', `It fled its den and dropped what it had caught (+10 food). This den stays empty until dawn. Your chance was ${Math.round(chance * 100)}%.`);
+    memo('Drove a predator off');
+  } else {
+    J.health = Math.max(0, J.health - Evo.fx.fightHurt(lvl('spines')));
+    toast(byAI ? 'Your animal fought back, and lost' : 'The predator won', `Health ${Math.round(J.health)}. Your chance was ${Math.round(chance * 100)}%. Fight with high health, when alert, in daylight, and from 2 moves away rather than 1. Practice Spines and bite to get stronger.`);
+    if (J.health === 0) recoverFromKnockout();
+  }
+  save(); refreshAll(); return true;
+}
+// The AI's rule: it fights when it is healthy, the odds are good and the predator is close.
+function xAIFight() {
+  if (!fightOpen() || !S.auto) return false;
+  const d = xPredNear(); if (d === null || J.health < 70) return false;
+  return xFightChance(d) >= 0.6 && fightPredator(true);
+}
+/* ---------- each move, each refresh, each frame ---------- */
+function xAfterMove(s, e) {
+  if (s.endgame) egTick();
+  if (s.xPush) { e.pushed = s.xPush.flow && !s.xPush.up && !s.xPush.held; e.upstream = !!s.xPush.up; e.slow = s.xSlow || 1; if (s.xPush.held) e.held = true; }
+  if (e.pushed && !J.tips.pushed) { J.tips.pushed = true; toast('Swept by a strong current', `The current carried your animal one more cell ${xDirName(s.xPush.flow)}. Cross a stream at right angles, ride it when it flows your way, and swim straight against it only when you must (that is slow, but you are not pushed).`); }
+  xPreyStep(s);
+}
+function xRefresh() {
+  egBox();
+  const b = $('fightBtn'); if (!b) return;
+  const d = fightOpen() && S && !S.found && S.view === last() ? xPredNear() : null;
+  b.hidden = d === null; if (d !== null) b.textContent = `Fight back (${Math.round(xFightChance(d) * 100)}%)`;
+  const st = $('xStatus'); if (!st || !S) return;
+  const e = S.hist[S.view], L = S.level, bits = [];
+  const flow = L.currents && L.currents.get(e.pose.p.join(','));
+  if (flow) bits.push(`<span style="color:#6fc3ff">Strong current → ${xDirName(flow)}</span>`);
+  if (L.movers && L.movers.size) { const left = [...L.movers].filter(i => !((e.pose.got || 0) >> i & 1)); if (left.length) bits.push(`<span style="color:#ffe27a">Moving prey · ${left.map(i => Math.max(0, xMaxDarts() - L.preyState[i].darts)).join(', ')} dart${left.length === 1 && xMaxDarts() - L.preyState[left[0]].darts === 1 ? '' : 's'} left</span>`); }
+  st.innerHTML = bits.join(' · '); st.hidden = !bits.length;
+}
+let xFlow = null, xFlowLevel = null;
+const xShown = [];
+function xBuild(level) {
+  if (xFlow) { scene.remove(xFlow.pts); xFlow.pts.geometry.dispose(); xFlow = null; }
+  xFlowLevel = level; xShown.length = 0;
+  if (!level || !level.currents || !level.currents.size) return;
+  const cells = [...level.currents.entries()].map(([k, d]) => [k.split(',').map(Number), d]), n = cells.length * 6;
+  const pos = new Float32Array(n * 3), geo = new T3.BufferGeometry(); geo.setAttribute('position', new T3.BufferAttribute(pos, 3));
+  const mat = new T3.PointsMaterial({ color: 0x9fdcff, size: 0.07, transparent: true, opacity: 0.75, depthWrite: false });
+  const pts = new T3.Points(geo, mat); pts.frustumCulled = false; scene.add(pts);
+  xFlow = { pts, cells, seeds: Array.from({ length: n }, (_, i) => [xHash(i, 1, 2, 3), xHash(i, 4, 5, 6) - 0.5, xHash(i, 7, 8, 9) - 0.5]) };
+}
+function xFrame(now, dt) {
+  if (!S) return;
+  if (S.level.currents && S.level.currents.size && (!xFlow || xFlowLevel !== S.level)) { if (!xFlow || xFlow.cells.length !== S.level.currents.size) xBuild(S.level); else xFlowLevel = S.level; }
+  if (xFlow) {
+    const a = xFlow.pts.geometry.attributes.position, t = now / 1000;
+    xFlow.seeds.forEach((sd, j) => {
+      const [p, d] = xFlow.cells[Math.floor(j / 6)], f = ((t * 1.4 + sd[0]) % 1) - 0.5;
+      const side = d[0] ? [0, sd[1] * 0.8, sd[2] * 0.8] : [sd[1] * 0.8, sd[2] * 0.8, 0];
+      a.setXYZ(j, p[0] + d[0] * f + side[0], p[1] + d[1] * f + side[1], p[2] + d[2] * f + side[2]);
+    });
+    a.needsUpdate = true;
+  }
+  // moving prey glide to where they now are, instead of jumping
+  if ((!PC || J.view === 'real') && S.level.movers && S.level.movers.size) {
+    const k = 1 - Math.exp(-dt * 5);
+    [beacon, ...extraB].forEach((m, i) => {
+      const b = S.level.beacons[i]; if (!b) return;
+      const want = vec(b.center); if (!xShown[i]) xShown[i] = want.clone();
+      xShown[i].lerp(want, k); m.position.copy(xShown[i]);
+    });
+  }
+  if (typeof netFrame === 'function') netFrame(now, dt);
+  egFrame(now, dt);
+}
+TIPS.push(
+  { id: 'currents', ready: () => false, t: 'Strong currents', x: () => `From Cavern 17 the water moves. Blue streaks show a strong current. End a move in one and you are swept one cell along it, unless your fins hold (${Math.round(Evo.fx.fins(lvl('fins')) * 100)}% of the time now). How to deal with it: cross a stream at right angles, ride it when it flows toward the food, and swim straight against it only when you must: that is slow but you are not pushed. Strong fins (Skills practice) make it easier. Your AI's guesses will be off in currents at first; teach it by counting the moves you really took.` },
+  { id: 'movers', ready: () => false, t: 'Moving prey', x: () => `This prey moves. It grazes slowly, and when you come within 2 moves it darts 4 to 8 moves away, up to ${xMaxDarts()} times before it is too tired to run. How to deal with it: come at it so that it flees into a dead end, or let it tire itself out; it cannot dart through rock. When the prey jumps, the AI's guess jumps too. That is not a mistake to teach away: count back the moves you really took.` },
+  { id: 'fight', ready: () => fightOpen() && !!xPredNear(), t: 'You can fight back', x: () => `Your animal is big enough now to stand up to a predator. When one is within 2 moves, press Fight back${mobile ? '' : ' (Shift + F)'}. Winning drives it out of its den until dawn and it drops its catch (+10 food). Losing costs ${Evo.fx.fightHurt(lvl('spines'))} health. Your odds rise with health, alertness (arousal), daylight, distance (fight at 2 moves, not 1) and the Spines and bite skill. When the AI drives itself it fights back on its own if it is healthy and the odds are good.` },
+);
+
+/* ---------- fish history: the AI is saved as it enters a cavern (every cavern up to 10, then every second one), and
+   after each new save every saved version hunts the same six yardstick caverns, so the student can see it improve ----------
+   The yardsticks are fixed race caverns that the journey never uses, so no version has seen them before. */
+const FISH_N = 6, FISH_COLORS = ['#5a6b70', '#6fc3ff', '#9dffb0', '#ffe27a', '#ff9d4d', '#ff7ab6', '#b48cff', '#45e0c4'];
+let fishMaps = null, fishRuns = null, fishAnim = 0, fishCave = 0;
+const fishCaves = () => fishMaps || (fishMaps = Array.from({ length: FISH_N }, (_, i) => Arena.make((770011 + i * 7919) >>> 0)));
+const fishDue = F => F <= 10 || F % 2 === 0;
+function fishSave(F, quiet) {
+  J.fishLog = Array.isArray(J.fishLog) ? J.fishLog : [];
+  if (J.fishLog.some(q => q.F === F)) return false;
+  J.fishLog.push({ F, day: J.day, t: Date.now(), lessons: prog.lessons, code: Core.encodeAI(botName + ' C' + F, exportWeights(), actS()) });
+  J.fishLog = J.fishLog.slice(-24);
+  if (J.fishAuto !== false && !quiet) J.fishPending = true;
+  save(); return true;
+}
+// every saved version on every yardstick cavern; a run that does not find the prey counts its whole move allowance
+function fishRunAll() {
+  const maps = fishCaves();
+  return (J.fishLog || []).map((q, i) => {
+    const ai = Core.decodeAI(q.code); if (!ai || !ai.s) return null;
+    const runs = maps.map(L => Arena.runAI(L, ai.w, ai.s, Arena.capFor(L)));
+    return { i, F: q.F, day: q.day, lessons: q.lessons, runs, found: runs.filter(r => r.found).length, moves: runs.reduce((n, r, k) => n + (r.found ? r.moves : Arena.capFor(maps[k])), 0) };
+  }).filter(Boolean);
+}
+const fishColor = (i, n) => i === n - 1 ? '#45e0c4' : FISH_COLORS[Math.min(FISH_COLORS.length - 2, Math.round(i / Math.max(1, n - 1) * (FISH_COLORS.length - 2)))];
+function openFish(auto) {
+  if (S) { S.auto = false; clearTimeout(autoTimer); }
+  closeDlg('menuDlg'); openDlg('fishDlg');
+  $('fishAuto').textContent = J.fishAuto === false ? 'Off' : 'On'; $('fishAuto').setAttribute('aria-pressed', String(J.fishAuto !== false));
+  if (!(J.fishLog || []).length) { $('fishNote').textContent = 'No saved fish yet. Your AI is saved as it enters each cavern.'; $('fishTable').textContent = ''; drawTop('fishCv', null, [], 0, 'Nothing to replay yet'); return; }
+  $('fishNote').textContent = 'Every saved version of your AI is hunting the same six yardstick caverns…';
+  setTimeout(() => {
+    fishRuns = fishRunAll();
+    const n = fishRuns.length, a = fishRuns[0], b = fishRuns[n - 1];
+    $('fishNote').textContent = n < 2 ? `One version saved so far (Cavern ${b.F}). It found the prey in ${b.found} of ${FISH_N} yardstick caverns. Save another to compare.`
+      : `${n} versions. The first (Cavern ${a.F}) found ${a.found} of ${FISH_N} in ${a.moves} moves. The newest (Cavern ${b.F}) found ${b.found} of ${FISH_N} in ${b.moves} moves` + (b.moves < a.moves ? `: ${a.moves - b.moves} moves fewer.` : b.moves > a.moves ? `: ${b.moves - a.moves} moves more. Teaching sometimes makes things worse before better; look at which caverns it lost.` : '.');
+    fishTable(); fishPlay(auto ? 0 : fishCave);
+  }, 30);
+}
+function fishTable() {
+  const box = $('fishTable'); box.textContent = '';
+  const t = document.createElement('table'), tr = (cells, tag) => { const r = document.createElement('tr'); for (const c of cells) { const d = document.createElement(tag || 'td'); if (c instanceof Node) d.appendChild(c); else d.textContent = c; r.appendChild(d); } t.appendChild(r); return r; };
+  tr(['', 'Saved at', 'Lessons', 'Found', 'Total moves', 'Change'], 'th');
+  fishRuns.forEach((q, i) => { const dot = document.createElement('span'); dot.className = 'fishDot'; dot.style.background = fishColor(i, fishRuns.length); const p = fishRuns[i - 1], d = p ? q.moves - p.moves : 0;
+    const r = tr([dot, `Cavern ${q.F} (day ${q.day})`, String(q.lessons ?? '—'), `${q.found} of ${FISH_N}`, String(q.moves), p ? (d === 0 ? 'same' : (d < 0 ? '−' : '+') + Math.abs(d)) : '—']); if (p && d) r.lastChild.className = d < 0 ? 'up' : 'down'; });
+  box.appendChild(t);
+  const tabs = $('fishTabs'); tabs.textContent = '';
+  fishCaves().forEach((L, k) => { const b = document.createElement('button'); b.type = 'button'; b.textContent = 'Cavern ' + String.fromCharCode(65 + k); b.setAttribute('aria-pressed', String(k === fishCave)); b.addEventListener('click', () => fishPlay(k)); tabs.appendChild(b); });
+}
+// all versions swim the chosen yardstick cavern at once, oldest grey, newest green
+function fishPlay(k) {
+  fishCave = k; cancelAnimationFrame(fishAnim);
+  for (const b of $('fishTabs').children) b.setAttribute('aria-pressed', String(b.textContent.endsWith(String.fromCharCode(65 + k))));
+  if (!fishRuns || !fishRuns.length) return;
+  const L = fishCaves()[k], n = fishRuns.length, runs = fishRuns.map((q, i) => ({ path: q.runs[k].path, moves: Math.max(0, q.runs[k].path.length - 1), color: fishColor(i, n), main: i === n - 1 }));
+  const longest = Math.max(...runs.map(r => r.moves)), t0 = performance.now();
+  const cap = at => `Yardstick ${String.fromCharCode(65 + k)} · shortest route ${L.optimal} · ` + fishRuns.map((q, i) => `C${q.F}: ${q.runs[k].found ? q.runs[k].moves : 'not found'}`).join(' · ');
+  const step = now => { if (dead || !$('fishDlg').classList.contains('open')) return; const at = clamp((now - t0) / 1000 * 9, 0, longest); drawTop('fishCv', L, runs, at, cap(at)); if (at < longest) fishAnim = requestAnimationFrame(step); };
+  fishAnim = requestAnimationFrame(step);
+}
+function wireFish() {
+  $('m-fish').addEventListener('click', () => openFish(false));
+  $('fishClose').addEventListener('click', () => { cancelAnimationFrame(fishAnim); closeDlg('fishDlg'); });
+  $('fishReplay').addEventListener('click', () => fishPlay(fishCave));
+  $('fishAuto').addEventListener('click', () => { J.fishAuto = J.fishAuto === false; save(); $('fishAuto').textContent = J.fishAuto === false ? 'Off' : 'On'; $('fishAuto').setAttribute('aria-pressed', String(J.fishAuto !== false)); });
+  $('fishSaveNow').addEventListener('click', () => { J.fishLog = (J.fishLog || []).filter(q => q.F !== J.F); fishSave(J.F, true); openFish(false); });
+}
+// called when a new hunt starts: the first save, and the replay that follows a new save
+function fishCheck() {
+  if (!S || S.kind !== 'journey' || chal) return;
+  if (!(J.fishLog || []).length) fishSave(J.F, true);
+  if (J.fishPending) { J.fishPending = false; save(); setTimeout(() => { if (!document.querySelector('.dlg.open') && tourAt < 0) { openFish(true); toast('Your fish was saved', `Your AI was saved as it entered Cavern ${J.F}. Every saved version just raced the same six yardstick caverns. You can switch this off in the window.`); } }, 900); }
+}
+
+/* ---------- server caverns: several players hunt the same cavern at once ----------
+   Everyone swims their own animal and sees the others as ghosts. One prey is shared: whoever reaches it first scores,
+   and a new one appears for everyone. One player's game acts as the referee (the one with the smallest id still
+   connected); if it leaves, the next one takes over. Three ways to connect:
+   - Online: the game's Supabase project (Realtime broadcast), which needs nothing set up beyond cloud saves.
+   - Your own server: deepsignal-server.js (in the server folder) on any computer with Node; players type its address.
+   - This computer: other tabs of this browser only, for trying it out. */
+const NET_ME = (() => { try { let id = sessionStorage.getItem('ds.net.id'); if (!id) { id = Math.random().toString(36).slice(2, 10); sessionStorage.setItem('ds.net.id', id); } return id; } catch (e) { return Math.random().toString(36).slice(2, 10); } })();
+const NET_COLORS = ['#ff9d4d', '#ffe27a', '#b48cff', '#ff7ab6', '#6fc3ff', '#9dffb0', '#ff5a4a', '#d8a657'];
+const NET_NAMES = ['Coral Commons', 'The Long Trench', 'Current Run', 'Pillar Garden', 'Twin Halls', 'Darting Shoals', 'The Spiral', 'Kelp Maze', 'Riptide Rooms', 'The Deep Arena'];
+let NETR = null, netGhosts = new Map(), netLobby = null;
+const netMode = () => store.netMode === 'ws' || store.netMode === 'local' ? store.netMode : (cloudOk() ? 'cloud' : 'local');
+const netColor = id => NET_COLORS[[...id].reduce((h, c) => (h * 31 + c.charCodeAt(0)) >>> 0, 7) % NET_COLORS.length];
+// the ten built-in server caverns, made the same way on every computer
+let netSpecs = null;
+function publicReef() {
+  for (let tries = 0; tries < 100; tries++) {
+    const R = Arena.rng(31337 + tries * 211), ri = n => Math.floor(R() * n), X = 22, Y = 5, Z = 24, m = DSMaps.blank(X, Y, Z);
+    for (let k = 0; k < 55; k++) { const x = ri(X), z = ri(Z), h = 1 + ri(Y); for (let y = 0; y < h; y++) m.rock.add(x + ',' + y + ',' + z); }
+    m.start = [11, 1, 1]; m.rock.delete('11,1,1'); m.goals = [[3, 0, 8], [17, 1, 14], [9, 2, 20]]; for (const g of m.goals) for (const c of DSMaps.pocket(g)) m.rock.delete(c.join(','));
+    m.name = 'The Public Reef'; m.currents = new Map(); m.movers = new Set();
+    for (let x = 2; x < X - 2; x++) if (!m.rock.has(x + ',2,12')) m.currents.set(x + ',2,12', 1);
+    const r = DSMaps.check(m); if (r.ok && [...r.level.open].every(k => r.level.steps(k.split(',').map(Number)) !== undefined)) return DSMaps.toSpec(m);
+  }
+  return DSMaps.toSpec(DSMaps.blank(16, 4, 16));
+}
+function serverCaverns() {
+  if (netSpecs) return netSpecs;
+  netSpecs = NET_NAMES.map((name, i) => {
+    for (let tries = 0; tries < 200; tries++) {
+      const R = Arena.rng(9001 + i * 7717 + tries * 131), ri = n => Math.floor(R() * n);
+      const X = 14 + ri(6), Y = 3 + ri(3), Z = 16 + ri(8), m = DSMaps.blank(X, Y, Z);
+      const nRock = Math.round(X * Z * (0.08 + 0.02 * (i % 4)));
+      for (let k = 0; k < nRock; k++) { const x = ri(X), z = ri(Z), h = 1 + ri(Y); for (let y = 0; y < h; y++) m.rock.add(x + ',' + y + ',' + z); }
+      if (i % 3 === 1) for (let z = 4; z < Z - 3; z += 6) { const gap = ri(X - 3); for (let x = 0; x < X; x++) if (x < gap || x > gap + 2) for (let y = 0; y < Y; y++) m.rock.add(x + ',' + y + ',' + z); }
+      m.start = [Math.floor(X / 2), 1, 1]; m.rock.delete(m.start.join(','));
+      const goal = [1 + ri(X - 3), ri(Y - 1), Math.floor(Z / 2) + ri(Math.floor(Z / 2) - 2)]; m.goals = [goal]; for (const c of DSMaps.pocket(goal)) m.rock.delete(c.join(','));
+      m.name = name; m.currents = new Map(); m.movers = new Set();
+      if (i === 2 || i === 8 || i === 9) { for (let s = 0; s < 2; s++) { const z = 3 + ri(Z - 6), y = ri(Y), d = R() < 0.5 ? 1 : 3; for (let x = 1; x < X - 1; x++) if (!m.rock.has(x + ',' + y + ',' + z)) m.currents.set(x + ',' + y + ',' + z, d); } }
+      if (i === 5 || i === 9) m.movers.add(0);
+      const r = DSMaps.check(m); if (!r.ok || r.optimal < 10) continue;
+      let L = r.level, open = [...L.open].filter(k => L.steps(k.split(',').map(Number)) !== undefined);
+      if (open.length < L.open.size) continue;
+      return DSMaps.toSpec(m);
+    }
+    return DSMaps.toSpec(DSMaps.blank(12, 3, 16));
+  });
+  return netSpecs;
+}
+/* ---------- transports ---------- */
+function netTransport(room, onMsg) {
+  const mode = netMode(), topic = 'ds-' + room;
+  if (mode === 'cloud' && window.DeepSignalCloud && DeepSignalCloud.channel) {
+    const ch = DeepSignalCloud.channel(topic, { config: { broadcast: { self: false } } });
+    if (ch) {
+      let ok = false; const queue = [];
+      ch.on('broadcast', { event: 'm' }, ({ payload }) => onMsg(payload));
+      ch.subscribe(st => { if (st === 'SUBSCRIBED') { ok = true; while (queue.length) ch.send({ type: 'broadcast', event: 'm', payload: queue.shift() }); } else if (st === 'CHANNEL_ERROR' || st === 'TIMED_OUT') netStatus('The online server could not be reached. Try again, or use This computer or Your own server.'); });
+      return { kind: 'online', send: o => { if (ok) ch.send({ type: 'broadcast', event: 'm', payload: o }); else queue.push(o); }, close: () => { try { DeepSignalCloud.removeChannel(ch); } catch (e) { /* gone */ } } };
+    }
+  }
+  if (mode === 'ws' && store.netUrl) {
+    let ws = null, queue = [], closed = false;
+    const open = () => {
+      try { ws = new WebSocket(store.netUrl); } catch (e) { netStatus('That server address does not work. It should look like ws://192.168.1.20:8787'); return; }
+      ws.onopen = () => { ws.send(JSON.stringify({ join: topic })); while (queue.length) ws.send(queue.shift()); };
+      ws.onmessage = ev => { try { onMsg(JSON.parse(ev.data)); } catch (e) { /* not ours */ } };
+      ws.onclose = () => { if (!closed) { netStatus('Lost the connection to your server. Trying again…'); setTimeout(() => { if (!closed) open(); }, 3000); } };
+    };
+    open();
+    return { kind: 'your server', send: o => { const t = JSON.stringify({ room: topic, m: o }); if (ws && ws.readyState === 1) ws.send(t); else queue.push(t); }, close: () => { closed = true; try { ws.close(); } catch (e) { /* gone */ } } };
+  }
+  const bc = new BroadcastChannel(topic); bc.onmessage = ev => onMsg(ev.data);
+  return { kind: 'this computer', send: o => bc.postMessage(o), close: () => bc.close() };
+}
+/* ---------- a room ---------- */
+function netJoin(room, spec, hosting) {
+  netLeave(true);
+  const R = NETR = { room, spec, multi: !!(spec && spec.goals.length > 1), public: room === 'srv-public', hosting: !!hosting, peers: new Map(), round: 0, goals: spec ? spec.goals.map(g => g.slice()) : null, scores: {}, names: {}, last: Date.now(), beat: 0, started: false };
+  R.t = netTransport(room, m => netOn(R, m));
+  R.send = o => R.t.send(Object.assign({ from: NET_ME, name: botName, color: netColor(NET_ME), room }, o));
+  R.beat = setInterval(() => { if (NETR !== R) return; netPos(); netPrune(); if (netLobby === null) netLobbyBeat(); }, 3000);
+  R.send({ t: 'hello' });
+  if (spec) { setTimeout(() => { if (NETR === R && !R.started) netStart(); }, 700); }
+  else { netStatus('Asking the host for the map…'); R.wait = setTimeout(() => { if (NETR === R && !R.spec) { netStatus('No host answered with that code. Check it, and that you both use the same connection.'); } }, 6000); }
+  netBox();
+}
+function netLeave(quiet) {
+  const R = NETR; if (!R) return;
+  try { R.send({ t: 'bye' }); } catch (e) { /* gone */ }
+  clearInterval(R.beat); clearTimeout(R.wait); try { R.t.close(); } catch (e) { /* gone */ }
+  NETR = null; for (const g of netGhosts.values()) scene.remove(g.mesh); netGhosts.clear(); netBox();
+  if (!quiet) { toast('Left the server cavern', 'Back to your own game.'); leaveCustom(); }
+}
+const netLive = R => [NET_ME, ...[...R.peers.entries()].filter(([, p]) => Date.now() - p.seen < 10000).map(([id]) => id)].sort();
+const netReferee = R => netLive(R)[0] === NET_ME;
+function netPrune() { const R = NETR; if (!R) return; let gone = false; for (const [id, p] of R.peers) if (Date.now() - p.seen > 12000) { R.peers.delete(id); const g = netGhosts.get(id); if (g) { scene.remove(g.mesh); netGhosts.delete(id); } gone = true; } if (gone) netBox(); }
+function netPos() { const R = NETR; if (!R || !S || !S.server) return; const p = S.hist[last()].pose; R.send({ t: 'pos', p: p.p, f: p.f, u: p.u, score: R.scores[NET_ME] || 0, auto: !!S.auto }); }
+function netOn(R, m) {
+  if (NETR !== R || !m || m.from === NET_ME || (m.room && m.room !== R.room)) return;
+  const peer = R.peers.get(m.from) || { seen: 0 }; peer.seen = Date.now(); peer.name = String(m.name || 'Swimmer').slice(0, 24); peer.color = /^#[0-9a-f]{6}$/i.test(m.color) ? m.color : '#ffffff'; R.peers.set(m.from, peer); R.names[m.from] = peer.name;
+  if (m.t === 'hello') {
+    if (R.spec && (R.hosting || netReferee(R))) R.send({ t: 'map', spec: R.spec, to: m.from });
+    if (netReferee(R) && R.goals) R.send({ t: 'round', r: R.round, goals: R.goals, scores: R.scores, names: R.names });
+    netPos(); netBox();
+  } else if (m.t === 'map' && !R.spec && (!m.to || m.to === NET_ME)) {
+    const mm = DSMaps.fromSpec(m.spec || {}); if (!DSMaps.check(mm).ok) return;
+    R.spec = DSMaps.toSpec(mm); R.multi = R.spec.goals.length > 1; R.spec.currents = Array.isArray(m.spec.currents) ? m.spec.currents : []; R.spec.movers = Array.isArray(m.spec.movers) ? m.spec.movers : []; R.goals = R.spec.goals.map(g => g.slice());
+    clearTimeout(R.wait); netStart();
+  } else if (m.t === 'pos' && Array.isArray(m.p) && m.p.length === 3) {
+    peer.p = m.p.map(Number); peer.f = Array.isArray(m.f) ? m.f : [0, 0, 1]; peer.score = +m.score || 0; peer.auto = !!m.auto; netBox();
+  } else if (m.t === 'bye') { R.peers.delete(m.from); const g = netGhosts.get(m.from); if (g) { scene.remove(g.mesh); netGhosts.delete(m.from); } netBox(); }
+  else if (m.t === 'eat' && netReferee(R)) netResolve(R, m.from, m.r, m.p, m.i);
+  else if (m.t === 'round' && Number.isInteger(m.r) && m.r >= R.round && Array.isArray(m.goals)) netRound(R, m);
+}
+// the referee: the first to reach the prey in a round scores, and a new prey is placed away from them
+function netResolve(R, who, r, p, idx) {
+  if (r !== R.round || !R.spec) return;
+  R.scores[who] = (R.scores[who] || 0) + 1; R.round++;
+  const L = Core.buildLevel(Object.assign({}, R.spec, { goals: R.goals })), rnd = Arena.rng(R.round * 7919 + R.room.length * 31);
+  const from = Array.isArray(p) ? p : L.start.p, dist = Evo.bfsFrom(L.open, [from]);
+  const cand = [...dist].filter(([k, d]) => d >= 8 && Evo.pocket(k.split(',').map(Number)).every(c => L.open.has(c.join(',')))).map(([k]) => k.split(',').map(Number));
+  const i = Number.isInteger(idx) && idx >= 0 && idx < R.goals.length ? idx : 0, others = R.goals.filter((g, j) => j !== i);
+  const fresh = cand.filter(c => !others.some(g => Math.abs(g[0] - c[0]) + Math.abs(g[1] - c[1]) + Math.abs(g[2] - c[2]) < 4));
+  R.goals = R.goals.map(g => g.slice()); R.goals[i] = fresh.length ? fresh[Math.floor(rnd() * fresh.length)] : R.spec.goals[i].slice();
+  const msg = { t: 'round', r: R.round, goals: R.goals, scores: R.scores, winner: who, names: R.names, idx: i };
+  R.send(msg); netRound(R, Object.assign({ from: NET_ME }, msg), true);
+}
+function netRound(R, m, mine) {
+  const newer = m.r > R.round || mine;
+  R.round = m.r; R.goals = m.goals.map(g => g.map(Number)); R.scores = m.scores && typeof m.scores === 'object' ? m.scores : {}; if (m.names) Object.assign(R.names, m.names);
+  netBox();
+  if (!R.started || !S || !S.server || !newer) return;
+  const who = m.winner === NET_ME ? 'You' : (R.names[m.winner] || 'Someone');
+  if (m.winner && m.winner !== NET_ME) toast(`${who} caught the prey`, 'A new prey has appeared somewhere else in the cavern. Swim on.');
+  if (m.winner === NET_ME) {
+    if (R.public) { J.food = Math.min(Evo.FOOD_MAX, J.food + 12); save(); toast('You won the food', `+12 food for your animal's journey. You have ${R.scores[NET_ME] || 0} catch${R.scores[NET_ME] === 1 ? '' : 'es'} here.`); }
+    else toast('Point to you', `You reached the prey first. You have ${R.scores[NET_ME] || 0} point${R.scores[NET_ME] === 1 ? '' : 's'}.`);
+  }
+  if (!S.found) { const pose = S.hist[last()].pose; pose.got = 0; xMoveGoals(S, R.multi ? R.goals.map(g => g.slice()) : R.goals.slice(0, 1)); S.level.serverRound = R.round; refreshAll(); }
+}
+// a fresh hunt in the server cavern, starting where the animal is now
+function netStart(pose) {
+  const R = NETR; if (!R || !R.spec) return;
+  R.started = true;
+  const spec = Object.assign({}, R.spec, { goals: (R.goals || R.spec.goals).slice(0, R.multi ? 3 : 1), name: R.spec.name || 'Server cavern' });
+  if (pose) spec.start = pose.p.slice();
+  saveDive(); LEVELS.custom = [spec]; delete levelCache.custom0;
+  const s = newSession('custom', 0, myW);
+  if (pose) { s.hist[0].pose.f = pose.f.slice(); s.hist[0].pose.u = pose.u.slice(); }
+  s.server = R.room; s.cap = 99999; s.level.serverRound = R.round;
+  closeDlg('netDlg'); closeDlg('menuDlg'); enter(s); netPos(); netBox();
+  if (!J.tips.server) { J.tips.server = true; toast('A server cavern', 'Other swimmers show as ghosts. Whoever reaches the prey first scores a point, then a new one appears. Teach your AI between rounds, or let it drive and race the others.'); }
+}
+// a catch in a cavern with several prey (the public reef): no card, the hunt goes straight on
+function netCatch(i) {
+  const R = NETR; if (!R || !S || !S.server) return;
+  const r = S.level.serverRound ?? R.round, p = S.hist[last()].pose.p;
+  if (netReferee(R)) netResolve(R, NET_ME, r, p, i); else R.send({ t: 'eat', r, p, i });
+  netStart(S.hist[last()].pose);
+}
+// called from the found card in a server cavern
+function netAte() {
+  const R = NETR; if (!R || !S || !S.server) return;
+  const r = S.level.serverRound ?? R.round, p = S.hist[last()].pose.p;
+  if (netReferee(R)) netResolve(R, NET_ME, r, p); else R.send({ t: 'eat', r, p });
+}
+function netCard() {
+  const R = NETR;
+  $('foundTitle').textContent = `Prey reached in ${last()} moves · ${S.level.name}`;
+  $('foundText').textContent = 'If you got there first, the point is yours. Rewind to teach your AI on this hunt, or swim on after the next prey.';
+  $('f-replay').hidden = false; $('f-replay').textContent = 'Leave the server'; $('f-try').hidden = true; $('foundRemind').hidden = true;
+  $('f-next').textContent = 'Next prey';
+  $('foundCard').style.display = 'block';
+  if (R && !S.serverEaten) { S.serverEaten = true; netAte(); }
+  refreshAll();
+}
+/* ---------- on screen ---------- */
+function netStatus(t) { const el = $('netStatus'); if (el) el.textContent = t; const b = $('netBoxNote'); if (b) b.textContent = t; }
+function netBox() {
+  const box = $('netBox'); if (!box) return;
+  const R = NETR; box.hidden = !R; if (!R) return;
+  const live = netLive(R), rows = live.map(id => { const me = id === NET_ME, p = R.peers.get(id); return { id, me, name: me ? botName + ' (you)' : (p && p.name) || R.names[id] || 'Swimmer', color: me ? '#45e0c4' : (p && p.color) || '#fff', score: R.scores[id] || 0, auto: me ? !!(S && S.auto) : !!(p && p.auto) }; }).sort((a, b) => b.score - a.score);
+  $('netBoxTitle').textContent = (R.spec ? R.spec.name : 'Server cavern') + (R.room.startsWith('room-') ? ' · code ' + R.room.slice(5).toUpperCase() : '');
+  const list = $('netBoxList'); list.textContent = '';
+  for (const r of rows) { const d = document.createElement('div'); const dot = document.createElement('i'); dot.style.background = r.color; const n = document.createElement('span'); n.textContent = r.name + (r.auto ? ' · AI' : '') + (netReferee(R) && r.me ? ' · referee' : ''); const sc = document.createElement('b'); sc.className = 'num'; sc.textContent = r.score; d.append(dot, n, sc); list.appendChild(d); }
+  $('netBoxNote').textContent = `${live.length} swimmer${live.length === 1 ? '' : 's'} · round ${R.round + 1} · ${R.t.kind}`;
+}
+function netGhostMesh(color) {
+  const g = hull.clone(true); g.traverse(o => { if (o.material) { o.material = o.material.clone(); o.material.transparent = true; o.material.opacity = 0.6; o.material.depthWrite = false; if (o.material.color) o.material.color.set(color); if (o.material.emissive) { o.material.emissive.set(color); o.material.emissiveIntensity = 0.5; } } });
+  const c = document.createElement('canvas'); c.width = 256; c.height = 64; scene.add(g); return { mesh: g, label: c, pos: null };
+}
+function netFrame(now, dt) {
+  const R = NETR; if (!R || !S || !S.server) return;
+  const k = 1 - Math.exp(-dt * 6);
+  for (const [id, p] of R.peers) {
+    if (!p.p || Date.now() - p.seen > 12000) continue;
+    let g = netGhosts.get(id); if (!g) { g = netGhostMesh(p.color); netGhosts.set(id, g); }
+    const want = vec(p.p); if (!g.pos) g.pos = want.clone(); g.pos.lerp(want, k); g.mesh.position.copy(g.pos);
+    const f = new T3.Vector3(p.f[0], p.f[1], p.f[2]); if (f.lengthSq()) { const m = new T3.Matrix4().lookAt(new T3.Vector3(0, 0, 0), f.negate(), new T3.Vector3(0, 1, 0)); const q = new T3.Quaternion().setFromRotationMatrix(m); g.mesh.quaternion.slerp(q, k); }
+  }
+}
+// the server list, with how many swimmers are in each built-in cavern (players in a room say so on a lobby channel)
+function netLobbyBeat() { const R = NETR; if (!R) return; if (!netLobbyT) netLobbyT = netTransport('lobby', () => {}); netLobbyT.send({ t: 'here', room: R.room, from: NET_ME }); }
+let netLobbyT = null;
+function openServers() {
+  if (S) { S.auto = false; clearTimeout(autoTimer); }
+  closeDlg('menuDlg'); openDlg('netDlg');
+  const counts = {}; const seen = {};
+  if (netLobby) netLobby.close();
+  netLobby = netTransport('lobby', m => { if (m && m.t === 'here' && typeof m.room === 'string') { seen[m.from] = { room: m.room, at: Date.now() }; drawList(); } });
+  const drawList = () => {
+    for (const k in counts) delete counts[k];
+    for (const id in seen) if (Date.now() - seen[id].at < 12000) counts[seen[id].room] = (counts[seen[id].room] || 0) + 1;
+    const box = $('netList'); box.textContent = '';
+    { const row = document.createElement('div'); row.className = 'mi'; const name = document.createElement('span');
+      name.innerHTML = `<b>The Public Reef</b> · three prey at once, and every catch is <b>+12 food</b> for your journey · ${counts['srv-public'] || 0} swimming`;
+      const b = document.createElement('button'); b.type = 'button'; b.className = 'primary'; b.textContent = 'Join';
+      b.addEventListener('click', () => { if (chal) return; netJoin('srv-public', publicReef(), false); });
+      row.append(name, b); box.appendChild(row); }
+    serverCaverns().forEach((spec, i) => {
+      const room = 'srv-' + (i + 1), row = document.createElement('div'); row.className = 'mi';
+      const name = document.createElement('span'); const L = Core.buildLevel(spec);
+      name.textContent = `${i + 1}. ${spec.name} · ${spec.size[0]}×${spec.size[2]}${spec.currents && spec.currents.length ? ' · currents' : ''}${spec.movers && spec.movers.length ? ' · moving prey' : ''} · ${counts[room] || 0} swimming`;
+      const b = document.createElement('button'); b.type = 'button'; b.textContent = NETR && NETR.room === room ? 'Rejoin' : 'Join';
+      b.addEventListener('click', () => { if (chal) return; netJoin(room, JSON.parse(JSON.stringify(spec)), false); });
+      void L; row.append(name, b); box.appendChild(row);
+    });
+  };
+  drawList(); netSync();
+  const mine = $('netHostMap'); mine.textContent = '';
+  const add = (label, code) => { const o = document.createElement('option'); o.value = code; o.textContent = label; mine.appendChild(o); };
+  if (ME.m && DSMaps.check(ME.m).ok) add('The map open in the editor: ' + ME.m.name, DSMaps.encode(ME.m));
+  for (const q of DSMaps.list()) add(q.name, q.code);
+  $('netHost').disabled = !mine.options.length;
+  if (!mine.options.length) netStatus('Save a map in the map editor first to host it.');
+}
+function netSync() {
+  const mode = netMode(); for (const b of document.querySelectorAll('#netModes button')) b.setAttribute('aria-pressed', String(b.dataset.mode === mode));
+  $('netUrlRow').hidden = mode !== 'ws'; $('netUrl').value = store.netUrl || '';
+  $('netModeNote').textContent = mode === 'cloud' ? 'Online: anyone with this game, anywhere, can join.' : mode === 'ws' ? 'Your own server: run deepsignal-server.js with Node on one computer, then everyone types its address here (ws://its-address:8787).' : 'This computer: other tabs of this browser only. Good for trying a map with yourself.';
+  const cloudBtn = document.querySelector('#netModes [data-mode="cloud"]'); cloudBtn.disabled = !cloudOk(); cloudBtn.title = cloudOk() ? '' : 'The online server is not available in this copy (cloud saves are off or offline).';
+}
+function wireNet() {
+  $('m-servers').addEventListener('click', openServers);
+  $('netClose').addEventListener('click', () => { closeDlg('netDlg'); if (netLobby) { netLobby.close(); netLobby = null; } });
+  for (const b of document.querySelectorAll('#netModes button')) b.addEventListener('click', () => { store.netMode = b.dataset.mode; try { localStorage.setItem('deepsignal.net', JSON.stringify({ mode: store.netMode, url: store.netUrl || '' })); } catch (e) { /* kept for this visit */ } netSync(); });
+  $('netUrl').addEventListener('change', () => { store.netUrl = $('netUrl').value.trim(); try { localStorage.setItem('deepsignal.net', JSON.stringify({ mode: store.netMode, url: store.netUrl })); } catch (e) { /* kept */ } });
+  $('netHost').addEventListener('click', () => {
+    const m = DSMaps.decode($('netHostMap').value); if (!m || chal) return;
+    const code = Math.random().toString(36).slice(2, 7).toUpperCase(), spec = DSMaps.toSpec(m);
+    netJoin('room-' + code.toLowerCase(), spec, true); netStatus(`Hosting ${m.name}. Room code ${code}. Others pick the same connection and type this code.`);
+    toast('Your server cavern is open', `Room code ${code}. Tell the others to open Menu → Server caverns, pick the same connection, and join with this code.`);
+  });
+  $('netJoinCode').addEventListener('click', () => { const c = $('netCode').value.trim().toLowerCase().replace(/[^a-z0-9]/g, ''); if (c.length < 4 || chal) { netStatus('Type the room code the host gave you.'); return; } netJoin('room-' + c, null, false); });
+  $('netLeave').addEventListener('click', () => netLeave(false));
+  try { const o = JSON.parse(localStorage.getItem('deepsignal.net') || '{}'); if (o.mode) store.netMode = o.mode; if (o.url) store.netUrl = o.url; } catch (e) { /* defaults */ }
+  window.addEventListener('beforeunload', () => { if (NETR) NETR.send({ t: 'bye' }); }, { signal: ctl.signal });
+}
+
+/* ---------- cavern records: the moves each cavern took, and revisits ----------
+   The first time a cavern's own prey is eaten, the moves are kept. Any cavern reached can be revisited from Menu →
+   Cavern records: the same start and the same prey, outside the journey, so a revisit gives no food and changes
+   nothing in the progression (no farming Cavern 1). Each revisit is kept too, and with "Show every revisit" on, the
+   records list them all, so progress can be seen. */
+function recordAdd(k, entry) {
+  J.records = J.records && typeof J.records === 'object' ? J.records : {};
+  const list = J.records[k] = Array.isArray(J.records[k]) ? J.records[k] : [];
+  list.push(Object.assign({ day: J.day, t: Date.now() }, entry));
+  if (list.length > 40) list.splice(1, list.length - 40);      // keep the first time and the latest revisits
+  save();
+}
+function recordsOf(k) {
+  // caverns finished before records were kept: start from the best the game already knew
+  if ((!J.records || !Array.isArray(J.records[k])) && prog.best && Number.isFinite(prog.best[k])) { J.records = J.records || {}; J.records[k] = [{ m: prog.best[k], day: null, old: true }]; }
+  return J.records && Array.isArray(J.records[k]) ? J.records[k] : [];
+}
+function revisitCavern(k) {
+  if (busy || chal || !S || k >= J.F) return;
+  const hunt = { world: k + 1, local: true, name: Evo.layout().ch[k].name, start: Evo.chamberStart(k), goals: Evo.homeFood(k), revisit: k };
+  if (!rememberHuntIsPlayable(hunt)) { toast('Cannot revisit', 'This cavern cannot be rebuilt as it was.'); return; }
+  closeDlg('recDlg'); openRememberedHunt(hunt);
+  S.memoryHunt = hunt; refreshAll();
+  toast('Revisit: ' + hunt.name, 'The same start and prey as your first hunt here. A revisit gives no food and does not change your journey. It is for practice and teaching.');
+}
+// called when a revisit finds the prey: keeps the moves and says how they compare
+function revisitDone() {
+  const h = S.memoryHunt; if (!h || h.revisit === undefined || S.recorded) return '';
+  S.recorded = true;
+  const k = h.revisit, before = recordsOf(k), first = before.find(q => !q.rev), revs = before.filter(q => q.rev);
+  recordAdd(k, { m: last(), rev: true, by: S.aiMoves > last() / 2 ? 'AI' : 'you' });
+  const best = Math.min(last(), ...before.map(q => q.m));
+  let t = `Revisit ${revs.length + 1}: ${last()} moves.` + (first ? ` The first time took ${first.m}.` : '') + (best === last() && before.length ? ' Your best yet.' : ` Best: ${best}.`);
+  if (J.showRevisits) t += ' Every try: ' + recordsOf(k).map(q => q.m).join(' → ') + '.';
+  return t;
+}
+function openRecords() {
+  if (S) { S.auto = false; clearTimeout(autoTimer); }
+  closeDlg('menuDlg'); openDlg('recDlg');
+  $('recShow').textContent = J.showRevisits ? 'On' : 'Off'; $('recShow').setAttribute('aria-pressed', String(!!J.showRevisits));
+  const box = $('recList'); box.textContent = '';
+  const t = document.createElement('table'), row = (cells, tag) => { const r = document.createElement('tr'); for (const c of cells) { const d = document.createElement(tag || 'td'); if (c instanceof Node) d.appendChild(c); else d.textContent = c; r.appendChild(d); } t.appendChild(r); return r; };
+  row(['Cavern', 'First time', 'Best', 'Revisits', J.showRevisits ? 'Every try' : 'Last', ''], 'th');
+  const lay = Evo.layout();
+  for (let k = 0; k < Math.min(J.F, lay.ch.length); k++) {
+    const list = recordsOf(k), first = list.find(q => !q.rev), revs = list.filter(q => q.rev);
+    const b = document.createElement('button'); b.type = 'button'; b.textContent = 'Revisit'; b.disabled = !!chal || k >= J.F;
+    b.addEventListener('click', () => revisitCavern(k));
+    const tries = list.map(q => q.m);
+    row([`${k + 1}. ${lay.ch[k].name}`, first ? `${first.m} moves` + (first.day ? ` (day ${first.day})` : '') : '—', tries.length ? String(Math.min(...tries)) : '—', String(revs.length),
+      J.showRevisits ? (tries.length ? tries.join(' → ') : '—') : (revs.length ? String(revs[revs.length - 1].m) : '—'), b]);
+  }
+  box.appendChild(t);
+}
+function wireRecords() {
+  $('m-records').addEventListener('click', openRecords);
+  $('recClose').addEventListener('click', () => closeDlg('recDlg'));
+  $('recShow').addEventListener('click', () => { J.showRevisits = !J.showRevisits; save(); openRecords(); });
+}
+
+/* ---------- the endgame: the Great Cavern ----------
+   One very large cavern with everything in it: strong currents, prey that graze and dart, and predators that learn.
+   Every prey caught gives food and experience; each level of experience trains the skill you choose. With enough food
+   your animal can have offspring. They hunt on their own with a copy of your AI as it is at their birth, and with your
+   explore and curiosity settings. The predators keep a memory of where they have caught or smelled animals, and they
+   patrol there more and more: hunt in one place too long and they come to it. (Living together, and what offspring
+   learn from each other, comes later.) Time moves one tick for each of your moves. */
+const EG_SIZE = [30, 6, 30], EG_PREY = 3, EG_PREDS = 4, EG_KIDS = 6;
+let EG = null;      // the running endgame: { spec, preds, kids }, saved in J.endgame
+const egOpen = () => prog.teacher || J.F >= Evo.layout().total || !!J.eaten[23];
+let egSpecCache = null;
+function egSpec() {
+  if (egSpecCache) return egSpecCache;
+  for (let tries = 0; tries < 50; tries++) {
+    const R = Arena.rng(424242 + tries * 977), ri = n => Math.floor(R() * n), [X, Y, Z] = EG_SIZE, m = DSMaps.blank(X, Y, Z);
+    // ridges with gaps, pillars, and a few low ceilings
+    for (let z = 6; z < Z - 3; z += 7) { const gap = ri(X - 6), gap2 = ri(X - 4); for (let x = 0; x < X; x++) if ((x < gap || x > gap + 3) && (x < gap2 || x > gap2 + 2)) for (let y = 0; y < Y - 2 + ri(2); y++) m.rock.add(x + ',' + y + ',' + z); }
+    for (let k = 0; k < 60; k++) { const x = ri(X), z = ri(Z), h = 1 + ri(Y - 1); for (let y = 0; y < h; y++) m.rock.add(x + ',' + y + ',' + z); }
+    for (let k = 0; k < 10; k++) { const x = ri(X - 4), z = ri(Z - 4); for (let a = 0; a < 4; a++) for (let b = 0; b < 4; b++) m.rock.add((x + a) + ',' + (Y - 1) + ',' + (z + b)); }
+    m.start = [Math.floor(X / 2), 1, 2]; m.rock.delete(m.start.join(','));
+    m.goals = [[3, 0, 10], [X - 5, 1, 18], [8, 2, Z - 4]]; for (const g of m.goals) for (const c of DSMaps.pocket(g)) m.rock.delete(c.join(','));
+    m.name = 'The Great Cavern'; m.currents = new Map(); m.movers = new Set([0, 1, 2]);
+    for (let s = 0; s < 4; s++) { const z = 3 + ri(Z - 6), y = ri(Y), d = R() < 0.5 ? 1 : 3; for (let x = 2; x < X - 2; x++) if (!m.rock.has(x + ',' + y + ',' + z)) m.currents.set(x + ',' + y + ',' + z, d); }
+    const r = DSMaps.check(m); if (!r.ok) continue;
+    const L = r.level; if ([...L.open].some(k => L.steps(k.split(',').map(Number)) === undefined)) continue;
+    egSpecCache = DSMaps.toSpec(m); return egSpecCache;
+  }
+  throw new Error('no great cavern');
+}
+const egLevelOf = xp => 1 + Math.floor(Math.sqrt(xp / 15));
+const egXpFor = lv => 15 * (lv - 1) * (lv - 1);
+function egState() {
+  const d = J.endgame && typeof J.endgame === 'object' ? J.endgame : {};
+  const spec = egSpec(), L = Core.buildLevel(spec), open = [...L.open].map(k => k.split(',').map(Number));
+  const R = Arena.rng(99 + (d.xp || 0));
+  const st = { xp: +d.xp || 0, focus: SK[d.focus] ? d.focus : 'brain', goals: Array.isArray(d.goals) && d.goals.length === EG_PREY ? d.goals : spec.goals.map(g => g.slice()), pose: d.pose && Array.isArray(d.pose.p) && L.isOpen(d.pose.p) ? d.pose : null,
+    V: d.V && typeof d.V === 'object' ? d.V : {}, caught: +d.caught || 0, born: +d.born || 0, lost: +d.lost || 0, preds: [], kids: [] };
+  for (let i = 0; i < EG_PREDS; i++) { const p = Array.isArray(d.preds) && d.preds[i] && L.isOpen(d.preds[i]) ? d.preds[i] : open[Math.floor(R() * open.length)]; st.preds.push({ p: p.slice(), rest: 0 }); }
+  for (const q of Array.isArray(d.kids) ? d.kids.slice(0, EG_KIDS) : []) { const ai = Core.decodeAI(q.code); if (ai && ai.s && Array.isArray(q.p) && L.isOpen(q.p)) st.kids.push({ p: q.p, f: q.f || [0, 0, 1], u: q.u || [0, 1, 0], w: ai.w, s: ai.s, explore: +q.explore || 0, curio: +q.curio || 0, food: +q.food || 50, n: 0, seen: new Map(), code: q.code, name: q.name || 'Offspring' }); }
+  return st;
+}
+function egSave() {
+  if (!EG) return;
+  const V = Object.entries(EG.V).filter(([, v]) => v > 0.02).sort((a, b) => b[1] - a[1]).slice(0, 1500).map(([k, v]) => [k, Math.round(v * 100) / 100]);
+  J.endgame = { xp: EG.xp, focus: EG.focus, goals: EG.goals, pose: S && S.endgame ? { p: S.hist[last()].pose.p, f: S.hist[last()].pose.f, u: S.hist[last()].pose.u } : EG.pose, V: Object.fromEntries(V), caught: EG.caught, born: EG.born, lost: EG.lost,
+    preds: EG.preds.map(q => q.p), kids: EG.kids.map(k => ({ p: k.p, f: k.f, u: k.u, code: k.code, explore: k.explore, curio: k.curio, food: Math.round(k.food), name: k.name })) };
+  save();
+}
+// a stretch of the endgame: a session from where the animal is now, with the prey where they are now
+function egSegment(pose) {
+  const spec = Object.assign({}, egSpec(), { goals: EG.goals.map(g => g.slice()) });
+  if (pose) spec.start = pose.p.slice();
+  saveDive(); LEVELS.custom = [spec]; delete levelCache.custom0;
+  const s = newSession('custom', 0, myW);
+  if (pose) { s.hist[0].pose.f = pose.f.slice(); s.hist[0].pose.u = pose.u.slice(); }
+  s.endgame = true; s.cap = 99999;
+  enter(s); egBox();
+}
+function openEndgame() {
+  if (chal) return;
+  if (!egOpen()) { toast('Not yet', 'The Great Cavern opens once your animal reaches the last area of the journey.'); return; }
+  closeDlg('menuDlg');
+  EG = egState();
+  egSegment(EG.pose);
+  if (!J.tips.endgame) { J.tips.endgame = true; toast('The Great Cavern', 'One huge cavern with everything at once. Every prey caught gives food and experience; each level trains the skill you pick. Predators here learn where animals go. With 60 food you can have offspring that hunt on their own with your AI.'); }
+}
+function egLeave() { egSave(); EG = null; egClear(); $('egBox').hidden = true; leaveCustom(); }
+// one tick of the world, after each of the player's moves
+function egTick() {
+  if (!EG || !S || !S.endgame) return;
+  const L = S.level, me = S.hist[last()].pose, open = L.open, K = p => p.join(',');
+  J.food = Math.max(0, J.food - 0.4); if (J.food === 0) J.health = Math.max(0, J.health - 4);
+  // offspring: each takes one move with the AI it was born with
+  for (const k of EG.kids.slice()) {
+    const pose = { p: k.p, f: k.f, u: k.u }, x = L.signals(k.p, k.n, 0), d = Core.forward(k.w, x).y;
+    k.track = k.track ? Core.track(k.track, pose, d) : Core.newTrack(pose, d);
+    const ok = Core.MOVES.filter(m => !Core.blocked(L, pose, m)); if (!ok.length) continue;
+    let move = Core.steerForward(k.s, Core.steerInputs(L, pose, k.track), k.n).move;
+    if (Math.random() < k.explore) move = ok[Math.floor(Math.random() * ok.length)];
+    else if (Math.random() < k.curio * 0.5) { const sc = m => k.seen.get(K(Core.applyMove(pose, m).p)) || 0; move = ok.slice().sort((a, b) => sc(a) - sc(b))[0]; }
+    if (!ok.includes(move)) move = ok[0];
+    let to = Core.applyMove(pose, move); const flow = L.currents && L.currents.get(K(to.p)); if (flow && L.isOpen(Core.add(to.p, flow)) && Core.dot(Core.add(to.p, Core.neg(pose.p)), flow) !== -1) to = Object.assign({}, to, { p: Core.add(to.p, flow) });
+    k.p = to.p; k.f = to.f; k.u = to.u; k.n++; k.food -= 0.5; k.seen.set(K(k.p), (k.seen.get(K(k.p)) || 0) + 1);
+    const hit = EG.goals.findIndex(g => Evo.pocket(g).some(c => K(c) === K(k.p)));
+    if (hit >= 0) { k.food = Math.min(100, k.food + 35); EG.caught++; J.food = Math.min(Evo.FOOD_MAX, J.food + 3); egRespawn(hit, k.p); toast(`${k.name} caught a prey`, 'It shares a little with you (+3 food). A new prey appears somewhere else.'); }
+    if (k.food <= 0) { EG.kids.splice(EG.kids.indexOf(k), 1); EG.lost++; toast(`${k.name} starved`, 'Offspring that cannot find food die. A better AI, or a little more curiosity, helps them hunt.'); }
+  }
+  // predators: chase what they smell close by; otherwise go where their memory says animals are
+  const animals = [{ p: me.p, me: true }].concat(EG.kids.map(k => ({ p: k.p, kid: k })));
+  for (const q of EG.preds) {
+    if (q.rest > 0) { q.rest--; continue; }
+    if (S.hist.length % 3 === 0) continue;      // they move on two ticks out of three
+    let best = null, bd = 99, target = null;
+    for (const a of animals) { const dist = Evo.bfsFrom(open, [a.p], 6).get(K(q.p)); if (dist !== undefined && dist < bd) { bd = dist; target = a; } }
+    const nbrs = Object.values(Core.WORLD).map(v => Core.add(q.p, v)).filter(n => L.isOpen(n));
+    if (target) {
+      EG.V[K(target.p)] = (EG.V[K(target.p)] || 0) + 0.2;      // it remembers where it smelled an animal
+      const toT = Evo.bfsFrom(open, [target.p], 7); best = nbrs.sort((a, b) => (toT.get(K(a)) ?? 99) - (toT.get(K(b)) ?? 99))[0];
+    } else best = nbrs.sort((a, b) => (EG.V[K(b)] || 0) + Math.random() * 0.3 - (EG.V[K(a)] || 0) - Math.random() * 0.3)[0];
+    if (best) q.p = best;
+    for (const a of animals) if (K(a.p) === K(q.p) || (Math.abs(a.p[0] - q.p[0]) + Math.abs(a.p[1] - q.p[1]) + Math.abs(a.p[2] - q.p[2]) === 1 && Math.random() < 0.5)) {
+      for (const [dk, dv] of [[0, 1], [1, 0.5], [2, 0.25]]) for (const [c] of Evo.bfsFrom(open, [a.p], dk + 1)) EG.V[c] = (EG.V[c] || 0) + dv * 0.5;      // it learns: animals are found here
+      q.rest = 4;
+      if (a.me) { J.health = Math.max(0, J.health - 20); toast('A predator bit you', `Health ${Math.round(J.health)}. The predators here learn where animals go: they will come back to this spot.`); }
+      else { EG.kids.splice(EG.kids.indexOf(a.kid), 1); EG.lost++; toast(`${a.kid.name} was eaten`, 'The predators will remember this place.'); }
+      break;
+    }
+  }
+  for (const k in EG.V) EG.V[k] *= 0.998;
+  if (J.health === 0) { J.health = 60; EG.xp = Math.max(0, EG.xp - 10); toast('Knocked out', 'Your animal wakes up back at the entrance, a little weaker (−10 experience).'); EG.pose = null; egSave(); setTimeout(() => egSegment(null), 200); return; }
+  if (S.hist.length % 10 === 0) egSave();
+}
+function egRespawn(i, near) {
+  const L = S.level, dist = Evo.bfsFrom(L.open, [near]);
+  const cand = [...dist].filter(([k, d]) => d >= 10 && Evo.pocket(k.split(',').map(Number)).every(c => L.open.has(c.join(','))) && !EG.goals.some((g, j) => j !== i && Math.abs(g[0] - +k.split(',')[0]) + Math.abs(g[2] - +k.split(',')[2]) < 3));
+  if (!cand.length) return;
+  EG.goals[i] = cand[Math.floor(Math.random() * cand.length)][0].split(',').map(Number);
+  const pose = S.hist[last()].pose;
+  if (pose.got) pose.got &= ~(1 << i);
+  xMoveGoals(S, EG.goals.map(g => g.slice())); L.preyState && (S.level.preyState[i] = { darts: 0, grazed: 0 });
+}
+// the player caught prey i
+function egCatch(i) {
+  const lvBefore = egLevelOf(EG.xp);
+  EG.xp += 10; EG.caught++; J.food = Math.min(Evo.FOOD_MAX, J.food + 15);
+  const lv = egLevelOf(EG.xp);
+  if (lv > lvBefore) { const q = J.skills[EG.focus]; if (q.l < Evo.MAXL) { q.l++; q.pts = 0; } toast(`Level ${lv}`, `Your animal grew stronger: ${SK[EG.focus].name} is now level ${q.l}.`); }
+  else toast('Prey caught', `+15 food, +10 experience (level ${lv}, ${egXpFor(lv + 1) - EG.xp} to the next).`);
+  egRespawn(i, S.hist[last()].pose.p);
+  egSave(); egSegment(S.hist[last()].pose);
+}
+function egReproduce() {
+  if (!EG || EG.kids.length >= EG_KIDS || J.food < 60 || egLevelOf(EG.xp) < 2) return;
+  J.food -= 40; EG.born++;
+  const pose = S.hist[last()].pose, name = 'Offspring ' + EG.born;
+  EG.kids.push({ p: pose.p.slice(), f: pose.f.slice(), u: pose.u.slice(), w: exportWeights().slice(), s: actS().slice(), explore: exploreRate, curio: J.curio, food: 60, n: 0, seen: new Map(), code: Core.encodeAI(name, exportWeights(), actS()), name });
+  toast(name + ' is born', `It hunts on its own with your AI as it is now, exploring ${Math.round(exploreRate * 100)}% of the time with ${Math.round(J.curio * 100)}% curiosity. It shares a little of what it catches.`);
+  egSave(); egBox();
+}
+let egMeshes = { preds: [], kids: [] };
+function egClear() { for (const m of egMeshes.preds.concat(egMeshes.kids)) scene.remove(m.mesh); egMeshes = { preds: [], kids: [] }; }
+function egFrame(now, dt) {
+  if (!EG || !S || !S.endgame) { if (egMeshes.preds.length || egMeshes.kids.length) egClear(); return; }
+  const k = 1 - Math.exp(-dt * 6);
+  while (egMeshes.preds.length < EG.preds.length) { const m = evPredMesh(); scene.add(m); egMeshes.preds.push({ mesh: m, pos: null }); }
+  while (egMeshes.preds.length > EG.preds.length) scene.remove(egMeshes.preds.pop().mesh);
+  EG.preds.forEach((q, i) => { const g = egMeshes.preds[i], want = vec(q.p); if (!g.pos) g.pos = want.clone(); g.pos.lerp(want, k); g.mesh.position.copy(g.pos); g.mesh.rotation.y = Math.sin(now * 0.0007 + i) * 1.5; });
+  while (egMeshes.kids.length < EG.kids.length) egMeshes.kids.push({ mesh: netGhostMesh('#9dffb0').mesh, pos: null });
+  while (egMeshes.kids.length > EG.kids.length) scene.remove(egMeshes.kids.pop().mesh);
+  EG.kids.forEach((q, i) => { const g = egMeshes.kids[i], want = vec(q.p); if (!g.pos) g.pos = want.clone(); g.pos.lerp(want, k); g.mesh.position.copy(g.pos); });
+}
+function egBox() {
+  const box = $('egBox'); if (!box) return; box.hidden = !(EG && S && S.endgame); if (box.hidden) return;
+  const lv = egLevelOf(EG.xp);
+  $('egInfo').textContent = `Level ${lv} · ${EG.xp - egXpFor(lv)} of ${egXpFor(lv + 1) - egXpFor(lv)} to the next · caught ${EG.caught} · offspring ${EG.kids.length} (born ${EG.born}, lost ${EG.lost}) · ${EG.preds.length} learning predators`;
+  $('egKids').textContent = EG.kids.map(k => `${k.name}: food ${Math.round(k.food)}`).join(' · ') || 'No offspring yet.';
+  const can = EG.kids.length < EG_KIDS && J.food >= 60 && lv >= 2;
+  $('egRepro').disabled = !can; $('egRepro').title = can ? 'Costs 40 food' : lv < 2 ? 'Reach level 2 first' : EG.kids.length >= EG_KIDS ? 'At most six offspring' : 'Needs 60 food';
+  $('egFocus').value = EG.focus;
+}
+function wireEndgame() {
+  $('m-endgame').addEventListener('click', openEndgame);
+  $('egLeave').addEventListener('click', egLeave);
+  $('egRepro').addEventListener('click', egReproduce);
+  const sel = $('egFocus'); for (const q of Evo.SKILLS) { const o = document.createElement('option'); o.value = q.id; o.textContent = q.name; sel.appendChild(o); }
+  sel.addEventListener('change', () => { if (EG) { EG.focus = sel.value; egSave(); } });
+}
+
 /* ---------- playing ---------- */
 function doMove(m, explored) {
   if (!S || busy || S.found || S.view !== last() || !m || $('stage').inert) return;
   if (Core.blocked(S.level, S.hist[last()].pose, m)) { bump(m); return; }      // into rock: a bump that costs a little health
   m = evBodyMove(m);
-  const from = S.hist[last()].pose, to = Core.applyMove(from, m);
+  const from = S.hist[last()].pose, to = xCurrentPush(S, from, Core.applyMove(from, m), m);
   pushState(S, to, m, explored); NETS.show = null;
+  xAfterMove(S, S.hist[last()]);
   tdAsYouGo();
   if (!prog.curioEarly && last() > CURIO_MOVES && !driveSettingReady('curiosity')) { prog.curioEarly = true; save(); toast('Curiosity unlocked', `This hunt has gone past ${CURIO_MOVES} moves. The Curiosity dial, under Hands off, pulls the AI toward places it has not been yet, so it wanders less.` + (mobile ? ' Tap Dials to find it.' : ' Keys { and }.')); }
   if (S.kind === 'journey' && !S.stuckAssist) {
@@ -7982,9 +9004,29 @@ function arrived() {
     return;
   }
   const e = S.hist[last()];
-  if (e.lit) { const n = beaconsAt(e.pose); toast(`Prey ${n} of ${S.level.count} reached`, 'It goes dark. The signals now come from the nearest prey still lit.'); }
+  if (e.lit && ((S.server && NETR && NETR.multi) || S.endgame)) {
+    const before = (S.hist[last() - 1] && S.hist[last() - 1].pose.got) || 0, now = e.pose.got || 0, bit = now & ~before;
+    if (bit) S.pendingCatch = Math.round(Math.log2(bit & -bit));
+  }
+  else if (e.lit) { const n = beaconsAt(e.pose); toast(`Prey ${n} of ${S.level.count} reached`, 'It goes dark. The signals now come from the nearest prey still lit.'); }
+  if (S.pendingCatch !== undefined) {      // a catch in the public reef or the Great Cavern: the hunt goes straight on
+    const i = S.pendingCatch, wasAuto = S.auto; S.pendingCatch = undefined;
+    if (S.server) netCatch(i); else if (S.endgame) egCatch(i);
+    if (wasAuto && S) { S.auto = true; refreshAll(); autoTimer = setTimeout(() => { if (S && S.auto) autoStep(); }, 400); }
+    return;
+  }
   if (S.auto && !maximumHunt() && last() >= S.cap) { S.auto = false; refreshAll(); return; }
+  if (S.auto && e.feel != null && Evo.feelWord(e.feel) === 'fear') {
+    const p = S.hist[last() - 1];
+    if (!(p && p.feel != null && Evo.feelWord(p.feel) === 'fear') || !S.fearStopped) {
+      S.auto = false; S.fearStopped = true; clearTimeout(autoTimer); refreshAll();
+      toast('The AI stopped: fear', 'Your animal is afraid: a predator is close. The AI hands control back to you. Swim away, fight back, or press Let AI drive again to let it carry on.');
+      return;
+    }
+  }
+  if (e.feel == null || Evo.feelWord(e.feel) !== 'fear') S.fearStopped = false;
   refreshAll();
+  if (S.server) netPos();
   if (S.auto) autoTimer = setTimeout(() => { if (S.auto) autoStep(); }, (reduce ? 300 : 160) / driveSpeed());
 }
 const beaconsAt = pose => { let n = 0; for (let i = 0; i < S.level.count; i++) if (S.level.found(pose, i)) n++; return n; };
@@ -7999,10 +9041,15 @@ const driveSpeed = () => driveSettingReady('speed') ? autoSpeed : 1;
 const driveExplore = () => driveSettingReady('explore') ? exploreRate : 0;
 const driveCuriosity = () => driveSettingReady('curiosity') ? J.curio : 0;
 
-const MAX_HUNT_MOVES = 80;
+const FAR_HUNT_FROM = 18, FAR_HUNT_SHARE = 0.3;
+const MAX_HUNT_MOVES = 110, MAX_HUNT_NEAR = 95, MAX_HUNT_CLOSE = 2;
+// moves allowed between the animal and the prey after u moves of maximum exploration
+const maxHuntRoom = u => Math.max(0, Math.min(MAX_HUNT_MOVES - u, MAX_HUNT_CLOSE + Math.max(0, MAX_HUNT_NEAR - u)));
 function maximumHunt() { return !!S && !chal && driveExplore() >= 0.30 && driveCuriosity() >= 1; }
 function autoStep() {
   if (!S || busy || S.found || S.view !== last() || $('stage').inert) return;
+  S.aiMoves = (S.aiMoves || 0) + 1;
+  if (xAIFight()) { autoTimer = setTimeout(() => { if (S.auto) autoStep(); }, 600); return; }
   const exploration = driveExplore();
   const pick = evAutoPick();
   if (maximumHunt()) {
@@ -8011,13 +9058,13 @@ function autoStep() {
       S.boundedStart=last();
       const distance=Core.huntDistance(L,pose);
       toast('Maximum exploration', distance<=MAX_HUNT_MOVES ?
-        'The AI explores unfamiliar water, then follows a reachable route so it finds all food within 80 moves.' :
-        'This map needs more than 80 legal moves. The AI will take the shortest available route.');
+        `The AI explores unfamiliar water for as long as it can. From move ${MAX_HUNT_NEAR} it never strays more than ${MAX_HUNT_CLOSE} moves from the prey, and it finds all food within ${MAX_HUNT_MOVES} moves.` :
+        `This map needs more than ${MAX_HUNT_MOVES} legal moves. The AI will take the shortest available route.`);
     }
-    const budget=Math.max(1, MAX_HUNT_MOVES-(last()-S.boundedStart));
+    const budget=maxHuntRoom(last()-S.boundedStart+1)+1;
     const visits=new Map();
     for(const e of S.hist){const key=e.pose.p.join(',');visits.set(key,(visits.get(key)||0)+1);}
-    const move=Core.boundedHuntPick(L,pose,pick,budget,p=>visits.get(p.join(','))||0);
+    const move=Core.boundedHuntPick(L,pose,pick,budget,p=>visits.get(p.join(','))||0,last()-S.boundedStart+1<MAX_HUNT_NEAR?'late':true);
     if(move) { S.boundedNext=last()+1; return doMove(move); }
   }
   S.boundedNext=undefined;
@@ -8077,6 +9124,7 @@ function setView(k, anim) {
 const testedYet = () => !!(prog.lastTest || prog.times.test || unlocked);
 function showCard() {
   if (S.kind === 'journey') return journeyCard();
+  if (S.server) return netCard();
   if (S.kind === 'custom') return customCard();
   if (S.chal) {      // a challenge dive earns no medals: it is there to give the student turns to teach on
     $('foundTitle').textContent = `Prey found in ${last()} moves`; $('foundText').textContent = 'Now rewind and teach the borrowed AI, or draw a line on the chart. Press Check whenever you think it is ready.';
@@ -8109,6 +9157,8 @@ function dockMeal(minimized) {
 }
 function enter(session) {
   if (!session.memoryHunt) pausedMemoryHunt = null;
+  xSetup(session);
+  if (NETR && !session.server) netLeave(true);
   clearTimeout(autoTimer); busy = false; S = session;
   showTeaching(false);
   buildWorld(S.level); evBuild(S.level); evGhost(null); snapTo(S.hist[S.view].pose); camQ.copy(sub.quaternion); camFree = 1; orbYaw = orbPitch = 0; orbHome = false;
@@ -8689,7 +9739,7 @@ function onOnline() {
 
 /* ---------- map editor (Menu → Map editor). Not part of the tour. ---------- */
 const ME = { m: null, layer: 1, tool: 'rock', paint: null };
-function meLoad(m) { ME.m = m; ME.layer = Math.min(m.start[1], m.size[1] - 1); meSync(); }
+function meLoad(m) { ME.m = m; m.currents = m.currents || new Map(); m.movers = m.movers || new Set(); ME.undo = []; ME.redo = []; ME.layer = Math.min(m.start[1], m.size[1] - 1); meSync(); }
 function meSync() {
   const m = ME.m;
   $('meName').value = m.name; $('meW').value = m.size[0]; $('meH').value = m.size[1]; $('meD').value = m.size[2];
@@ -8697,11 +9747,17 @@ function meSync() {
   $('meLayer').textContent = `Layer ${ME.layer + 1} of ${m.size[1]}` + (ME.layer === 0 ? ' (floor)' : ME.layer === m.size[1] - 1 ? ' (top)' : '');
   $('meDown').disabled = ME.layer === 0; $('meUp').disabled = ME.layer === m.size[1] - 1;
   for (const b of document.querySelectorAll('.meTool')) { const on = b.dataset.tool === ME.tool; b.classList.toggle('on', on); b.setAttribute('aria-pressed', on); }
+  for (const b of document.querySelectorAll('.mePiece')) { const on = ME.tool === 'piece' && b.dataset.piece === ME.piece; b.classList.toggle('on', on); b.setAttribute('aria-pressed', on); }
+  $('meSnap').textContent = 'Snap: ' + (ME.snap ? 'on' : 'off'); $('meSnap').setAttribute('aria-pressed', String(ME.snap));
+  $('meRot').textContent = 'Turn ↻ ' + ['N', 'W', 'S', 'E'][ME.rot]; $('meCDir').textContent = ME_ARROW[ME.cdir] + ' ' + ME_DIRNAME[ME.cdir];
+  $('meUndo').disabled = !ME.undo.length; $('meRedo').disabled = !ME.redo.length;
+  m.currents = m.currents || new Map(); m.movers = m.movers || new Set();
   const r = DSMaps.check(m), st = $('meStatus');
   st.className = 'meStatus ' + (r.ok ? 'good' : 'bad');
   st.textContent = r.ok ? `Ready to hunt. Shortest route: ${r.optimal} moves. ${m.goals.length > 1 ? `${m.goals.length} prey, in any order. ` : ''}The AI gets ${Core.capFor(r.level)} moves in a race.` : r.why;
-  $('mePlay').disabled = !r.ok || !!chal; $('meSave').disabled = !r.ok; $('meCopy').disabled = !r.ok;
-  meDraw(); meList();
+  $('mePlay').disabled = !r.ok || !!chal; $('meSave').disabled = !r.ok; $('meCopy').disabled = !r.ok; $('meAITry').disabled = !r.ok;
+  if (r.ok && (m.currents.size || m.movers.size)) st.textContent += ` ${m.currents.size ? m.currents.size + ' current cells. ' : ''}${m.movers.size ? m.movers.size + ' moving prey.' : ''}`;
+  meDraw(); meList(); meDraw3D();
 }
 function meResize() {
   const m = ME.m, w = clamp(Math.round(+$('meW').value) || m.size[0], DSMaps.LIM.w[0], DSMaps.LIM.w[1]), h = clamp(Math.round(+$('meH').value) || m.size[1], DSMaps.LIM.h[0], DSMaps.LIM.h[1]), d = clamp(Math.round(+$('meD').value) || m.size[2], DSMaps.LIM.d[0], DSMaps.LIM.d[1]);
@@ -8738,6 +9794,7 @@ function meDraw() {
   const s = m.start, here = s[1] === y;
   g.fillStyle = here ? '#45e0c4' : 'rgba(69,224,196,.3)'; g.beginPath(); g.arc(ox + (s[0] + 0.5) * u, oz + (s[2] + 0.5) * u, u * 0.32, 0, 7); g.fill();
   if (!here) { g.fillStyle = '#45e0c4'; g.font = `600 ${Math.max(9, u * 0.4)}px "Chakra Petch",sans-serif`; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(s[1] > y ? '↑' : '↓', ox + (s[0] + 0.5) * u, oz + (s[2] + 0.5) * u); }
+  meDrawOver(g, u, ox, oz);
 }
 function meCell(ev) {
   const { c, X, Z, u, ox, oz } = meGeom(), r = c.getBoundingClientRect();
@@ -8746,13 +9803,17 @@ function meCell(ev) {
 }
 function meApply(p, first) {
   const m = ME.m, k = p.join(',');
+  if (ME.tool === 'piece') { if (first) mePlace(p); meSync(); return; }
+  if (ME.tool === 'current') { meSetCurrent(p, first); meSync(); return; }
+  if (ME.tool === 'mover') { if (first) meToggleMover(p); meSync(); return; }
+  if (first) mePush();
   if (ME.tool === 'rock' || ME.tool === 'water') {
     if (first) ME.paint = ME.tool === 'rock' ? !m.rock.has(k) : false;
     if (ME.paint) { if (k !== m.start.join(',') && !m.goals.some(g => DSMaps.pocket(g).some(c => c.join(',') === k))) m.rock.add(k); } else m.rock.delete(k);
   } else if (ME.tool === 'start' && first) { m.start = p.slice(); m.rock.delete(k); }
   else if (ME.tool === 'prey' && first) {
     const hit = m.goals.findIndex(g => DSMaps.pocket(g).some(c => c.join(',') === k));
-    if (hit >= 0) m.goals.splice(hit, 1);
+    if (hit >= 0) { m.goals.splice(hit, 1); m.movers = new Set([...(m.movers || [])].filter(i => i !== hit).map(i => i > hit ? i - 1 : i)); }
     else if (m.goals.length >= DSMaps.LIM.goals) { $('meNote').textContent = `A map can have at most ${DSMaps.LIM.goals} prey. Click one to remove it first.`; return; }
     else {
       const g = [Math.min(p[0], m.size[0] - 2), Math.min(p[1], m.size[1] - 2), Math.min(p[2], m.size[2] - 2)];
@@ -8794,7 +9855,9 @@ function replayCustom() { if (LEVELS.custom) enter(newSession('custom', 0, myW))
 function leaveCustom() { if (J.mode === 'journey') startJourney(); else startPractice(practiceIdx); }
 function customCard() {
   $('foundTitle').textContent = (S.level.count > 1 ? `All ${S.level.count} prey found in ${last()} moves` : `Prey found in ${last()} moves`) + ' · ' + S.level.name;
-  $('foundText').textContent = S.memoryHunt
+  $('foundText').textContent = S.memoryHunt && S.memoryHunt.revisit !== undefined
+    ? revisitDone() + ' A revisit gives no food. Rewind to teach your AI, then return to your current hunt.'
+    : S.memoryHunt
     ? 'Rewind to teach your AI, then return to your current hunt.'
     : `Shortest route: ${S.level.optimal} moves. Rewind to teach your AI on your map, hunt it again, or go back to the game.`;
   $('f-replay').hidden = false; $('f-replay').textContent = 'Hunt this map again'; $('f-try').hidden = true; $('foundRemind').hidden = true;
@@ -8808,15 +9871,15 @@ function wireMapEditor() {
   $('meClose').addEventListener('click', () => closeDlg('mapEdDlg'));
   $('meName').addEventListener('input', () => { ME.m.name = $('meName').value.trim() || 'My cavern'; });
   for (const id of ['meW', 'meH', 'meD']) $(id).addEventListener('change', meResize);
-  $('meNew').addEventListener('click', () => { meLoad(DSMaps.blank()); $('meNote').textContent = 'A new empty map.'; });
+  $('meNew').addEventListener('click', () => { meLoad(meBlank(false)); $('meNote').textContent = 'A new map of open water. Put rock back with pieces like Pillar and Boulder, or the Rock tool.'; });
   for (const b of document.querySelectorAll('.meTool')) b.addEventListener('click', () => { ME.tool = b.dataset.tool; meSync(); });
   $('meUp').addEventListener('click', () => { ME.layer++; meSync(); });
   $('meDown').addEventListener('click', () => { ME.layer--; meSync(); });
-  $('meFill').addEventListener('click', () => { const m = ME.m; for (let x = 0; x < m.size[0]; x++) for (let z = 0; z < m.size[2]; z++) meApplyQuiet(m, [x, ME.layer, z], true); meSync(); });
-  $('meClear').addEventListener('click', () => { const m = ME.m; for (let x = 0; x < m.size[0]; x++) for (let z = 0; z < m.size[2]; z++) m.rock.delete(x + ',' + ME.layer + ',' + z); meSync(); });
+  $('meFill').addEventListener('click', () => { const m = ME.m; mePush(); for (let x = 0; x < m.size[0]; x++) for (let z = 0; z < m.size[2]; z++) meApplyQuiet(m, [x, ME.layer, z], true); meSync(); });
+  $('meClear').addEventListener('click', () => { const m = ME.m; mePush(); for (let x = 0; x < m.size[0]; x++) for (let z = 0; z < m.size[2]; z++) m.rock.delete(x + ',' + ME.layer + ',' + z); meSync(); });
   const cv = $('meCanvas');
   cv.addEventListener('pointerdown', ev => { const p = meCell(ev); if (!p) return; cv.setPointerCapture(ev.pointerId); ME.down = p.join(','); meApply(p, true); });
-  cv.addEventListener('pointermove', ev => { if (!ME.down || (ME.tool !== 'rock' && ME.tool !== 'water')) return; const p = meCell(ev); if (!p || p.join(',') === ME.down) return; ME.down = p.join(','); meApply(p, false); });
+  cv.addEventListener('pointermove', ev => { const h = meCell(ev); if ((h ? h.join(',') : '') !== (ME.hover ? ME.hover.join(',') : '')) { ME.hover = h; if (!ME.down) meDraw(); } if (!ME.down || (ME.tool !== 'rock' && ME.tool !== 'water' && ME.tool !== 'current')) return; const p = meCell(ev); if (!p || p.join(',') === ME.down) return; ME.down = p.join(','); meApply(p, false); });
   cv.addEventListener('pointerup', () => { ME.down = null; });
   $('mePlay').addEventListener('click', () => playCustom(ME.m));
   $('meSave').addEventListener('click', () => { $('meNote').textContent = DSMaps.saveMap(ME.m) ? `Saved ${ME.m.name}.` : 'This browser could not save it. Copy the code instead.'; meList(); });
@@ -8827,6 +9890,132 @@ function wireMapEditor() {
   $('meLoad').addEventListener('click', () => { const m = DSMaps.decode($('meCode').value); if (m) { meLoad(m); $('meNote').textContent = `Loaded ${m.name}.`; } else $('meNote').textContent = 'That is not a working map code.'; });
   window.addEventListener('resize', () => { if ($('mapEdDlg').classList.contains('open')) meDraw(); if ($('sandDlg').classList.contains('open')) { sbDrawLoss(); sbDrawMap(); } }, { signal: ctl.signal });
 }
+/* ---------- map editor, block building ----------
+   Caverns are built from ready-made pieces that snap together on a 3-cell grid: tunnels, corners, junctions, ramps,
+   shafts, rooms and halls carve water out of rock; pillars and boulders put rock back. Start from solid rock and lay a
+   route piece by piece, turn each piece with R, and test-swim it at any time. Fine tools paint single cells. */
+const ME_PIECES = [
+  // [id, name, height, carve or fill, cells as [x, y, z] in a 3 x 3 footprint, facing north (+z)]
+  ['straight', 'Tunnel', 1, 'carve', [[1, 0, 0], [1, 0, 1], [1, 0, 2]]],
+  ['wide', 'Wide tunnel', 2, 'carve', [[0, 0, 0], [1, 0, 0], [2, 0, 0], [0, 0, 1], [1, 0, 1], [2, 0, 1], [0, 0, 2], [1, 0, 2], [2, 0, 2], [1, 1, 0], [1, 1, 1], [1, 1, 2]]],
+  ['corner', 'Corner', 1, 'carve', [[1, 0, 0], [1, 0, 1], [2, 0, 1]]],
+  ['tee', 'Junction', 1, 'carve', [[0, 0, 1], [1, 0, 1], [2, 0, 1], [1, 0, 2]]],
+  ['cross', 'Crossroads', 1, 'carve', [[0, 0, 1], [1, 0, 1], [2, 0, 1], [1, 0, 0], [1, 0, 2]]],
+  ['rampup', 'Ramp up', 2, 'carve', [[1, 0, 0], [1, 0, 1], [1, 1, 1], [1, 1, 2]]],
+  ['rampdown', 'Ramp down', 2, 'carve', [[1, 1, 0], [1, 1, 1], [1, 0, 1], [1, 0, 2]]],
+  ['shaft', 'Shaft', 3, 'carve', [[1, 0, 1], [1, 1, 1], [1, 2, 1]]],
+  ['room', 'Room', 1, 'carve', [[0, 0, 0], [1, 0, 0], [2, 0, 0], [0, 0, 1], [1, 0, 1], [2, 0, 1], [0, 0, 2], [1, 0, 2], [2, 0, 2]]],
+  ['hall', 'Hall', 2, 'carve', [0, 1].flatMap(y => [0, 1, 2].flatMap(x => [0, 1, 2].map(z => [x, y, z])))],
+  ['dead', 'Dead end', 1, 'carve', [[1, 0, 0], [1, 0, 1]]],
+  ['pillar', 'Pillar', 3, 'fill', [[1, 0, 1], [1, 1, 1], [1, 2, 1]]],
+  ['boulder', 'Boulder', 1, 'fill', [[1, 0, 1]]],
+];
+const ME_DIRS = [[0, 0, 1], [1, 0, 0], [0, 0, -1], [-1, 0, 0], [0, 1, 0], [0, -1, 0]];      // north, west, south, east, up, down (as Core.WORLD)
+const ME_DIRNAME = ['north', 'west', 'south', 'east', 'up', 'down'];
+const ME_ARROW = ['↓', '→', '↑', '←', '⊙', '⊗'];      // as drawn: north is down the screen, x to the right
+Object.assign(ME, { piece: 'straight', rot: 0, snap: true, hover: null, undo: [], redo: [], cdir: 0 });
+function meSnapshot(m) { return JSON.stringify({ size: m.size, start: m.start, goals: m.goals, rock: [...m.rock], currents: [...(m.currents || new Map())], movers: [...(m.movers || new Set())], name: m.name }); }
+function meRestore(t) { const o = JSON.parse(t); const m = ME.m; m.size = o.size; m.start = o.start; m.goals = o.goals; m.rock = new Set(o.rock); m.currents = new Map(o.currents); m.movers = new Set(o.movers); m.name = o.name; }
+function mePush() { ME.undo.push(meSnapshot(ME.m)); if (ME.undo.length > 80) ME.undo.shift(); ME.redo = []; }
+function meUndo(back) { const from = back ? ME.undo : ME.redo, to = back ? ME.redo : ME.undo; if (!from.length) return; to.push(meSnapshot(ME.m)); meRestore(from.pop()); meSync(); }
+// a piece's cells for a corner cell, turned `rot` quarter turns
+function mePieceCells(id, at, rot) {
+  const q = ME_PIECES.find(p => p[0] === id); if (!q) return [];
+  return q[4].map(([x, y, z]) => { let a = x - 1, b = z - 1; for (let r = 0; r < rot; r++) [a, b] = [-b, a]; return [at[0] + a + 1, at[1] + y, at[2] + b + 1]; });
+}
+const meAnchor = p => ME.snap ? [Math.floor(p[0] / 3) * 3, p[1], Math.floor(p[2] / 3) * 3] : [p[0] - 1, p[1], p[2] - 1];
+function mePlace(p) {
+  const m = ME.m, q = ME_PIECES.find(x => x[0] === ME.piece), cells = mePieceCells(ME.piece, meAnchor(p), ME.rot);
+  const inside = c => c.every((v, i) => v >= 0 && v < m.size[i]);
+  if (!cells.some(inside)) return;
+  mePush();
+  for (const c of cells) {
+    if (!inside(c)) continue; const k = c.join(',');
+    if (q[3] === 'carve') m.rock.delete(k);
+    else if (k !== m.start.join(',') && !m.goals.some(g => DSMaps.pocket(g).some(x => x.join(',') === k))) { m.rock.add(k); m.currents && m.currents.delete(k); }
+  }
+  $('meNote').textContent = `${q[1]} placed${cells.some(c => !inside(c)) ? ' (part of it ran past the edge)' : ''}.`;
+}
+function meSetCurrent(p, first) {
+  const m = ME.m, k = p.join(','); m.currents = m.currents || new Map();
+  if (first) { mePush(); ME.paint = !(m.currents.has(k) && m.currents.get(k) === ME.cdir); }
+  if (m.rock.has(k)) return;
+  if (ME.paint) m.currents.set(k, ME.cdir); else m.currents.delete(k);
+}
+function meToggleMover(p) {
+  const m = ME.m, k = p.join(','), hit = m.goals.findIndex(g => DSMaps.pocket(g).some(c => c.join(',') === k));
+  if (hit < 0) { $('meNote').textContent = 'Click a prey to make it a moving prey, or click it again to make it still.'; return; }
+  mePush(); m.movers = m.movers || new Set();
+  if (m.movers.has(hit)) m.movers.delete(hit); else m.movers.add(hit);
+  $('meNote').textContent = `Prey ${hit + 1} ${m.movers.has(hit) ? 'now moves: it grazes, and darts away when an animal comes close' : 'stays still now'}.`;
+}
+function meBlank(solid) {
+  const m = DSMaps.blank(15, 4, 15);
+  if (solid) { for (let x = 0; x < 15; x++) for (let y = 0; y < 4; y++) for (let z = 0; z < 15; z++) m.rock.add(x + ',' + y + ',' + z); m.start = [7, 1, 1]; m.rock.delete('7,1,1'); m.goals = [[6, 1, 12]]; for (const c of DSMaps.pocket([6, 1, 12])) m.rock.delete(c.join(',')); }
+  m.currents = new Map(); m.movers = new Set(); return m;
+}
+// the overlay on the layer view: currents, moving prey, and where the piece would go
+function meDrawOver(g, u, ox, oz) {
+  const m = ME.m, y = ME.layer;
+  g.font = `600 ${Math.max(9, u * 0.6)}px "Chakra Petch",sans-serif`; g.textAlign = 'center'; g.textBaseline = 'middle';
+  for (const [k, d] of m.currents || []) { const p = k.split(',').map(Number); if (p[1] !== y) continue; g.fillStyle = 'rgba(111,195,255,.28)'; g.fillRect(ox + p[0] * u + 1, oz + p[2] * u + 1, u - 2, u - 2); g.fillStyle = '#9fdcff'; g.fillText(ME_ARROW[d], ox + (p[0] + 0.5) * u, oz + (p[2] + 0.5) * u); }
+  for (const i of m.movers || []) { const q = m.goals[i]; if (!q) continue; g.strokeStyle = '#ffe27a'; g.setLineDash([4, 3]); g.lineWidth = 2; g.strokeRect(ox + q[0] * u - 2, oz + q[2] * u - 2, 2 * u + 4, 2 * u + 4); g.setLineDash([]); }
+  if (ME.hover && ME.tool === 'piece') {
+    const q = ME_PIECES.find(x => x[0] === ME.piece), cells = mePieceCells(ME.piece, meAnchor(ME.hover), ME.rot);
+    for (const c of cells) { if (c[0] < 0 || c[2] < 0 || c[0] >= m.size[0] || c[2] >= m.size[2]) continue; const on = c[1] === y; g.fillStyle = q[3] === 'carve' ? (on ? 'rgba(69,224,196,.45)' : 'rgba(69,224,196,.15)') : (on ? 'rgba(255,157,77,.5)' : 'rgba(255,157,77,.18)'); g.fillRect(ox + c[0] * u + 2, oz + c[2] * u + 2, u - 4, u - 4); if (!on) { g.fillStyle = '#45e0c4'; g.fillText(c[1] > y ? '↑' : '↓', ox + (c[0] + 0.5) * u, oz + (c[2] + 0.5) * u); } }
+    const a = meAnchor(ME.hover); g.strokeStyle = 'rgba(255,255,255,.5)'; g.lineWidth = 1; g.strokeRect(ox + a[0] * u, oz + a[2] * u, 3 * u, 3 * u);
+  }
+}
+// a small turning 3D view of the whole map: water as glassy blocks, start, prey and currents
+let mePrevAng = 0.7, mePrevDrag = null;
+function meDraw3D() {
+  const c = $('me3d'); if (!c || !ME.m) return; const W = c.clientWidth, H = c.clientHeight; if (!W) return;
+  const dpr = Math.min(window.devicePixelRatio || 1, 2); c.width = Math.round(W * dpr); c.height = Math.round(H * dpr);
+  const g = c.getContext('2d'); g.setTransform(dpr, 0, 0, dpr, 0, 0); g.fillStyle = '#06171c'; g.fillRect(0, 0, W, H);
+  const m = ME.m, [X, Y, Z] = m.size, ca = Math.cos(mePrevAng), sa = Math.sin(mePrevAng), s = Math.min(W / (X + Z) * 1.25, H / (Y * 1.6 + (X + Z) * 0.45));
+  const proj = (x, y, z) => { const a = (x - X / 2) * ca - (z - Z / 2) * sa, b = (x - X / 2) * sa + (z - Z / 2) * ca; return [W / 2 + a * s, H / 2 + b * s * 0.45 - (y - Y / 2) * s * 0.9, b]; };
+  const cells = [];
+  for (let x = 0; x < X; x++) for (let y = 0; y < Y; y++) for (let z = 0; z < Z; z++) if (!m.rock.has(x + ',' + y + ',' + z)) cells.push([x, y, z]);
+  cells.sort((p, q) => proj(...p)[2] - proj(...q)[2] || p[1] - q[1]);
+  for (const p of cells) { const [px, py] = proj(p[0] + 0.5, p[1] + 0.5, p[2] + 0.5), k = p.join(','); const cur = m.currents && m.currents.has(k);
+    g.fillStyle = cur ? 'rgba(111,195,255,.55)' : `rgba(${40 + p[1] * 12},${150 + p[1] * 10},${160 + p[1] * 8},.16)`; g.fillRect(px - s * 0.45, py - s * 0.45, s * 0.9, s * 0.9); }
+  const dot = (p, col, r) => { const [px, py] = proj(p[0], p[1], p[2]); g.fillStyle = col; g.beginPath(); g.arc(px, py, r, 0, 7); g.fill(); };
+  dot([m.start[0] + 0.5, m.start[1] + 0.5, m.start[2] + 0.5], '#45e0c4', Math.max(3, s * 0.4));
+  m.goals.forEach((q, i) => dot([q[0] + 1, q[1] + 1, q[2] + 1], (m.movers && m.movers.has(i)) ? '#ff9d4d' : '#ffe27a', Math.max(4, s * 0.6)));
+  g.fillStyle = '#86acab'; g.font = '10.5px "IBM Plex Sans",sans-serif'; g.textAlign = 'left'; g.fillText('Drag to turn · green start · yellow prey (orange moves) · blue currents', 6, H - 6);
+}
+// the AI tries the map on its own, as in a race
+function meAITry() {
+  const r = DSMaps.check(ME.m); if (!r.ok) return;
+  const L = r.level, cap = Core.capFor(L), run = Arena.runAI(L, exportWeights(), actS(), cap);
+  $('meNote').textContent = run.found ? `Your AI found ${L.count > 1 ? 'all the prey' : 'the prey'} in ${run.moves} moves (shortest route ${L.optimal}). Currents and moving prey are left out of this quick try: hunt the map to meet them.` : `Your AI did not find the prey within ${cap} moves. Teach it on this map, or make the route easier to read.`;
+}
+function wireMapBlocks() {
+  const pal = $('mePieces');
+  for (const q of ME_PIECES) { const b = document.createElement('button'); b.type = 'button'; b.className = 'mePiece'; b.dataset.piece = q[0]; b.textContent = q[1]; b.title = (q[3] === 'carve' ? 'Carves water: ' : 'Puts rock back: ') + q[1].toLowerCase() + ` (${q[2]} layer${q[2] > 1 ? 's' : ''} high). R turns it.`;
+    b.addEventListener('click', () => { ME.tool = 'piece'; ME.piece = q[0]; meSync(); }); pal.appendChild(b); }
+  $('meRot').addEventListener('click', () => { ME.rot = (ME.rot + 1) % 4; ME.cdir = [1, 2, 3, 0, 4, 5][ME.cdir] ?? 0; meSync(); });
+  $('meCDir').addEventListener('click', () => { ME.cdir = (ME.cdir + 1) % 6; meSync(); });
+  $('meSnap').addEventListener('click', () => { ME.snap = !ME.snap; meSync(); });
+  $('meUndo').addEventListener('click', () => meUndo(true)); $('meRedo').addEventListener('click', () => meUndo(false));
+  $('meNewSolid').addEventListener('click', () => { meLoad(meBlank(true)); $('meNote').textContent = 'Solid rock with a start and a prey. Lay tunnel pieces from the start to the prey.'; });
+  $('meAITry').addEventListener('click', meAITry);
+  const c3 = $('me3d');
+  c3.addEventListener('pointerdown', ev => { mePrevDrag = ev.clientX; c3.setPointerCapture(ev.pointerId); });
+  c3.addEventListener('pointermove', ev => { if (mePrevDrag === null) return; mePrevAng += (ev.clientX - mePrevDrag) * 0.01; mePrevDrag = ev.clientX; meDraw3D(); });
+  c3.addEventListener('pointerup', () => { mePrevDrag = null; });
+  $('meCanvas').addEventListener('pointerleave', () => { ME.hover = null; meDraw(); });
+  document.addEventListener('keydown', ev => {
+    if (!$('mapEdDlg').classList.contains('open') || /^(input|textarea|select)$/i.test(ev.target.tagName)) return;
+    const k = ev.key.toLowerCase();
+    if ((ev.ctrlKey || ev.metaKey) && k === 'z') { ev.preventDefault(); meUndo(!ev.shiftKey); }
+    else if ((ev.ctrlKey || ev.metaKey) && k === 'y') { ev.preventDefault(); meUndo(false); }
+    else if (!ev.ctrlKey && !ev.metaKey && k === 'r') { ev.preventDefault(); $('meRot').click(); }
+    else if (!ev.ctrlKey && !ev.metaKey && (k === 'pageup' || k === 'e') && ME.layer < ME.m.size[1] - 1) { ev.preventDefault(); ME.layer++; meSync(); }
+    else if (!ev.ctrlKey && !ev.metaKey && (k === 'pagedown' || k === 'q') && ME.layer > 0) { ev.preventDefault(); ME.layer--; meSync(); }
+  }, { signal: ctl.signal });
+}
+
 function meApplyQuiet(m, p, solid) { const k = p.join(','); if (solid && k !== m.start.join(',') && !m.goals.some(g => DSMaps.pocket(g).some(c => c.join(',') === k))) m.rock.add(k); }
 
 /* ---------- sandbox (Menu → Sandbox). A free lab that never touches the player's AI. Not part of the tour. ----------
@@ -9890,10 +11079,16 @@ function boot() {
     if (chal) return;
     if (S.kind === 'journey') { nextHunt(); return; }
     if (S.memoryHunt) { returnFromMemory(); return; }
+    if (S.server) { netStart(S.hist[last()].pose); return; }
     if (S.kind === 'custom') { leaveCustom(); return; }
     if (S.idx < LEVELS.practice.length - 1) startPractice(S.idx + 1); else { refreshExport(); $('exportName').value = botName; openDlg('exportDlg'); }
   });
-  $('f-replay').addEventListener('click', () => { if (S.kind === 'journey') openEvo(); else if (S.kind === 'custom') replayCustom(); else startPractice(S.idx); });
+  $('f-replay').addEventListener('click', () => { if (S.kind === 'journey') openEvo(); else if (S.server) netLeave(false); else if (S.kind === 'custom') replayCustom(); else startPractice(S.idx); });
+  $('fightBtn').addEventListener('click', () => fightPredator(false));
+  wireFish(); wireNet(); wireMapBlocks(); wireRecords(); wireEndgame();
+  $('setNetSize').addEventListener('click', () => setNetSize(NET_SIZES[(NET_SIZES.indexOf(netSize()) + 1) % NET_SIZES.length])); showNetSize();
+  const showRev = () => { $('setRevisits').textContent = J.showRevisits ? 'On' : 'Off'; $('setRevisits').setAttribute('aria-pressed', String(!!J.showRevisits)); };
+  $('setRevisits').addEventListener('click', () => { J.showRevisits = !J.showRevisits; save(); showRev(); }); showRev();
 
   $('startBtn').addEventListener('click', () => {
     if (gateWanted()) return;
@@ -10010,6 +11205,7 @@ function boot() {
     if (inMenu && k !== 'b' && k !== 'l') closeDlg('menuDlg');
     const found = $('foundCard').style.display === 'block';
     if (k === 't' && e.shiftKey) { e.preventDefault(); doTD(); return; }      // Shift + T: one TD lesson
+    if (e.key.toLowerCase() === 'f' && e.shiftKey) { e.preventDefault(); if (!$('fightBtn').hidden) fightPredator(false); return; }      // Shift + F: fight back
     if (KEYS[k] && e.shiftKey) { e.preventDefault(); if (steerOpen()) doTeachDir(KEYS[k]); return; }      // Shift + a move key teaches that direction
     if (KEYS[k]) { e.preventDefault(); doMove(KEYS[k]); return; }
     const act = {
