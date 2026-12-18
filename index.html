@@ -71,6 +71,14 @@ h1,h2,h3{font-family:var(--display);margin:0;text-wrap:balance}
 #egBox{position:absolute;right:12px;top:96px;width:250px;background:rgba(6,23,28,.9);border:1px solid var(--line);border-radius:8px;padding:8px;font-size:12px;z-index:3}
 #egBox .nbHead{display:flex;justify-content:space-between;align-items:center;gap:6px;margin-bottom:4px}#egBox button{padding:3px 8px;font-size:11.5px;min-width:0}#egKids{font-size:11px;margin-top:3px}
 .mobile #egBox{top:auto;bottom:calc(100% + 4px);right:8px;width:200px;font-size:11px}
+#egBox .egSl{display:grid;grid-template-columns:78px 1fr 34px;gap:6px;align-items:center;font-size:11.5px}#egSocial{font-size:11px;margin-top:3px;color:#c79bff}
+#egTreeBody table,#xlCmpTable table{width:100%;border-collapse:collapse;font-size:12.5px}#egTreeBody td,#xlCmpTable td{padding:3px 6px;border-bottom:1px solid var(--line)}
+.egTree,.egTree ul{list-style:none;margin:0;padding-left:16px;font-size:12.5px}.egTree li{padding:1px 0}.egTree li.dead,.egTree li.dead>details>summary{color:var(--muted)}
+#egTreeBody{max-height:52vh;overflow:auto}#egTreeCv,#xlChart,#xlCmpChart{width:100%;height:170px;display:block;background:#041114;border:1px solid var(--line);border-radius:8px;margin:8px 0}
+#egTreeTabs,#xlTabs{display:flex;gap:4px;margin:4px 0 8px}#egTreeTabs button[aria-pressed=true],#xlTabs button[aria-pressed=true]{border-color:var(--sonar);background:rgba(69,224,196,.16)}
+.xlGrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:8px 14px;font-size:13px}.xlGrid label{display:flex;justify-content:space-between;gap:8px;align-items:center}.xlGrid input[type=number]{width:80px}
+.xlRunGrid{display:grid;grid-template-columns:minmax(220px,330px) 1fr;gap:12px}#xlView{width:100%;aspect-ratio:1;display:block;border:1px solid var(--line);border-radius:8px}#xlNow{font-size:12.5px}
+.mobile .xlRunGrid{grid-template-columns:1fr}
 #recList table{width:100%;border-collapse:collapse;font-size:13px}#recList td,#recList th{padding:3px 6px;text-align:left;border-bottom:1px solid var(--line)}#recList button{padding:2px 8px;font-size:12px;min-width:0}
 .mobile #netBox{top:auto;bottom:calc(100% + 4px);right:8px;width:190px;font-size:11px}
 #netList .mi,#fishTable table{font-size:13px}
@@ -344,8 +352,12 @@ body.sl #weightsBox{display:flex!important}
   <div id="mapBox" hidden><canvas id="map3d" aria-label="A 3D map of the parts of the cavern the animal has been through. Drag to turn it."></canvas><div class="cap">Drag to turn · <span class="keysOnly">double click to reset · </span>N points north · red dots mark past meals</div>
     <div class="row touchTools"><button type="button" id="mapReset">North up</button><button type="button" id="mapClose">Close map</button></div>
   </div>
-  <div id="egBox" hidden><div class="nbHead"><b>The Great Cavern</b><button id="egLeave" type="button">Leave</button></div><div id="egInfo"></div><div id="egKids" class="note"></div>
-    <div class="nbHead" style="margin-top:4px"><label style="font-size:11.5px">Levels train <select id="egFocus"></select></label><button id="egRepro" type="button" title="Costs 40 food">Have offspring</button></div></div>
+  <div id="egBox" hidden><div class="nbHead"><b>The Great Cavern</b><span><button id="egTreeBtn" type="button">Family tree</button> <button id="egLeave" type="button">Leave</button></span></div><div id="egInfo"></div><div id="egSocial" class="note"></div><div id="egKids" class="note"></div>
+    <div class="nbHead" style="margin-top:4px"><label style="font-size:11.5px">Time <select id="egSpeed"><option value="0">Paused</option><option value="1">1×</option><option value="2">2×</option><option value="5">5×</option><option value="10">10×</option><option value="20">20×</option></select></label><button id="egRepro" type="button" title="Costs 40 food">Have offspring</button></div>
+    <div class="nbHead"><label style="font-size:11.5px">Levels train <select id="egFocus"></select></label></div>
+    <div class="egSl"><label for="egCoop">Cooperation</label><input type="range" id="egCoop" min="0" max="100" step="5" aria-label="Cooperation of your next offspring"><b id="egCoopVal">30%</b></div>
+    <div class="egSl"><label for="egShare">Sharing</label><input type="range" id="egShare" min="0" max="100" step="5" aria-label="Sharing of your next offspring"><b id="egShareVal">30%</b></div>
+    <div class="note" style="font-size:10.5px">Cooperation and sharing are genes of your next offspring. They mutate a good deal from one generation to the next.</div></div>
   <div id="netBox" hidden><div class="nbHead"><b id="netBoxTitle">Server cavern</b><button id="netLeave" type="button">Leave</button></div><div id="netBoxList"></div><div id="netBoxNote"></div></div>
   <div id="menu"><button class="touchOnly" id="openTeaching" type="button">Teach</button><button id="menuBtn" type="button" data-k="Esc">Menu</button></div>
   <div id="decision">
@@ -725,7 +737,8 @@ textarea{width:100%;font-family:ui-monospace,Menlo,Consolas,monospace;font-size:
       <button id="m-servers" type="button"><b>Server caverns</b><small>Hunt the same cavern as other players, or host your own map</small></button>
       <button id="m-fish" type="button"><b>Fish history</b><small>Every saved version of your AI hunts the same caverns</small></button>
       <button id="m-records" type="button"><b>Cavern records</b><small>Moves each cavern took, and revisits to see your progress</small></button>
-      <button id="m-endgame" type="button"><b>The Great Cavern</b><small>One huge cavern with everything: level up, learning predators, offspring</small></button>
+      <button id="m-endgame" type="button"><b>The Great Cavern</b><small>One huge cavern with everything: level up, offspring that breed and evolve, predators that learn</small></button>
+      <button id="m-xlab" type="button"><b>Experiment lab</b><small>Set up your own population experiments and compare the results</small></button>
       <button id="m-sandbox" type="button"><b>Sandbox</b><small>Try any network size and learning rate, and watch the effect</small></button>
       <div class="cell" id="caveWrap" data-k="L"><b>Cavern</b><select id="caveSel" aria-label="Choose a cavern"></select></div>
       <button id="m-logout" type="button" hidden><b>Log out</b><small>Logged in</small></button>
@@ -1350,6 +1363,47 @@ body.onland #hud{background:rgba(3,15,19,.62);border-radius:8px;padding:6px 9px;
   </div>
 </div>
 
+<div class="dlg" id="egTreeDlg" role="dialog" aria-labelledby="egTreeTitle">
+  <div class="card widecard">
+    <h2 id="egTreeTitle">Family tree</h2>
+    <div id="egTreeTabs" role="group" aria-label="Show"><button type="button" data-tab="tree" aria-pressed="true">Offspring</button><button type="button" data-tab="preds" aria-pressed="false">Predators</button><button type="button" data-tab="stats" aria-pressed="false">Statistics</button></div>
+    <canvas id="egTreeCv" hidden aria-label="Offspring, predators and plankton over time"></canvas>
+    <div id="egTreeBody"></div>
+    <div class="field" style="margin-bottom:0"><button id="egTreeClose" type="button" data-k="Esc">Close</button></div>
+  </div>
+</div>
+<div class="dlg" id="xlDlg" role="dialog" aria-labelledby="xlTitle">
+  <div class="card widecard">
+    <h2 id="xlTitle">Experiment lab</h2>
+    <p class="note" style="margin:0 0 6px">The Great Cavern's world without your animal in it. Choose the settings, run it, and compare runs. The founders all start from your AI as it is now, each with a slight mutation, with your explore and curiosity settings and the cooperation and sharing set in the Great Cavern.</p>
+    <div id="xlTabs" role="group" aria-label="Show"><button type="button" data-tab="setup" aria-pressed="true">Set up</button><button type="button" data-tab="run" aria-pressed="false">Run</button><button type="button" data-tab="compare" aria-pressed="false">Compare</button></div>
+    <div id="xlSetup">
+      <div class="xlGrid">
+        <label>Starting offspring <input type="number" id="xlPop" min="1" max="60" step="1"></label>
+        <label>Predators <input type="number" id="xlPreds" min="0" max="20" step="1"></label>
+        <label>Food growth (plankton a turn) <input type="number" id="xlRegen" min="0" max="2" step="0.05"></label>
+        <label>Mutation rate <input type="number" id="xlMut" min="0" max="0.3" step="0.01"></label>
+        <label>Reproduction cost (food) <input type="number" id="xlRep" min="10" max="80" step="1"></label>
+        <label>Water temperature (°C) <input type="number" id="xlTemp" min="0" max="30" step="1"></label>
+        <label>Neurons per layer <select id="xlHidden"><option value="4">4</option><option value="6">6</option><option value="10">10</option><option value="16">16</option></select></label>
+        <label>Communication <select id="xlComm"><option value="none">None</option><option value="alarm">Alarm calls</option><option value="food">Food calls</option><option value="both">Alarm and food calls</option></select></label>
+        <label>Inheritance <select id="xlInherit"><option value="copy">One parent (copy and mutate)</option><option value="pair">Two parents (mix and mutate)</option><option value="culture">Cultural (copy the most successful nearby)</option></select></label>
+        <label>Simulation speed <select id="xlSpeed"><option value="1">1×</option><option value="2">2×</option><option value="5">5×</option><option value="10">10×</option><option value="20">20×</option><option value="max">As fast as possible</option></select></label>
+        <label>Length (turns) <input type="number" id="xlLen" min="200" max="20000" step="100"></label>
+        <div><span style="font-size:13px">Senses the offspring have</span><br><label style="display:inline"><input type="checkbox" id="xlSense0"> Vibration</label> <label style="display:inline"><input type="checkbox" id="xlSense1"> Glow</label> <label style="display:inline"><input type="checkbox" id="xlSense2"> Scent</label> <label style="display:inline"><input type="checkbox" id="xlSense3"> Salinity</label></div>
+      </div>
+      <p class="note" style="margin:8px 0 0">Temperature away from 12 °C makes every animal burn more food; warm water also makes predators quicker. A bigger brain (more neurons) burns more food too. Alarm calls make offspring near a predator warn the others; food calls bring them to a meal. With two parents, each newborn mixes the AIs of two animals; with cultural inheritance it copies the AI of the most successful animal nearby.</p>
+      <div class="field"><button class="primary" id="xlGo" type="button">Start experiment</button><button id="xlReset" type="button">Default settings</button></div>
+    </div>
+    <div id="xlRun" hidden>
+      <div class="xlRunGrid"><canvas id="xlView" aria-label="The cavern from above: offspring as circles, predators as red triangles, plankton as green dots, prey as yellow squares"></canvas>
+        <div><canvas id="xlChart" aria-label="Offspring, predators and plankton over time"></canvas><div id="xlNow" role="status"></div></div></div>
+      <div class="field"><button id="xlPause" type="button">Pause</button><button id="xlStop" type="button">Stop and save</button><button id="xlTree" type="button">Family tree and statistics</button></div>
+    </div>
+    <div id="xlCompare" hidden><div id="xlRuns"></div><canvas id="xlCmpChart" aria-label="Offspring population of each run you picked"></canvas><div id="xlCmpTable"></div></div>
+    <div class="field" style="margin-bottom:0"><button id="xlClose" type="button" data-k="Esc">Close</button></div>
+  </div>
+</div>
 <div class="dlg" id="recDlg" role="dialog" aria-labelledby="recTitle">
   <div class="card widecard">
     <h2 id="recTitle">Cavern records</h2>
@@ -2587,6 +2641,7 @@ const Evo = (() => {
   const MODULES = [
     { id: 'heal', name: 'Healing', load: 1, what: 'Repairs bites, a little every move. Costs a little food.' },
     { id: 'curio', name: 'Curiosity', load: 0.5, what: 'Pulls the AI toward places it has not been, when it drives itself.' },
+    { id: 'social', name: 'Social recognition', load: 1, what: 'Recognises other animals, and exactly who each one is. Opens in the Great Cavern.' },
     { id: 'clock', name: 'Time sense', load: 1, what: 'Keeps time since the last meal and predicts when the next one comes.' },
     { id: 'hear', name: 'Hearing net', load: 1, what: 'Filters plant rustle out of the vibration sense and hears predators before they are seen.' },
     { id: 'sn3', name: 'Far net', load: 0.5, what: 'Guesses the moves left from the faint trace alone, when the food is too far away for the other senses (about 35 to 130 moves).' },
@@ -3344,7 +3399,24 @@ const Evo = (() => {
      turns before, real ones first and then the imagined ones along that route. The predictor is also handed the
      imagined spot, for a sense that is not among the four inputs (the faint trace). */
   function simulate(L, pose, predict, s, range, depth) {
-    const out = [];
+    const got = pose.got || 0, seeFood = L.beacons.some((b, i) => !(got >> i & 1) && b.cells.some(c => sees(L, pose.p, c, range)));
+    // On land the animal can see far. When it can see the food, it imagines the actual way there, and each route is
+    // judged by the moves it takes plus the moves still left (both now real). Otherwise its networks judge.
+    if (seeFood) {
+      const out = [];
+      for (const m0 of C.MOVES) {
+        if (C.blocked(L, pose, m0)) continue;
+        let p = Object.assign({ got }, C.applyMove(pose, m0)); const path = [p.p.slice()];
+        let d = L.steps(p.p, got); if (d === undefined) continue;
+        for (let i = 1; i < (depth || 8) && d > 0; i++) {
+          let best = null, bd = d; for (const m of C.MOVES) { if (C.blocked(L, p, m)) continue; const q = C.applyMove(p, m), dq = L.steps(q.p, got); if (dq !== undefined && dq < bd && sees(L, pose.p, q.p, range)) { bd = dq; best = q; } }
+          if (!best) break; p = Object.assign({ got }, best); d = bd; path.push(p.p.slice());
+        }
+        out.push({ move: m0, path, end: d, seen: true, score: d <= 0 ? path.length - 100 : path.length + d });
+      }
+      return out.sort((a, b) => a.score - b.score);
+    }
+    const out = [], here = typeof predict.branch === 'function' ? predict.branch() : predict, d0 = here(L.clean(pose.p, got).concat([0]), pose.p);
     for (const m0 of C.MOVES) {
       if (C.blocked(L, pose, m0)) continue;
       const say = typeof predict.branch === 'function' ? predict.branch() : predict;
@@ -3354,7 +3426,11 @@ const Evo = (() => {
         const q = C.applyMove(p, m); if (!sees(L, pose.p, q.p, range)) break;
         p = q; d = say(L.clean(p.p, pose.got || 0).concat([0]), p.p); t = C.track(t, p, d); path.push(p.p.slice());
       }
-      out.push({ move: m0, path, end: d, score: path.length + d });
+      // The distance net squeezes long distances (it says about 18 when the truth is 25), so "moves taken + moves left"
+      // favoured routes cut short by what the animal can see. Instead each route is judged by how much closer the net
+      // says it gets for each move it takes; a route that reaches the food wins outright, the shorter the better.
+      const done = d <= 0.5, gain = (d0 - d) / Math.max(3, path.length);
+      out.push({ move: m0, path, end: d, gain, score: done ? path.length - 100 : -gain });
     }
     out.sort((a, b) => a.score - b.score);
     return out;
@@ -4554,7 +4630,7 @@ const J = (() => {
     meant: 0, tried: 0, tips: {}, tipsOff: false, practiced: 0, spots: [], meals: [], hist: [], best: {},
     cavernStarts: {}, cavernCompareShown: {}, sn: null, snLines: true, tdAuto: false,
     fishLog: [], fishAuto: true, fishPending: false, drivenOff: {}, fights: 0, fightWins: 0,
-    back: false, records: {}, showRevisits: false, netSize: 16, netSpare: null, endgame: null,
+    back: false, records: {}, showRevisits: false, egCoop: 0.3, egShare: 0.3, social: null, experiments: [], xlCfg: null, netSize: 16, netSpare: null, endgame: null,
   };
   const v = store.evo && typeof store.evo === 'object' ? store.evo : {};
   if (window.__evoLegacy && !store.evo) Object.assign(d, { mode: 'practice', body: 'bilateral', tipsOff: true });      // the older automatic checks play the training caverns with a bilateral body
@@ -4571,6 +4647,10 @@ const J = (() => {
   d.showRevisits = !!d.showRevisits; if (![6, 10, 16].includes(d.netSize)) d.netSize = 16;
   if (!Array.isArray(d.netSpare) || d.netSpare.length !== 337) d.netSpare = null;
   if (!d.endgame || typeof d.endgame !== 'object' || Array.isArray(d.endgame)) d.endgame = null;
+  d.egCoop = Number.isFinite(d.egCoop) ? clamp(d.egCoop, 0, 1) : 0.3; d.egShare = Number.isFinite(d.egShare) ? clamp(d.egShare, 0, 1) : 0.3;
+  if (!d.social || typeof d.social !== 'object' || !d.social.p || typeof d.social.p !== 'object') d.social = null;
+  d.experiments = Array.isArray(d.experiments) ? d.experiments.filter(r => r && r.cfg && r.sum && Array.isArray(r.hist)).slice(-12) : [];
+  if (!d.xlCfg || typeof d.xlCfg !== 'object') d.xlCfg = null;
   d.rb = Array.isArray(v.rb) ? v.rb.filter(l => l && typeof l.i === 'string' && l.i.length === Evo.SIDE * Evo.SIDE && Number.isInteger(l.c) && l.c >= 0 && l.c < Evo.ITEMS.length).slice(-60) : [];
   d.F = clamp(d.F | 0, 1, Evo.layout().total); d.food = clamp(+d.food || 0, 0, Evo.FOOD_MAX); d.health = clamp(+d.health || 0, 0, 100);
   d.emptyMinutes = d.food === 0 && Number.isFinite(d.emptyMinutes) ? clamp(d.emptyMinutes, 0, STARVATION_MINUTES) : 0;
@@ -4676,6 +4756,7 @@ function avail() {
   if (has('test1')) a.add('map');
   if (S && S.auto && driveCuriosity() > 0) a.add('curio');
   if (has('long')) a.add('clock');
+  if (egOpen()) a.add('social');
   if (J.health < 100) a.add('heal');
   a.levels = { mapping: lvl('mapping') };
   return a;
@@ -4949,7 +5030,11 @@ function evOnPush(s, e) {
   }
   if (plan.on.has('sim')) {
     const sim = Evo.simulate(L, pose, simPredict(s, s.hist.indexOf(e)), evSteerOn() && steerOpen() ? myS : Core.INIT_S, Evo.fx.sightRange(lvl('sight'), 'land'), 8);
-    e.sim = sim; if (sim.length) { score[sim[0].move] += 3; why.push('it imagined each move, and this one looked best'); }
+    // Imagination has no memory of where the animal has just been, so on its own it can send it back and forth
+    // between two spots. A route whose first step goes somewhere visited lately counts for less.
+    const recent = new Map(); for (const h of s.hist.slice(-16)) { const key = h.pose.p.join(','); recent.set(key, (recent.get(key) || 0) + 1); }
+    let pickR = null, ps = 1e9; for (const r of sim) { const v = recent.get(r.path[0].join(',')) || 0, sc = r.score + (r.score < -50 ? 0 : 0.12 * v); if (sc < ps) { ps = sc; pickR = r; } }
+    e.sim = sim; if (pickR) { score[pickR.move] += pickR.seen ? 4 : 1.5; why.push(pickR.seen ? 'it can see the food, imagined the way there, and this move starts it' : 'it imagined each move, and this one looked best'); }
   }
   let best = e.pick || open[0], bs = -1e9; for (const m of open) if (score[m] > bs) { bs = score[m]; best = m; }
   e.act = best; if (best !== e.pick && why.length) e.actWhy = why.join('; ');
@@ -5993,7 +6078,7 @@ const MENU_GATE = {
   'm-log': teachingOpen, 'caveWrap': networkOpen, 'm-skins': () => reachedCount() >= 6 || beaten > 0,
   'm-offline': () => reachedCount() >= 6, 'm-host': () => reachedCount() >= 6,
   'm-fish': () => (J.fishLog || []).length > 0, 'm-servers': () => reachedCount() >= 2,
-  'm-records': () => reachedCount() >= 1 || Object.keys(J.records || {}).length > 0, 'm-endgame': () => egOpen(),
+  'm-records': () => reachedCount() >= 1 || Object.keys(J.records || {}).length > 0, 'm-endgame': () => egOpen(), 'm-xlab': () => egOpen(),
 };
 function gateMenu() {
   const all = allFeatures();
@@ -8798,15 +8883,9 @@ function wireRecords() {
 }
 
 /* ---------- the endgame: the Great Cavern ----------
-   One very large cavern with everything in it: strong currents, prey that graze and dart, and predators that learn.
-   Every prey caught gives food and experience; each level of experience trains the skill you choose. With enough food
-   your animal can have offspring. They hunt on their own with a copy of your AI as it is at their birth, and with your
-   explore and curiosity settings. The predators keep a memory of where they have caught or smelled animals, and they
-   patrol there more and more: hunt in one place too long and they come to it. (Living together, and what offspring
-   learn from each other, comes later.) Time moves one tick for each of your moves. */
-const EG_SIZE = [30, 6, 30], EG_PREY = 3, EG_PREDS = 4, EG_KIDS = 6;
-let EG = null;      // the running endgame: { spec, preds, kids }, saved in J.endgame
-const egOpen = () => prog.teacher || J.F >= Evo.layout().total || !!J.eaten[23];
+   One very large cavern with everything in it: strong currents, prey that graze and dart, plankton, and two living
+   populations, your offspring and the predators, that breed, mutate, learn and die. */
+const EG_SIZE = [30, 6, 30], EG_PREY = 3;
 let egSpecCache = null;
 function egSpec() {
   if (egSpecCache) return egSpecCache;
@@ -8828,22 +8907,346 @@ function egSpec() {
 }
 const egLevelOf = xp => 1 + Math.floor(Math.sqrt(xp / 15));
 const egXpFor = lv => 15 * (lv - 1) * (lv - 1);
-function egState() {
+/* ---------- the population engine: offspring and predators that live, breed, mutate and die ----------
+   Used by the Great Cavern (with your animal in it) and by the experiment lab (without). No drawing here.
+   Offspring hunt with their own copy of an AI (the distance net and the steering net), and carry genes: explore,
+   curiosity, cooperation, sharing, and their looks (colour, size, pattern). Every birth copies the parent with a slight
+   mutation. Food is limited: the plankton that grows in the water and the three prey. That makes a soft cap of about 30.
+   Predators live off animals: each catch feeds them, they breed with a slight mutation of their own genes (speed,
+   sight, how fast they learn), and they starve when there is nothing to catch. Each one keeps a memory of places: it
+   adds the places where it sees animals, sees their trails, and catches them, and it patrols toward what it remembers.
+   An offspring can fight back only a little on its own; nearby offspring with the cooperation gene join in, and a big
+   enough group can drive a predator off for good. */
+const EG_NAMES = ['Tom', 'Ada', 'Mo', 'Lin', 'Rafe', 'Ivy', 'Bo', 'Kit', 'Nell', 'Oz', 'Pip', 'Quin', 'Rue', 'Sol', 'Tess', 'Uma', 'Vic', 'Wren', 'Xan', 'Yuri', 'Zed', 'Ash', 'Bea', 'Cal', 'Dot', 'Eli', 'Fay', 'Gus', 'Hal', 'Ida', 'Jo', 'Kai', 'Lux', 'Max', 'Nia', 'Ora', 'Pax', 'Roo', 'Sky', 'Tia'];
+const EG_PRED_NAMES = ['Gnash', 'Rook', 'Vex', 'Maw', 'Fang', 'Grim', 'Slate', 'Thorn', 'Murk', 'Rift', 'Scar', 'Hook', 'Brine', 'Jaw', 'Shade', 'Spike'];
+const EG_ROMAN = ['', ' II', ' III', ' IV', ' V', ' VI', ' VII', ' VIII', ' IX', ' X'];
+function egName(n, list) { const r = Math.floor(n / list.length); return list[n % list.length] + (r < EG_ROMAN.length ? EG_ROMAN[r] : ' ' + (r + 1)); }
+const EG_DIRS = [[1, 0, 0], [-1, 0, 0], [0, 1, 0], [0, -1, 0], [0, 0, 1], [0, 0, -1]];
+const egK = p => p[0] + ',' + p[1] + ',' + p[2];
+const egMan = (a, b) => Math.abs(a[0] - b[0]) + Math.abs(a[1] - b[1]) + Math.abs(a[2] - b[2]);
+function egGauss(R) { let u = 0; while (!u) u = R(); return Math.sqrt(-2 * Math.log(u)) * Math.cos(2 * Math.PI * R()); }
+const egSeed = () => ((Math.random() * 2147483646) | 0) + 1;
+const egR3 = v => Math.round(v * 1000) / 1000;
+const egRoundG = g => Object.fromEntries(Object.entries(g).map(([k, v]) => [k, egR3(v)]));
+const EG_CFG = { regen: 0.3, foodMax: 90, foodGive: 25, preyGive: 35, mut: 0.05, repCost: 35, temp: 12, senses: [1, 1, 1, 1], hidden: 16, comm: 'none', inherit: 'copy', popCap: 70, predCap: 14, kidBurn: 0.4, predBurn: 0.18, immigrate: true };
+const EG_PRED_G = () => ({ speed: 0.66, sight: 5, learn: 0.5, hue: 0, size: 1, pattern: 0.5 });
+const egStats0 = () => ({ born: 0, died: 0, causes: {}, predBorn: 0, predDied: 0, predCauses: {}, shared: 0, defended: 0, groupKills: 0, attacks: 0, meals: 0, lifeSum: 0, lifeN: 0, gapSum: 0, gapN: 0, peakKids: 0, peakPreds: 0, maxGen: 0, predLifeSum: 0, predLifeN: 0, extinct: null, mealsDead: 0 });
+function egMutW(w, R, rate, hidden) { return w.map((v, i) => { if (netMasked(i, hidden)) return 0; const [a, b] = Core.LIMITS(i); return clamp(v + egGauss(R) * rate * (Math.abs(v) * 0.5 + 0.05), a, b); }); }
+function egMutS(s, R, rate) { return s.map(v => clamp(v + egGauss(R) * rate * (Math.abs(v) * 0.5 + 0.05), -8, 8)); }
+// cooperation and sharing mutate a good deal more than the rest
+function egMutG(g, R, rate) { const k = rate / 0.05; return { explore: clamp(g.explore + egGauss(R) * 0.03 * k, 0, 0.6), curio: clamp(g.curio + egGauss(R) * 0.06 * k, 0, 1), coop: clamp(g.coop + egGauss(R) * 0.12 * k, 0, 1), share: clamp(g.share + egGauss(R) * 0.12 * k, 0, 1), hue: (g.hue + egGauss(R) * 25 * k + 720) % 360, size: clamp(g.size + egGauss(R) * 0.06 * k, 0.6, 1.4), pattern: clamp(g.pattern + egGauss(R) * 0.08 * k, 0, 1) }; }
+function egMutP(g, R, rate) { const k = rate / 0.05; return { speed: clamp(g.speed + egGauss(R) * 0.05 * k, 0.25, 0.98), sight: clamp(g.sight + egGauss(R) * 0.5 * k, 2, 9), learn: clamp(g.learn + egGauss(R) * 0.1 * k, 0, 1), hue: (g.hue + egGauss(R) * 10 * k + 720) % 360, size: clamp(g.size + egGauss(R) * 0.06 * k, 0.6, 1.5), pattern: clamp(g.pattern + egGauss(R) * 0.08 * k, 0, 1) }; }
+// an offspring's AI and genes, rebuilt from its founder and the mutation seed of every birth since
+function egRebuild(F, seeds, rate) { let w = F.w, s = F.s, g = F.g; for (const sd of seeds) { const R = Arena.rng(sd); w = egMutW(w, R, rate, F.hidden); s = egMutS(s, R, rate); g = egMutG(g, R, rate); } return { w, s, g }; }
+
+function egWorld(mode, cfg, getL, hooks) {
+  const L = getL();
+  const W = { mode, cfg: Object.assign({}, EG_CFG, cfg), getL, hooks: hooks || {}, tick: 0, openSet: L.open, open: [...L.open].map(k => k.split(',').map(Number)),
+    food: new Set(), foodAcc: 0, foodDirty: true, kids: [], preds: [], founders: [], tree: [], treeIx: new Map(), nextId: 1, nextPred: 0, nextKidName: 0,
+    trail: new Map(), hist: [], stats: egStats0(), tf: 1, predPace: 1, taken: new Set() };
+  egTemp(W); return W;
+}
+function egTemp(W) { W.tf = 1 + Math.abs(W.cfg.temp - 12) / 15; W.predPace = 0.8 + W.cfg.temp / 60; }
+function egRandomOpen(W, awayFrom, minD) { for (let i = 0; i < 60; i++) { const p = W.open[Math.floor(Math.random() * W.open.length)]; if (!awayFrom || awayFrom.every(q => egMan(q, p) >= (minD || 0))) return p; } return W.open[Math.floor(Math.random() * W.open.length)]; }
+function egTreeAdd(W, a, kind) {
+  const e = { id: a.id, name: a.name, kind, gen: a.gen, parent: a.parent, born: W.tick, died: null, cause: null, meals: 0, kills: 0, g: egRoundG(a.g) };
+  W.tree.push(e); W.treeIx.set(a.id, e);
+  if (W.tree.length > 420) {      // keep the living and the most recent dead
+    const keep = new Set(W.kids.concat(W.preds).map(q => q.id)); let drop = W.tree.length - 400;
+    W.tree = W.tree.filter(q => { if (drop > 0 && q.died !== null && !keep.has(q.id)) { drop--; W.treeIx.delete(q.id); return false; } return true; });
+  }
+  return e;
+}
+function egFounder(W, w, s, g, hidden, code) { W.founders.push({ w: w.slice(), s: s.slice(), g: egRoundG(g), hidden, code }); return W.founders.length - 1; }
+function egMakeKid(W, src, parent) {
+  const k = { id: W.nextId++, kind: 'kid', name: egName(W.nextKidName++, EG_NAMES), gen: parent ? parent.gen + 1 : 1, parent: parent ? parent.id : 0, fi: src.fi, seeds: src.seeds,
+    w: src.w, s: src.s, g: src.g, p: src.p.slice(), f: src.f.slice(), u: src.u.slice(), food: src.food, age: 0, maxAge: 900 + Math.floor(Math.random() * 600),
+    meals: 0, lastMeal: null, n: 0, seen: new Map(), track: null, alive: true, born: W.tick };
+  W.kids.push(k); W.stats.born++; W.stats.maxGen = Math.max(W.stats.maxGen, k.gen); egTreeAdd(W, k, 'kid'); return k;
+}
+function egSpawnFounderKid(W, fi, pose, food) {
+  const F = W.founders[fi], seed = egSeed(), R = Arena.rng(seed), m = W.cfg.mut;
+  return egMakeKid(W, { fi, seeds: [seed], w: egMutW(F.w, R, m, F.hidden), s: egMutS(F.s, R, m), g: egMutG(F.g, R, m), p: pose.p, f: pose.f || [0, 0, 1], u: pose.u || [0, 1, 0], food }, null);
+}
+function egNearestKid(W, k, max) { let best = null, bd = max + 1; for (const o of W.kids) { if (o === k || !o.alive) continue; const d = egMan(o.p, k.p); if (d < bd) { bd = d; best = o; } } return best; }
+function egBirth(W, k) {
+  const c = W.cfg, seed = egSeed(), R = Arena.rng(seed), F = W.founders[k.fi], hidden = F ? F.hidden : c.hidden;
+  let w = k.w, s = k.s, g = k.g, seeds = k.seeds ? k.seeds.concat(seed) : null;
+  if (c.inherit === 'pair') {      // two parents: each weight and gene comes from one of them
+    const mate = egNearestKid(W, k, 4);
+    if (mate) { const mix = (a, b) => a.map((v, i) => R() < 0.5 ? v : b[i]); w = mix(k.w, mate.w); s = mix(k.s, mate.s); g = Object.fromEntries(Object.keys(g).map(key => [key, R() < 0.5 ? k.g[key] : mate.g[key]])); seeds = null; }
+  } else if (c.inherit === 'culture') {      // cultural: the newborn copies the AI of the most successful animal nearby
+    let best = k; for (const o of W.kids) if (o !== k && o.alive && egMan(o.p, k.p) <= 8 && o.meals > best.meals) best = o;
+    if (best !== k) { w = best.w; s = best.s; seeds = null; }
+  }
+  k.food -= c.repCost;
+  return egMakeKid(W, { fi: k.fi, seeds, w: egMutW(w, R, c.mut, hidden), s: egMutS(s, R, c.mut), g: egMutG(g, R, c.mut), p: k.p, f: k.f, u: k.u, food: c.repCost * 0.85 }, k);
+}
+function egMakePred(W, p, parent, g) {
+  const mem = parent ? new Map([...parent.mem].sort((a, b) => b[1] - a[1]).slice(0, 80).map(([key, v]) => [key, v * 0.5])) : new Map();
+  const q = { id: W.nextId++, kind: 'pred', name: egName(W.nextPred++, EG_PRED_NAMES), gen: parent ? parent.gen + 1 : 1, parent: parent ? parent.id : 0, p: p.slice(), g,
+    food: parent ? 45 : 60, age: 0, maxAge: 2000 + Math.floor(Math.random() * 1000), mem, rest: 0, kills: 0, alive: true, goal: null, route: null, born: W.tick };
+  W.preds.push(q); if (parent) W.stats.predBorn++; egTreeAdd(W, q, 'pred'); return q;
+}
+function egDie(W, a, cause) {
+  if (!a.alive && a.deadAt !== undefined) return;
+  a.alive = false; a.deadAt = W.tick;
+  const e = W.treeIx.get(a.id); if (e) { e.died = W.tick; e.cause = cause; }
+  const key = cause.startsWith('eaten') ? 'eaten by a predator' : cause.startsWith('killed') ? 'killed by a group' : cause;
+  if (a.kind === 'kid') { W.stats.died++; W.stats.causes[key] = (W.stats.causes[key] || 0) + 1; W.stats.lifeSum += a.age; W.stats.lifeN++; W.stats.mealsDead += a.meals; }
+  else { W.stats.predDied++; W.stats.predCauses[key] = (W.stats.predCauses[key] || 0) + 1; W.stats.predLifeSum += a.age; W.stats.predLifeN++; }
+  if (W.hooks.died) W.hooks.died(a, cause);
+}
+function egFed(W, k, amt, player) {
+  const c = W.cfg;
+  k.food = Math.min(120, k.food + amt); k.meals++; W.stats.meals++;
+  if (k.lastMeal !== null) { W.stats.gapSum += W.tick - k.lastMeal; W.stats.gapN++; }
+  k.lastMeal = W.tick;
+  const e = W.treeIx.get(k.id); if (e) e.meals++;
+  if (k.g.share > 0.02) {      // sharing: part of the meal goes to hungry animals close by
+    const near = W.kids.filter(o => o !== k && o.alive && o.food < 50 && egMan(o.p, k.p) <= 2), give = amt * k.g.share * 0.5;
+    if (near.length) { for (const o of near) o.food += give / near.length; k.food -= give; W.stats.shared += give; }
+    else if (player && egMan(player.p, k.p) <= 2 && W.hooks.shareToPlayer) { W.hooks.shareToPlayer(give * 0.6, k); k.food -= give * 0.6; W.stats.shared += give * 0.6; }
+  }
+  if (c.comm === 'food' || c.comm === 'both') for (const o of W.kids) if (o !== k && o.alive && egMan(o.p, k.p) <= 6) o.callTo = { p: k.p.slice(), until: W.tick + 8 };
+}
+function egKidStep(W, k, L, goals, player) {
+  const c = W.cfg; k.age++; k.n++;
+  // predators close by: run, and with alarm calls the others nearby run too
+  for (const q of W.preds) {
+    if (!q.alive) continue; const d = egMan(q.p, k.p);
+    if (d <= 3 && Math.random() < 0.8) k.flee = { from: q.p.slice(), until: W.tick + 3 };
+    if (d <= 3 && (c.comm === 'alarm' || c.comm === 'both')) for (const o of W.kids) if (o !== k && o.alive && egMan(o.p, k.p) <= 5) o.flee = { from: q.p.slice(), until: W.tick + 4 };
+  }
+  const pose = { p: k.p, f: k.f, u: k.u }, ok = Core.MOVES.filter(m => !Core.blocked(L, pose, m));
+  if (ok.length) {
+    const toward = (target, away) => { let best = null, bd = away ? -1 : 1e9; for (const m of ok) { const d = egMan(Core.applyMove(pose, m).p, target); if (away ? d > bd : d < bd) { bd = d; best = m; } } return best; };
+    let move = null;
+    if (k.flee && k.flee.until >= W.tick) move = toward(k.flee.from, true);
+    else if (k.callTo && k.callTo.until >= W.tick && egMan(k.p, k.callTo.p) > 1) move = toward(k.callTo.p);
+    else if (Math.random() < k.g.coop * 0.3) { const mate = egNearestKid(W, k, 6); if (mate && egMan(mate.p, k.p) > 2) move = toward(mate.p); }      // cooperative animals keep close to others
+    if (!move && Math.random() < 0.8) {      // plankton it can see close by: it goes for it
+      let best = null, bd = 4;
+      for (let dx = -3; dx <= 3; dx++) for (let dy = -2; dy <= 2; dy++) for (let dz = -3; dz <= 3; dz++) { const d = Math.abs(dx) + Math.abs(dy) + Math.abs(dz); if (d && d < bd && W.food.has((k.p[0] + dx) + ',' + (k.p[1] + dy) + ',' + (k.p[2] + dz))) { bd = d; best = [k.p[0] + dx, k.p[1] + dy, k.p[2] + dz]; } }
+      if (best) move = toward(best);
+    }
+    if (!move) {
+      const x = L.signals(k.p, k.n, 0).slice(); for (let i = 0; i < 4; i++) if (!c.senses[i]) x[i] = 0;
+      const d = Core.forward(k.w, x).y;
+      k.track = k.track ? Core.track(k.track, pose, d) : Core.newTrack(pose, d);
+      move = Core.steerForward(k.s, Core.steerInputs(L, pose, k.track), k.n).move;
+      if (Math.random() < k.g.explore) move = ok[Math.floor(Math.random() * ok.length)];
+      else if (Math.random() < k.g.curio * 0.5) { const sc = m => k.seen.get(egK(Core.applyMove(pose, m).p)) || 0; move = ok.slice().sort((a, b) => sc(a) - sc(b))[0]; }
+    }
+    if (!ok.includes(move)) move = ok[0];
+    let to = Core.applyMove(pose, move);
+    const flow = L.currents && L.currents.get(egK(to.p));
+    if (flow && L.isOpen(Core.add(to.p, flow)) && Core.dot(Core.add(to.p, Core.neg(pose.p)), flow) !== -1) to = Object.assign({}, to, { p: Core.add(to.p, flow) });
+    k.p = to.p; k.f = to.f; k.u = to.u;
+    const sk = egK(k.p); k.seen.set(sk, (k.seen.get(sk) || 0) + 1); if (k.seen.size > 300) k.seen.delete(k.seen.keys().next().value);
+  }
+  const F = W.founders[k.fi];
+  k.food -= c.kidBurn * W.tf * (0.8 + 0.2 * (F ? F.hidden : c.hidden) / 16);      // a bigger brain costs more food
+  const key = egK(k.p);
+  if (W.food.has(key)) { W.food.delete(key); W.foodDirty = true; egFed(W, k, c.foodGive, player); }
+  const hit = goals.findIndex((g, i) => g && !W.taken.has(i) && k.p[0] >= g[0] && k.p[0] <= g[0] + 1 && k.p[1] >= g[1] && k.p[1] <= g[1] + 1 && k.p[2] >= g[2] && k.p[2] <= g[2] + 1);
+  if (hit >= 0) { W.taken.add(hit); egFed(W, k, c.preyGive, player); if (W.hooks.goalEaten) W.hooks.goalEaten(hit, k); }
+  if (k.food <= 0) { egDie(W, k, 'starved'); return; }
+  if (k.age > k.maxAge) { egDie(W, k, 'old age'); return; }
+  if (W.kids.length < c.popCap && k.food >= c.repCost + 30 && k.age >= 40 && Math.random() < 0.04) egBirth(W, k);
+}
+function egAttack(W, q, a) {
+  W.stats.attacks++;
+  // the victim fights back a little; nearby cooperative animals join in
+  const helpers = W.kids.filter(o => o.alive && o !== a.kid && egMan(o.p, a.p) <= 2 && Math.random() < o.g.coop).length;
+  if (Math.random() < 1 - 0.85 * Math.pow(0.65, helpers)) {
+    q.rest = 6; q.food -= 6; W.stats.defended++;
+    if (helpers >= 3 && Math.random() < 0.25) { W.stats.groupKills++; egDie(W, q, `killed by a group of ${helpers + 1}`); if (W.hooks.note) W.hooks.note('A predator was killed', `A group of ${helpers + 1} offspring fought ${q.name} off for good.`); }
+    return;
+  }
+  q.rest = 12;
+  if (a.me) { q.food += 20; if (W.hooks.bitePlayer) W.hooks.bitePlayer(q); return; }
+  a.alive = false; q.food += 50; q.kills++;
+  const e = W.treeIx.get(q.id); if (e) e.kills++;
+  q.mem.set(a.key, (q.mem.get(a.key) || 0) + 3 * (0.3 + q.g.learn));      // it learns: animals are caught here
+  egDie(W, a.kid, `eaten by ${q.name}`);
+}
+function egPredStep(W, q, animals) {
+  const c = W.cfg; q.age++; q.food -= c.predBurn * W.tf;
+  if (q.food <= 0) { egDie(W, q, 'starved'); return; }
+  if (q.age > q.maxAge) { egDie(W, q, 'old age'); return; }
+  if (W.preds.length < c.predCap && q.food >= 115 && q.age >= 120 && Math.random() < 0.02) { const R = Arena.rng(egSeed()); q.food -= 45; egMakePred(W, q.p, q, egMutP(q.g, R, c.mut)); }
+  if (q.rest > 0) { q.rest--; return; }
+  if (Math.random() > q.g.speed * W.predPace) return;
+  const sight = Math.round(q.g.sight);
+  // it sees the trails animals leave, and remembers where they go
+  if ((W.tick + q.id) % 3 === 0) for (const [cell, t] of W.trail) { const p = cell.split(','); if (Math.abs(p[0] - q.p[0]) + Math.abs(p[1] - q.p[1]) + Math.abs(p[2] - q.p[2]) <= sight) q.mem.set(cell, (q.mem.get(cell) || 0) + q.g.learn * t * 0.06); }
+  let target = null, bd = sight + 1;
+  if (q.food < 85) for (const a of animals) { if (!a.alive) continue; const d = egMan(a.p, q.p); if (d < bd) { bd = d; target = a; } }
+  const nbrs = EG_DIRS.map(v => Core.add(q.p, v)).filter(n => W.openSet.has(egK(n)));
+  let next = null;
+  if (target) {
+    q.mem.set(target.key, (q.mem.get(target.key) || 0) + q.g.learn * 0.5);
+    const toT = Evo.bfsFrom(W.openSet, [target.p], sight + 2);
+    next = nbrs.sort((a, b) => (toT.get(egK(a)) ?? 99) - (toT.get(egK(b)) ?? 99))[0];
+  } else {
+    if (!q.goal || (W.tick + q.id) % 40 === 0 || egMan(q.p, q.goal) <= 1) {      // patrol toward the place it remembers best
+      let best = null, bv = 0.3; for (const [key, v] of q.mem) if (v > bv) { bv = v; best = key; }
+      q.goal = best ? best.split(',').map(Number) : egRandomOpen(W); q.route = Evo.bfsFrom(W.openSet, [q.goal], 40);
+    }
+    next = Math.random() < 0.25 ? nbrs[Math.floor(Math.random() * nbrs.length)] : nbrs.sort((a, b) => (q.route.get(egK(a)) ?? 999) - (q.route.get(egK(b)) ?? 999))[0];
+  }
+  if (next) q.p = next;
+  for (const a of animals) {
+    if (!a.alive) continue;      // already eaten this turn: a second predator cannot eat it again (or anyone else by mistake)
+    const d = egMan(a.p, q.p);
+    if (q.food < 85 && (d === 0 || (d === 1 && Math.random() < 0.4))) { egAttack(W, q, a); break; }      // a well-fed predator does not hunt
+  }
+}
+// one turn of the world
+function egStep(W) {
+  const c = W.cfg, L = W.getL(); if (!L) return;
+  W.tick++; W.taken.clear();
+  W.foodAcc += c.regen;
+  while (W.foodAcc >= 1) { W.foodAcc--; if (W.food.size < c.foodMax) { W.food.add(egK(egRandomOpen(W))); W.foodDirty = true; } }
+  const goals = L.beacons.map(b => b.corner), player = W.hooks.player ? W.hooks.player() : null;
+  for (const k of W.kids.slice()) if (k.alive) egKidStep(W, k, L, goals, player);
+  for (const k of W.kids) if (k.alive) { const key = egK(k.p); W.trail.set(key, (W.trail.get(key) || 0) + 1); }
+  if (player) { const key = egK(player.p); W.trail.set(key, (W.trail.get(key) || 0) + 1); }
+  if (W.tick % 10 === 0) {
+    for (const [key, v] of W.trail) { const nv = v * 0.9; if (nv < 0.1) W.trail.delete(key); else W.trail.set(key, nv); }
+    for (const q of W.preds) { for (const [key, v] of q.mem) { const nv = v * 0.95; if (nv < 0.05) q.mem.delete(key); else q.mem.set(key, nv); } if (q.mem.size > 300) q.mem = new Map([...q.mem].sort((a, b) => b[1] - a[1]).slice(0, 200)); }
+  }
+  const animals = W.kids.filter(k => k.alive).map(k => ({ p: k.p, key: egK(k.p), kid: k, alive: true }));
+  if (player) animals.push({ p: player.p, key: egK(player.p), me: true, alive: true });
+  for (const q of W.preds.slice()) if (q.alive) egPredStep(W, q, animals);
+  W.kids = W.kids.filter(k => k.alive); W.preds = W.preds.filter(q => q.alive);
+  if (!W.preds.length && c.immigrate && W.tick % 300 === 0) {
+    const q = egMakePred(W, egRandomOpen(W, W.kids.map(k => k.p).concat(player ? [player.p] : []), 8), null, EG_PRED_G());
+    if (W.hooks.note) W.hooks.note('A predator moves in', `${q.name} has come in from outside the cavern.`);
+  }
+  W.stats.peakKids = Math.max(W.stats.peakKids, W.kids.length); W.stats.peakPreds = Math.max(W.stats.peakPreds, W.preds.length);
+  if (!W.kids.length && W.stats.born > 0) { if (W.stats.extinct === null) W.stats.extinct = W.tick; } else W.stats.extinct = null;
+  if (W.tick % 25 === 0) {
+    const live = W.kids, avg = key => live.length ? egR3(live.reduce((t, k) => t + k.g[key], 0) / live.length) : null;
+    W.hist.push({ t: W.tick, kids: live.length, preds: W.preds.length, food: W.food.size, coop: avg('coop'), share: avg('share') });
+    if (W.hist.length > 400) W.hist = W.hist.filter((_, i) => i % 2 === 0);
+  }
+}
+function egStatRows(W) {
+  const s = W.stats, f1 = v => v === null || v === undefined || !isFinite(v) ? '—' : String(Math.round(v * 10) / 10), pct = v => v === null || v === undefined ? '—' : Math.round(v * 100) + '%';
+  const avg = (arr, fn) => arr.length ? arr.reduce((t, x) => t + fn(x), 0) / arr.length : null, live = W.kids, preds = W.preds;
+  const founders = W.tree.filter(e => e.kind === 'kid' && e.gen === 1), fav = key => avg(founders, e => e.g[key]), lav = key => avg(live, k => k.g[key]);
+  const causes = o => Object.entries(o).map(([k, v]) => `${k}: ${v}`).join(' · ') || '—';
+  return [
+    ['Offspring alive now', `${live.length} (most at once: ${s.peakKids})`],
+    ['Born / died', `${s.born} / ${s.died}`],
+    ['How they died', causes(s.causes)],
+    ['Average life length', s.lifeN ? f1(s.lifeSum / s.lifeN) + ' turns' : '—'],
+    ['Average time between meals', s.gapN ? f1(s.gapSum / s.gapN) + ' turns' : '—'],
+    ['Meals per life (the dead)', s.lifeN ? f1(s.mealsDead / s.lifeN) : '—'],
+    ['Meals eaten in all', String(s.meals)],
+    ['Highest generation / average alive', `${s.maxGen} / ${f1(avg(live, k => k.gen))}`],
+    ['Food shared', f1(s.shared)],
+    ['Attacks fought off', `${s.defended} of ${s.attacks}` + (s.attacks ? ` (${pct(s.defended / s.attacks)})` : '')],
+    ['Cooperation: alive / first generation', `${pct(lav('coop'))} / ${pct(fav('coop'))}`],
+    ['Sharing: alive / first generation', `${pct(lav('share'))} / ${pct(fav('share'))}`],
+    ['Explore: alive / first generation', `${pct(lav('explore'))} / ${pct(fav('explore'))}`],
+    ['Curiosity: alive / first generation', `${pct(lav('curio'))} / ${pct(fav('curio'))}`],
+    ['Predators alive', `${preds.length} (most at once: ${s.peakPreds}, born ${s.predBorn}, died ${s.predDied})`],
+    ['How predators died', causes(s.predCauses)],
+    ['Average predator life', s.predLifeN ? f1(s.predLifeSum / s.predLifeN) + ' turns' : '—'],
+    ['Predators killed by groups', String(s.groupKills)],
+    ['Predator sight / speed / learning (average)', preds.length ? `${f1(avg(preds, q => q.g.sight))} / ${pct(avg(preds, q => q.g.speed))} / ${pct(avg(preds, q => q.g.learn))}` : '—'],
+    ['Turns', String(W.tick) + (s.extinct !== null ? ` · offspring died out at turn ${s.extinct}` : '')],
+  ];
+}
+function egChart(cv, series, note) {
+  const { g, W, H } = cvSetup(cv), padL = 30, padB = 16, padT = 16, all = series.flatMap(q => q.pts);
+  g.font = '10.5px "Chakra Petch",sans-serif';
+  if (!all.length) { g.fillStyle = '#86acab'; g.textAlign = 'center'; g.fillText(note || 'Nothing yet.', W / 2, H / 2); return; }
+  const t0 = Math.min(...all.map(p => p[0])), t1 = Math.max(t0 + 1, ...all.map(p => p[0])), top = Math.max(5, ...all.map(p => p[1])) * 1.1;
+  const X = t => padL + (t - t0) / (t1 - t0) * (W - padL - 8), Y = v => H - padB - v / top * (H - padB - padT);
+  g.strokeStyle = 'rgba(134,172,171,.35)'; g.fillStyle = '#86acab'; g.textAlign = 'right';
+  for (const v of [0, top / 2, top]) { g.beginPath(); g.moveTo(padL, Y(v)); g.lineTo(W - 8, Y(v)); g.stroke(); g.fillText(String(Math.round(v)), padL - 4, Y(v) + 3); }
+  g.textAlign = 'left'; g.fillText(`turn ${Math.round(t0)}`, padL, H - 3); g.textAlign = 'right'; g.fillText(`turn ${Math.round(t1)}`, W - 8, H - 3);
+  let lx = padL + 4;
+  for (const q of series) {
+    g.strokeStyle = q.color; g.lineWidth = 1.6; g.beginPath(); q.pts.forEach((p, i) => i ? g.lineTo(X(p[0]), Y(p[1])) : g.moveTo(X(p[0]), Y(p[1]))); g.stroke();
+    g.fillStyle = q.color; g.textAlign = 'left'; g.fillText(q.name, lx, 11); lx += g.measureText(q.name).width + 14;
+  }
+}
+function egHistSeries(W) {
+  return [{ name: 'Offspring', color: '#9dffb0', pts: W.hist.map(h => [h.t, h.kids]) }, { name: 'Predators', color: '#ff6b5a', pts: W.hist.map(h => [h.t, h.preds]) }, { name: 'Plankton', color: '#6fc3ff', pts: W.hist.map(h => [h.t, h.food]) }];
+}
+
+/* ---------- the Great Cavern: your animal in the living world ----------
+   Time runs on its own here: one turn of the world every 1.5 times as long as one move of Let AI drive at 1× (so the
+   world runs at two thirds of that pace), and you can speed it up to 20×. While it runs faster than 1×, your animal
+   shelters in a crevice: it uses no food and nothing can reach it, so you can watch generations come and go. */
+let EG = null;      // { W (the world), xp, focus, goals, pose, caught, speed }
+function egOpen() { return prog.teacher || J.F >= Evo.layout().total || !!J.eaten[23]; }
+const EG_SPEEDS = [0, 1, 2, 5, 10, 20];
+function egTickMs() { return 1.5 * (T_GO * 1000 + T_TURN * 500 + 160) / Math.max(0.25, speed()); }
+let egNoteAt = 0;
+function egNote(t, x) { if (!EG || EG.speed > 2 || Date.now() - egNoteAt < 2500) return; egNoteAt = Date.now(); toast(t, x); }
+function egCavernHooks() {
+  return {
+    player: () => (EG && EG.speed <= 1 && S && S.endgame) ? S.hist[last()].pose : null,
+    goalEaten: (i, k) => { if (S && S.endgame) egRespawn(i, k.p); },
+    shareToPlayer: (amt, k) => { J.food = Math.min(Evo.FOOD_MAX, J.food + amt); egNote(`${k.name} shared food with you`, `+${Math.round(amt)} food. Offspring with the sharing gene give part of each meal to hungry animals close by.`); },
+    bitePlayer: q => { J.health = Math.max(0, J.health - 20); toast(`${q.name} bit you`, `Health ${Math.round(J.health)}. The predators here learn where animals go and come back to busy places. Offspring with the cooperation gene help fight them off.`); },
+    died: (a, cause) => { if (a.kind === 'kid') egNote(`${a.name} died`, `${a.name} (generation ${a.gen}) ${cause}. See Family tree.`); },
+    note: (t, x) => egNote(t, x),
+  };
+}
+function egLoad() {
   const d = J.endgame && typeof J.endgame === 'object' ? J.endgame : {};
-  const spec = egSpec(), L = Core.buildLevel(spec), open = [...L.open].map(k => k.split(',').map(Number));
-  const R = Arena.rng(99 + (d.xp || 0));
-  const st = { xp: +d.xp || 0, focus: SK[d.focus] ? d.focus : 'brain', goals: Array.isArray(d.goals) && d.goals.length === EG_PREY ? d.goals : spec.goals.map(g => g.slice()), pose: d.pose && Array.isArray(d.pose.p) && L.isOpen(d.pose.p) ? d.pose : null,
-    V: d.V && typeof d.V === 'object' ? d.V : {}, caught: +d.caught || 0, born: +d.born || 0, lost: +d.lost || 0, preds: [], kids: [] };
-  for (let i = 0; i < EG_PREDS; i++) { const p = Array.isArray(d.preds) && d.preds[i] && L.isOpen(d.preds[i]) ? d.preds[i] : open[Math.floor(R() * open.length)]; st.preds.push({ p: p.slice(), rest: 0 }); }
-  for (const q of Array.isArray(d.kids) ? d.kids.slice(0, EG_KIDS) : []) { const ai = Core.decodeAI(q.code); if (ai && ai.s && Array.isArray(q.p) && L.isOpen(q.p)) st.kids.push({ p: q.p, f: q.f || [0, 0, 1], u: q.u || [0, 1, 0], w: ai.w, s: ai.s, explore: +q.explore || 0, curio: +q.curio || 0, food: +q.food || 50, n: 0, seen: new Map(), code: q.code, name: q.name || 'Offspring' }); }
-  return st;
+  const spec = egSpec(), L0 = Core.buildLevel(spec), ok = p => Array.isArray(p) && p.length === 3 && L0.isOpen(p);
+  const E = { xp: +d.xp || 0, focus: SK[d.focus] ? d.focus : 'brain', goals: Array.isArray(d.goals) && d.goals.length === EG_PREY && d.goals.every(ok) ? d.goals : spec.goals.map(g => g.slice()),
+    pose: d.pose && ok(d.pose.p) ? d.pose : null, caught: +d.caught || 0, speed: EG_SPEEDS.includes(d.speed) ? d.speed : 1 };
+  const W = egWorld('cavern', { comm: 'none' }, () => (S && S.endgame ? S.level : L0), egCavernHooks());
+  W.tick = +d.tick || 0; W.nextId = +d.nextId || 1; W.nextPred = +d.nextPred || 0; W.nextKidName = +d.nextKidName || 0;
+  for (const f of Array.isArray(d.founders) ? d.founders : []) { const ai = f && Core.decodeAI(f.code); W.founders.push(ai && ai.s ? { w: ai.w, s: ai.s, g: f.g, hidden: [6, 10, 16].includes(f.hidden) ? f.hidden : 16, code: f.code } : null); }
+  for (const q of Array.isArray(d.kids) ? d.kids : []) {
+    if (!q || !ok(q.p)) continue;
+    if (q.code && !Array.isArray(q.seeds)) {      // offspring from the first version of the Great Cavern
+      const ai = Core.decodeAI(q.code); if (!ai || !ai.s) continue;
+      const fi = egFounder(W, ai.w, ai.s, { explore: +q.explore || 0, curio: +q.curio || 0, coop: 0.3, share: 0.3, hue: Math.random() * 360, size: 1, pattern: Math.random() }, 16, q.code);
+      egSpawnFounderKid(W, fi, q, +q.food || 50); continue;
+    }
+    const F = W.founders[q.fi]; if (!F || !Array.isArray(q.seeds)) continue;
+    const r = egRebuild(F, q.seeds, W.cfg.mut);
+    W.kids.push({ id: q.id, kind: 'kid', name: q.name, gen: q.gen, parent: q.parent, fi: q.fi, seeds: q.seeds, w: r.w, s: r.s, g: r.g, p: q.p, f: q.f || [0, 0, 1], u: q.u || [0, 1, 0], food: +q.food || 30,
+      age: +q.age || 0, maxAge: +q.maxAge || 1200, meals: +q.meals || 0, lastMeal: q.lastMeal ?? null, n: +q.age || 0, seen: new Map(), track: null, alive: true, born: +q.born || 0 });
+  }
+  for (const q of Array.isArray(d.preds) ? d.preds : []) {
+    if (Array.isArray(q) && ok(q)) { egMakePred(W, q, null, EG_PRED_G()); continue; }      // the first version kept only where they were
+    if (!q || !ok(q.p)) continue;
+    W.preds.push({ id: q.id, kind: 'pred', name: q.name, gen: q.gen || 1, parent: q.parent || 0, p: q.p, g: Object.assign(EG_PRED_G(), q.g), food: +q.food || 50, age: +q.age || 0, maxAge: +q.maxAge || 2500,
+      mem: new Map(Array.isArray(q.mem) ? q.mem : []), rest: 0, kills: +q.kills || 0, alive: true, goal: null, route: null, born: +q.born || 0 });
+  }
+  if (!W.preds.length && !d.tick) for (let i = 0; i < 4; i++) egMakePred(W, egRandomOpen(W, [spec.start], 10), null, EG_PRED_G());
+  if (Array.isArray(d.food)) for (const key of d.food) { if (W.openSet.has(key)) W.food.add(key); }
+  else for (let i = 0; i < 40; i++) W.food.add(egK(egRandomOpen(W)));
+  W.tree = Array.isArray(d.tree) ? d.tree.filter(e => e && Number.isInteger(e.id)) : [];
+  for (const e of W.tree) W.treeIx.set(e.id, e);
+  for (const a of W.kids.concat(W.preds)) if (!W.treeIx.has(a.id)) egTreeAdd(W, a, a.kind);
+  W.stats = Object.assign(egStats0(), d.stats && typeof d.stats === 'object' ? d.stats : {});
+  W.hist = Array.isArray(d.hist) ? d.hist : [];
+  E.W = W; return E;
 }
 function egSave() {
   if (!EG) return;
-  const V = Object.entries(EG.V).filter(([, v]) => v > 0.02).sort((a, b) => b[1] - a[1]).slice(0, 1500).map(([k, v]) => [k, Math.round(v * 100) / 100]);
-  J.endgame = { xp: EG.xp, focus: EG.focus, goals: EG.goals, pose: S && S.endgame ? { p: S.hist[last()].pose.p, f: S.hist[last()].pose.f, u: S.hist[last()].pose.u } : EG.pose, V: Object.fromEntries(V), caught: EG.caught, born: EG.born, lost: EG.lost,
-    preds: EG.preds.map(q => q.p), kids: EG.kids.map(k => ({ p: k.p, f: k.f, u: k.u, code: k.code, explore: k.explore, curio: k.curio, food: Math.round(k.food), name: k.name })) };
-  save();
+  const W = EG.W, r1 = v => Math.round(v * 10) / 10;
+  J.endgame = { xp: EG.xp, focus: EG.focus, goals: EG.goals, pose: S && S.endgame ? { p: S.hist[last()].pose.p, f: S.hist[last()].pose.f, u: S.hist[last()].pose.u } : EG.pose, caught: EG.caught, speed: EG.speed,
+    tick: W.tick, nextId: W.nextId, nextPred: W.nextPred, nextKidName: W.nextKidName,
+    founders: W.founders.map(f => f && { code: f.code, g: f.g, hidden: f.hidden }),
+    kids: W.kids.filter(k => k.seeds).map(k => ({ id: k.id, name: k.name, gen: k.gen, parent: k.parent, fi: k.fi, seeds: k.seeds, p: k.p, f: k.f, u: k.u, food: r1(k.food), age: k.age, maxAge: k.maxAge, meals: k.meals, lastMeal: k.lastMeal, born: k.born })),
+    preds: W.preds.map(q => ({ id: q.id, name: q.name, gen: q.gen, parent: q.parent, p: q.p, g: egRoundG(q.g), food: r1(q.food), age: q.age, maxAge: q.maxAge, kills: q.kills, born: q.born,
+      mem: [...q.mem].sort((a, b) => b[1] - a[1]).slice(0, 60).map(([k, v]) => [k, Math.round(v * 100) / 100]) })),
+    food: [...W.food], tree: W.tree.slice(-300), stats: W.stats, hist: W.hist.slice(-200) };
+  EG.savedAt = W.tick; save();
 }
 // a stretch of the endgame: a session from where the animal is now, with the prey where they are now
 function egSegment(pose) {
@@ -8853,61 +9256,43 @@ function egSegment(pose) {
   const s = newSession('custom', 0, myW);
   if (pose) { s.hist[0].pose.f = pose.f.slice(); s.hist[0].pose.u = pose.u.slice(); }
   s.endgame = true; s.cap = 99999;
-  enter(s); egBox();
+  enter(s); egBox(); egStartPump();
 }
 function openEndgame() {
   if (chal) return;
   if (!egOpen()) { toast('Not yet', 'The Great Cavern opens once your animal reaches the last area of the journey.'); return; }
   closeDlg('menuDlg');
-  EG = egState();
+  EG = egLoad();
   egSegment(EG.pose);
-  if (!J.tips.endgame) { J.tips.endgame = true; toast('The Great Cavern', 'One huge cavern with everything at once. Every prey caught gives food and experience; each level trains the skill you pick. Predators here learn where animals go. With 60 food you can have offspring that hunt on their own with your AI.'); }
+  if (!J.tips.endgame2) { J.tips.endgame2 = true; toast('The Great Cavern', 'Time runs on its own here. Catch prey for food and experience; each level trains the skill you pick. With 60 food you can have offspring: they hunt with a copy of your AI, have offspring of their own with slight mutations, and live or die by the food there is. Predators here breed and learn too. Speed time up to 20× and watch the Family tree.'); }
 }
-function egLeave() { egSave(); EG = null; egClear(); $('egBox').hidden = true; leaveCustom(); }
-// one tick of the world, after each of the player's moves
+function egLeave() { egSave(); clearInterval(egPumpT); egPumpT = null; EG = null; egClear(); $('egBox').hidden = true; leaveCustom(); }
+let egPumpT = null, egAcc = 0, egLastT = 0, egUiT = 0, egKO = false;
+function egStartPump() { if (egPumpT) return; egLastT = performance.now(); egAcc = 0; egPumpT = setInterval(egPump, 20); }
+function egPump() {
+  if (!EG || !S || !S.endgame) { if (EG) { egSave(); EG = null; egClear(); const b = $('egBox'); if (b) b.hidden = true; } clearInterval(egPumpT); egPumpT = null; return; }
+  const now = performance.now(), dt = Math.min(400, now - egLastT); egLastT = now;
+  if (document.hidden || !EG.speed) return;
+  egAcc += dt * EG.speed / egTickMs();
+  const t0 = performance.now(); let n = 0;
+  while (egAcc >= 1 && performance.now() - t0 < 14) { egAcc--; egStep(EG.W); n++; if (!EG) return; }
+  if (egAcc > 4) egAcc = 4;      // it fell behind: let the world run as fast as it can instead
+  if (!n) return;
+  if (EG.speed <= 1) { J.food = Math.max(0, J.food - 0.12 * n); if (J.food === 0) J.health = Math.max(0, J.health - 2 * n); }
+  if (J.health === 0 && !busy && !egKO) {
+    egKO = true; J.health = 60; EG.xp = Math.max(0, EG.xp - 10); S.auto = false;
+    toast('Knocked out', 'Your animal wakes up back at the entrance, a little weaker (−10 experience). The world went on without it.');
+    EG.pose = null; egSave(); setTimeout(() => { egKO = false; if (EG) egSegment(null); }, 200); return;
+  }
+  if (EG.W.tick - (EG.savedAt || 0) >= 150) egSave();
+  if (now - egUiT > 300) { egUiT = now; egSocialLook(); egBox(); if ($('egTreeDlg').classList.contains('open') && egTreeW === EG.W && egTreeTab === 'stats' && now - egTreeAt > 1500) egTreeFill(); }
+}
+// after each of your own moves
 function egTick() {
   if (!EG || !S || !S.endgame) return;
-  const L = S.level, me = S.hist[last()].pose, open = L.open, K = p => p.join(',');
-  J.food = Math.max(0, J.food - 0.4); if (J.food === 0) J.health = Math.max(0, J.health - 4);
-  // offspring: each takes one move with the AI it was born with
-  for (const k of EG.kids.slice()) {
-    const pose = { p: k.p, f: k.f, u: k.u }, x = L.signals(k.p, k.n, 0), d = Core.forward(k.w, x).y;
-    k.track = k.track ? Core.track(k.track, pose, d) : Core.newTrack(pose, d);
-    const ok = Core.MOVES.filter(m => !Core.blocked(L, pose, m)); if (!ok.length) continue;
-    let move = Core.steerForward(k.s, Core.steerInputs(L, pose, k.track), k.n).move;
-    if (Math.random() < k.explore) move = ok[Math.floor(Math.random() * ok.length)];
-    else if (Math.random() < k.curio * 0.5) { const sc = m => k.seen.get(K(Core.applyMove(pose, m).p)) || 0; move = ok.slice().sort((a, b) => sc(a) - sc(b))[0]; }
-    if (!ok.includes(move)) move = ok[0];
-    let to = Core.applyMove(pose, move); const flow = L.currents && L.currents.get(K(to.p)); if (flow && L.isOpen(Core.add(to.p, flow)) && Core.dot(Core.add(to.p, Core.neg(pose.p)), flow) !== -1) to = Object.assign({}, to, { p: Core.add(to.p, flow) });
-    k.p = to.p; k.f = to.f; k.u = to.u; k.n++; k.food -= 0.5; k.seen.set(K(k.p), (k.seen.get(K(k.p)) || 0) + 1);
-    const hit = EG.goals.findIndex(g => Evo.pocket(g).some(c => K(c) === K(k.p)));
-    if (hit >= 0) { k.food = Math.min(100, k.food + 35); EG.caught++; J.food = Math.min(Evo.FOOD_MAX, J.food + 3); egRespawn(hit, k.p); toast(`${k.name} caught a prey`, 'It shares a little with you (+3 food). A new prey appears somewhere else.'); }
-    if (k.food <= 0) { EG.kids.splice(EG.kids.indexOf(k), 1); EG.lost++; toast(`${k.name} starved`, 'Offspring that cannot find food die. A better AI, or a little more curiosity, helps them hunt.'); }
-  }
-  // predators: chase what they smell close by; otherwise go where their memory says animals are
-  const animals = [{ p: me.p, me: true }].concat(EG.kids.map(k => ({ p: k.p, kid: k })));
-  for (const q of EG.preds) {
-    if (q.rest > 0) { q.rest--; continue; }
-    if (S.hist.length % 3 === 0) continue;      // they move on two ticks out of three
-    let best = null, bd = 99, target = null;
-    for (const a of animals) { const dist = Evo.bfsFrom(open, [a.p], 6).get(K(q.p)); if (dist !== undefined && dist < bd) { bd = dist; target = a; } }
-    const nbrs = Object.values(Core.WORLD).map(v => Core.add(q.p, v)).filter(n => L.isOpen(n));
-    if (target) {
-      EG.V[K(target.p)] = (EG.V[K(target.p)] || 0) + 0.2;      // it remembers where it smelled an animal
-      const toT = Evo.bfsFrom(open, [target.p], 7); best = nbrs.sort((a, b) => (toT.get(K(a)) ?? 99) - (toT.get(K(b)) ?? 99))[0];
-    } else best = nbrs.sort((a, b) => (EG.V[K(b)] || 0) + Math.random() * 0.3 - (EG.V[K(a)] || 0) - Math.random() * 0.3)[0];
-    if (best) q.p = best;
-    for (const a of animals) if (K(a.p) === K(q.p) || (Math.abs(a.p[0] - q.p[0]) + Math.abs(a.p[1] - q.p[1]) + Math.abs(a.p[2] - q.p[2]) === 1 && Math.random() < 0.5)) {
-      for (const [dk, dv] of [[0, 1], [1, 0.5], [2, 0.25]]) for (const [c] of Evo.bfsFrom(open, [a.p], dk + 1)) EG.V[c] = (EG.V[c] || 0) + dv * 0.5;      // it learns: animals are found here
-      q.rest = 4;
-      if (a.me) { J.health = Math.max(0, J.health - 20); toast('A predator bit you', `Health ${Math.round(J.health)}. The predators here learn where animals go: they will come back to this spot.`); }
-      else { EG.kids.splice(EG.kids.indexOf(a.kid), 1); EG.lost++; toast(`${a.kid.name} was eaten`, 'The predators will remember this place.'); }
-      break;
-    }
-  }
-  for (const k in EG.V) EG.V[k] *= 0.998;
-  if (J.health === 0) { J.health = 60; EG.xp = Math.max(0, EG.xp - 10); toast('Knocked out', 'Your animal wakes up back at the entrance, a little weaker (−10 experience).'); EG.pose = null; egSave(); setTimeout(() => egSegment(null), 200); return; }
-  if (S.hist.length % 10 === 0) egSave();
+  const key = egK(S.hist[last()].pose.p);
+  if (EG.W.food.has(key)) { EG.W.food.delete(key); EG.W.foodDirty = true; J.food = Math.min(Evo.FOOD_MAX, J.food + 8); }
+  egSocialLook();
 }
 function egRespawn(i, near) {
   const L = S.level, dist = Evo.bfsFrom(L.open, [near]);
@@ -8916,7 +9301,7 @@ function egRespawn(i, near) {
   EG.goals[i] = cand[Math.floor(Math.random() * cand.length)][0].split(',').map(Number);
   const pose = S.hist[last()].pose;
   if (pose.got) pose.got &= ~(1 << i);
-  xMoveGoals(S, EG.goals.map(g => g.slice())); L.preyState && (S.level.preyState[i] = { darts: 0, grazed: 0 });
+  xMoveGoals(S, EG.goals.map(g => g.slice())); if (S.level.preyState) S.level.preyState[i] = { darts: 0, grazed: 0 };
 }
 // the player caught prey i
 function egCatch(i) {
@@ -8928,41 +9313,268 @@ function egCatch(i) {
   egRespawn(i, S.hist[last()].pose.p);
   egSave(); egSegment(S.hist[last()].pose);
 }
+// your own offspring: each one starts a new line in the family tree, with your AI as it is now
 function egReproduce() {
-  if (!EG || EG.kids.length >= EG_KIDS || J.food < 60 || egLevelOf(EG.xp) < 2) return;
-  J.food -= 40; EG.born++;
-  const pose = S.hist[last()].pose, name = 'Offspring ' + EG.born;
-  EG.kids.push({ p: pose.p.slice(), f: pose.f.slice(), u: pose.u.slice(), w: exportWeights().slice(), s: actS().slice(), explore: exploreRate, curio: J.curio, food: 60, n: 0, seen: new Map(), code: Core.encodeAI(name, exportWeights(), actS()), name });
-  toast(name + ' is born', `It hunts on its own with your AI as it is now, exploring ${Math.round(exploreRate * 100)}% of the time with ${Math.round(J.curio * 100)}% curiosity. It shares a little of what it catches.`);
+  if (!EG || J.food < 60) return;
+  const W = EG.W, code = Core.encodeAI(botName, exportWeights(), actS()), ai = Core.decodeAI(code);
+  if (!ai || !ai.s) return;
+  let fi = W.founders.findIndex(f => f && f.code === code && f.g.coop === egR3(J.egCoop) && f.g.share === egR3(J.egShare) && f.g.explore === egR3(exploreRate) && f.g.curio === egR3(J.curio) && f.hidden === netSize());
+  if (fi < 0) fi = egFounder(W, ai.w, ai.s, { explore: exploreRate, curio: J.curio, coop: J.egCoop, share: J.egShare, hue: Math.random() * 360, size: 1, pattern: Math.random() }, netSize(), code);
+  J.food -= 40;
+  const k = egSpawnFounderKid(W, fi, S.hist[last()].pose, 60);
+  toast(`${k.name} is born`, `It hunts on its own with your AI as it is now (with a slight mutation), cooperation ${Math.round(k.g.coop * 100)}% and sharing ${Math.round(k.g.share * 100)}%. When it has eaten well it will have offspring of its own.`);
   egSave(); egBox();
 }
-let egMeshes = { preds: [], kids: [] };
-function egClear() { for (const m of egMeshes.preds.concat(egMeshes.kids)) scene.remove(m.mesh); egMeshes = { preds: [], kids: [] }; }
+/* ---------- the social recognition net ----------
+   It learns what each animal looks like (colour, size, pattern) when it sees one close up, and from then on tries to
+   tell who an animal is from further away, where its eyes are less sure. Relatives look alike, so it can mix up
+   siblings. It opens in the Great Cavern and takes a little room in the brain. */
+function egLooks(a) { const h = a.g.hue * Math.PI / 180; return [Math.cos(h), Math.sin(h), (a.g.size - 1) * 5, a.g.pattern * 4 - 2]; }
+function egRelation(W, id) {
+  const e = W.treeIx.get(id); if (!e) return '';
+  if (e.kind === 'pred') return `a predator, ${e.kills} catch${e.kills === 1 ? '' : 'es'}`;
+  return e.gen === 1 ? 'your child' : e.gen === 2 ? 'your grandchild' : e.gen === 3 ? 'your great-grandchild' : `your descendant, generation ${e.gen}`;
+}
+function egSocialLook() {
+  if (!EG || !S || !S.endgame) return;
+  if (!running('social')) { EG.seen = null; return; }
+  const W = EG.W, me = S.hist[last()].pose.p, range = Evo.fx.sightRange(lvl('sight'), 'shallow');
+  let a = null, bd = 1e9; for (const o of W.kids.concat(W.preds)) { const d = egMan(o.p, me); if (d <= range && d < bd) { bd = d; a = o; } }
+  if (!a) { EG.seen = null; return; }
+  const SN = J.social = J.social && typeof J.social === 'object' && J.social.p ? J.social : { p: {}, n: {}, tries: 0, hits: 0 };
+  const sd = 0.03 + 0.04 * bd / (1 + 0.15 * lvl('sight')), R = Math.random, obs = egLooks(a).map(v => v + egGauss(R) * sd);
+  let best = null, b2 = 1e9, sum = 0; const sc = {};
+  for (const id in SN.p) { const t = SN.p[id], d2 = t.reduce((s, v, i) => s + (v - obs[i]) ** 2, 0); sc[id] = Math.exp(-d2 / (2 * sd * sd + 0.02)); sum += sc[id]; if (d2 < b2) { b2 = d2; best = id; } }
+  const guess = best !== null && b2 < 0.5 ? +best : null, conf = guess !== null && sum ? sc[best] / sum : 0;
+  if (guess !== null) { SN.tries++; if (guess === a.id) SN.hits++; }
+  if (bd <= 3) {      // close enough to see clearly: it learns who this is
+    const t = SN.p[a.id] || (SN.p[a.id] = obs.slice()); for (let i = 0; i < 4; i++) t[i] += 0.3 * (obs[i] - t[i]); SN.n[a.id] = a.name;
+    const ids = Object.keys(SN.p); if (ids.length > 120) { delete SN.p[ids[0]]; delete SN.n[ids[0]]; }
+  }
+  EG.seen = { a, d: bd, guess, conf, name: guess !== null ? (SN.n[guess] || '?') : null };
+}
+function egSocialText() {
+  const q = EG && EG.seen; if (!running('social')) return J.social ? 'Social net: off (no room in the brain).' : '';
+  const SN = J.social || { p: {}, tries: 0, hits: 0 }, acc = SN.tries ? ` · right ${Math.round(SN.hits / SN.tries * 100)}% of the time` : '', known = Object.keys(SN.p).length;
+  if (!q) return `Social net: knows ${known} animal${known === 1 ? '' : 's'}${acc}. Nobody in sight.`;
+  if (q.guess === null) return `Social net: a stranger, ${q.d} m away. It learns who this is from 3 m.${acc}`;
+  return `Social net: “That's ${q.name} over there” (${egRelation(EG.W, q.guess)}), ${q.d} m away, sure ${Math.round(q.conf * 100)}%${acc}.`;
+}
+/* ---------- on screen ---------- */
+let egMeshes = { kids: new Map(), preds: new Map(), food: null };
+function egClear() { for (const m of egMeshes.kids.values()) scene.remove(m.mesh); for (const m of egMeshes.preds.values()) scene.remove(m.mesh); if (egMeshes.food) { scene.remove(egMeshes.food); egMeshes.food.geometry.dispose(); } egMeshes = { kids: new Map(), preds: new Map(), food: null }; }
 function egFrame(now, dt) {
-  if (!EG || !S || !S.endgame) { if (egMeshes.preds.length || egMeshes.kids.length) egClear(); return; }
-  const k = 1 - Math.exp(-dt * 6);
-  while (egMeshes.preds.length < EG.preds.length) { const m = evPredMesh(); scene.add(m); egMeshes.preds.push({ mesh: m, pos: null }); }
-  while (egMeshes.preds.length > EG.preds.length) scene.remove(egMeshes.preds.pop().mesh);
-  EG.preds.forEach((q, i) => { const g = egMeshes.preds[i], want = vec(q.p); if (!g.pos) g.pos = want.clone(); g.pos.lerp(want, k); g.mesh.position.copy(g.pos); g.mesh.rotation.y = Math.sin(now * 0.0007 + i) * 1.5; });
-  while (egMeshes.kids.length < EG.kids.length) egMeshes.kids.push({ mesh: netGhostMesh('#9dffb0').mesh, pos: null });
-  while (egMeshes.kids.length > EG.kids.length) scene.remove(egMeshes.kids.pop().mesh);
-  EG.kids.forEach((q, i) => { const g = egMeshes.kids[i], want = vec(q.p); if (!g.pos) g.pos = want.clone(); g.pos.lerp(want, k); g.mesh.position.copy(g.pos); });
+  if (!EG || !S || !S.endgame) { if (egMeshes.kids.size || egMeshes.preds.size || egMeshes.food) egClear(); return; }
+  const W = EG.W, k = 1 - Math.exp(-dt * 6);
+  const sync = (list, map, make) => {
+    const alive = new Set(list.map(a => a.id));
+    for (const [id, m] of map) if (!alive.has(id)) { scene.remove(m.mesh); map.delete(id); }
+    for (const a of list) { let m = map.get(a.id); if (!m) { m = { mesh: make(a), pos: null }; map.set(a.id, m); } const want = vec(a.p); if (!m.pos) m.pos = want.clone(); m.pos.lerp(want, k); m.mesh.position.copy(m.pos); }
+  };
+  sync(W.kids, egMeshes.kids, a => { const m = netGhostMesh(`hsl(${Math.round(a.g.hue)},75%,62%)`).mesh; m.scale.multiplyScalar(0.8 * a.g.size); return m; });
+  sync(W.preds, egMeshes.preds, a => { const m = evPredMesh(); m.scale.multiplyScalar(a.g.size); scene.add(m); return m; });
+  let i = 0; for (const m of egMeshes.preds.values()) { m.mesh.rotation.y = Math.sin(now * 0.0007 + i++) * 1.5; }
+  if (W.foodDirty || !egMeshes.food) {
+    W.foodDirty = false;
+    if (egMeshes.food) { scene.remove(egMeshes.food); egMeshes.food.geometry.dispose(); }
+    const pos = new Float32Array(Math.max(1, W.food.size) * 3); let j = 0; for (const key of W.food) { const p = key.split(',').map(Number); pos[j++] = p[0]; pos[j++] = p[1]; pos[j++] = p[2]; }
+    const geo = new T3.BufferGeometry(); geo.setAttribute('position', new T3.BufferAttribute(pos, 3)); geo.setDrawRange(0, W.food.size);
+    egMeshes.food = new T3.Points(geo, new T3.PointsMaterial({ color: 0x7dffa0, size: 0.14, transparent: true, opacity: 0.85, depthWrite: false })); egMeshes.food.frustumCulled = false; scene.add(egMeshes.food);
+  }
 }
 function egBox() {
   const box = $('egBox'); if (!box) return; box.hidden = !(EG && S && S.endgame); if (box.hidden) return;
-  const lv = egLevelOf(EG.xp);
-  $('egInfo').textContent = `Level ${lv} · ${EG.xp - egXpFor(lv)} of ${egXpFor(lv + 1) - egXpFor(lv)} to the next · caught ${EG.caught} · offspring ${EG.kids.length} (born ${EG.born}, lost ${EG.lost}) · ${EG.preds.length} learning predators`;
-  $('egKids').textContent = EG.kids.map(k => `${k.name}: food ${Math.round(k.food)}`).join(' · ') || 'No offspring yet.';
-  const can = EG.kids.length < EG_KIDS && J.food >= 60 && lv >= 2;
-  $('egRepro').disabled = !can; $('egRepro').title = can ? 'Costs 40 food' : lv < 2 ? 'Reach level 2 first' : EG.kids.length >= EG_KIDS ? 'At most six offspring' : 'Needs 60 food';
-  $('egFocus').value = EG.focus;
+  const W = EG.W, lv = egLevelOf(EG.xp), s = W.stats;
+  $('egInfo').textContent = `Level ${lv} · ${EG.xp - egXpFor(lv)} of ${egXpFor(lv + 1) - egXpFor(lv)} to the next · turn ${W.tick} · offspring ${W.kids.length} (born ${s.born}, died ${s.died}, generation up to ${s.maxGen}) · predators ${W.preds.length} · plankton ${W.food.size}`;
+  $('egSocial').textContent = egSocialText();
+  $('egKids').textContent = EG.speed > 1 ? `Time runs ${EG.speed}× as fast. Your animal shelters in a crevice: it uses no food and nothing can reach it.` : EG.speed === 0 ? 'Time is paused.' :
+    (W.kids.length ? 'Nearest: ' + W.kids.slice().sort((a, b) => egMan(a.p, S.hist[last()].pose.p) - egMan(b.p, S.hist[last()].pose.p)).slice(0, 3).map(k => `${k.name} (gen ${k.gen}, food ${Math.round(k.food)})`).join(' · ') : 'No offspring yet. With 60 food, press Have offspring.');
+  const can = J.food >= 60; $('egRepro').disabled = !can; $('egRepro').title = can ? 'Costs 40 food' : 'Needs 60 food';
+  if (document.activeElement !== $('egFocus')) $('egFocus').value = EG.focus;
+  if (document.activeElement !== $('egSpeed')) $('egSpeed').value = String(EG.speed);
+}
+/* ---------- the family tree and its statistics ---------- */
+let egTreeW = null, egTreeTab = 'tree', egTreeAt = 0, egTreeBack = null;
+function openEgTree(W, back) {
+  egTreeW = W; egTreeBack = back || null;
+  if (back) closeDlg(back); else closeDlg('menuDlg');
+  openDlg('egTreeDlg'); egTreeFill();
+}
+function egTreeFill() {
+  const W = egTreeW; if (!W) return; egTreeAt = performance.now();
+  for (const b of document.querySelectorAll('#egTreeTabs button')) b.setAttribute('aria-pressed', String(b.dataset.tab === egTreeTab));
+  const box = $('egTreeBody'); box.textContent = ''; $('egTreeCv').hidden = egTreeTab !== 'stats';
+  if (egTreeTab === 'stats') {
+    const t = document.createElement('table'); for (const [a, b] of egStatRows(W)) { const r = t.insertRow(); r.insertCell().textContent = a; r.insertCell().textContent = b; } box.appendChild(t);
+    egChart($('egTreeCv'), egHistSeries(W), 'The chart fills in every 25 turns.'); return;
+  }
+  const kind = egTreeTab === 'preds' ? 'pred' : 'kid', list = W.tree.filter(e => e.kind === kind), kids = new Map(), roots = [];
+  for (const e of list) { if (e.parent && W.treeIx.has(e.parent)) { if (!kids.has(e.parent)) kids.set(e.parent, []); kids.get(e.parent).push(e); } else roots.push(e); }
+  const liveOf = new Map(W.kids.concat(W.preds).map(a => [a.id, a]));
+  const line = e => {
+    const a = liveOf.get(e.id), gtxt = e.kind === 'kid' ? ` · cooperation ${Math.round(e.g.coop * 100)}% · sharing ${Math.round(e.g.share * 100)}%` : ` · sight ${(+e.g.sight).toFixed(1)} · speed ${Math.round(e.g.speed * 100)}% · learning ${Math.round(e.g.learn * 100)}%`;
+    return (e.died === null ? '● ' : '✝ ') + `${e.name} · generation ${e.gen} · ` + (e.died === null ? `alive, ${a ? Math.round(a.food) + ' food, ' : ''}${W.tick - e.born} turns old` : `lived ${e.died - e.born} turns, ${e.cause}`) + (e.kind === 'kid' ? ` · ${e.meals} meal${e.meals === 1 ? '' : 's'}` : ` · ${e.kills} catch${e.kills === 1 ? '' : 'es'}`) + gtxt;
+  };
+  let shown = 0;
+  const make = (e, depth) => {
+    const ch = kids.get(e.id) || [], li = document.createElement('li');
+    if (shown++ > 400) return null;
+    if (ch.length) { const det = document.createElement('details'); det.open = depth < 3; const sum = document.createElement('summary'); sum.textContent = line(e) + ` · ${ch.length} offspring`; det.appendChild(sum); const ul = document.createElement('ul'); for (const c of ch) { const x = make(c, depth + 1); if (x) ul.appendChild(x); } det.appendChild(ul); li.appendChild(det); }
+    else li.textContent = line(e);
+    if (e.died !== null) li.classList.add('dead');
+    return li;
+  };
+  const head = document.createElement('p'); head.className = 'note';
+  head.textContent = kind === 'kid' ? (W.mode === 'cavern' ? 'You → your offspring → theirs. ● alive, ✝ died (and how). Older lines are trimmed to the last 400 animals.' : 'The founders of this experiment and everyone after them. ● alive, ✝ died (and how).') : 'Every predator, and the predators it bred. ● alive, ✝ died (and how).';
+  box.appendChild(head);
+  if (!roots.length) { const p = document.createElement('p'); p.className = 'note'; p.textContent = kind === 'kid' ? 'No offspring yet.' : 'No predators yet.'; box.appendChild(p); return; }
+  const ul = document.createElement('ul'); ul.className = 'egTree'; for (const e of roots) { const x = make(e, 0); if (x) ul.appendChild(x); } box.appendChild(ul);
 }
 function wireEndgame() {
   $('m-endgame').addEventListener('click', openEndgame);
   $('egLeave').addEventListener('click', egLeave);
   $('egRepro').addEventListener('click', egReproduce);
+  $('egTreeBtn').addEventListener('click', () => { if (EG) openEgTree(EG.W); });
+  $('egSpeed').addEventListener('change', () => { if (!EG) return; EG.speed = +$('egSpeed').value; egAcc = 0; egBox(); egSave(); });
   const sel = $('egFocus'); for (const q of Evo.SKILLS) { const o = document.createElement('option'); o.value = q.id; o.textContent = q.name; sel.appendChild(o); }
   sel.addEventListener('change', () => { if (EG) { EG.focus = sel.value; egSave(); } });
+  const sl = (id, key) => { const el = $(id), show = () => { el.value = Math.round(J[key] * 100); $(id + 'Val').textContent = Math.round(J[key] * 100) + '%'; }; el.addEventListener('input', () => { J[key] = clamp(+el.value / 100, 0, 1); show(); save(); }); show(); };
+  sl('egCoop', 'egCoop'); sl('egShare', 'egShare');
+  for (const b of document.querySelectorAll('#egTreeTabs button')) b.addEventListener('click', () => { egTreeTab = b.dataset.tab; egTreeFill(); });
+  $('egTreeClose').addEventListener('click', () => { closeDlg('egTreeDlg'); if (egTreeBack) openDlg(egTreeBack); egTreeBack = null; });
+}
+TIPS.push({ id: 'socialnet', ready: () => !!(S && S.endgame), t: 'A social recognition net', x: 'Your animal has grown a net that recognises other animals, and exactly who they are: “That\'s Tom over there.” It learns what each one looks like when it sees them from close by (3 m or less), and then tries to tell them apart from further away. Relatives look alike, so it can mix up siblings. It shows under the Great Cavern box, and takes a little room in the brain.' });
+
+/* ---------- the experiment lab (after the journey) ----------
+   The Great Cavern's world without your animal in it, with every setting yours to choose. Each run is saved when it
+   ends, so runs can be compared. Founders all start from your AI as it is now, each with a slight mutation. */
+let XLAB = null, xlTimer = null, xlAcc = 0, xlLast = 0, xlDrawAt = 0, xlChartAt = 0;
+const XLAB_SPEEDS = { 1: 1, 2: 2, 5: 5, 10: 10, 20: 20, max: Infinity };
+function xlDefaults() { return { pop: 10, preds: 4, regen: 0.4, mut: 0.05, repCost: 35, temp: 12, senses: [1, 1, 1, 1], hidden: 16, comm: 'none', inherit: 'copy', speed: '5', length: 3000 }; }
+function xlCfgRead() {
+  const n = (id, lo, hi, d) => { const v = +$(id).value; return Number.isFinite(v) ? clamp(v, lo, hi) : d; };
+  return { pop: Math.round(n('xlPop', 1, 60, 10)), preds: Math.round(n('xlPreds', 0, 20, 4)), regen: n('xlRegen', 0, 2, 0.4), mut: n('xlMut', 0, 0.3, 0.05), repCost: n('xlRep', 10, 80, 35), temp: n('xlTemp', 0, 30, 12),
+    senses: [0, 1, 2, 3].map(i => $('xlSense' + i).checked ? 1 : 0), hidden: +$('xlHidden').value, comm: $('xlComm').value, inherit: $('xlInherit').value, speed: $('xlSpeed').value, length: Math.round(n('xlLen', 200, 20000, 3000)) };
+}
+function xlCfgShow(c) {
+  $('xlPop').value = c.pop; $('xlPreds').value = c.preds; $('xlRegen').value = c.regen; $('xlMut').value = c.mut; $('xlRep').value = c.repCost; $('xlTemp').value = c.temp;
+  c.senses.forEach((v, i) => { $('xlSense' + i).checked = !!v; }); $('xlHidden').value = String(c.hidden); $('xlComm').value = c.comm; $('xlInherit').value = c.inherit; $('xlSpeed').value = String(c.speed); $('xlLen').value = c.length;
+}
+function xlLevel(goals) {
+  const spec = Object.assign({}, egSpec(), { goals: goals.map(g => g.slice()) }), L = Core.buildLevel(spec);
+  L.currents = new Map(); for (const c of spec.currents || []) { const d = ME_DIRS[c[3]]; if (d && L.isOpen(c.slice(0, 3))) L.currents.set(c.slice(0, 3).join(','), d); }
+  return L;
+}
+function openXLab() {
+  if (chal) return;
+  if (!egOpen()) { toast('Not yet', 'The experiment lab opens once the main journey is done.'); return; }
+  if (S) { S.auto = false; clearTimeout(autoTimer); }
+  closeDlg('menuDlg'); openDlg('xlDlg');
+  xlCfgShow(Object.assign(xlDefaults(), J.xlCfg || {}));
+  xlTab(XLAB ? 'run' : 'setup');
+}
+function xlTab(t) {
+  for (const b of document.querySelectorAll('#xlTabs button')) b.setAttribute('aria-pressed', String(b.dataset.tab === t));
+  $('xlSetup').hidden = t !== 'setup'; $('xlRun').hidden = t !== 'run'; $('xlCompare').hidden = t !== 'compare';
+  if (t === 'run') { xlDraw(true); }
+  if (t === 'compare') xlCompare();
+}
+function xlStart() {
+  const cfg = xlCfgRead(); J.xlCfg = cfg; save();
+  xlStopTimer();
+  const goals = egSpec().goals.map(g => g.slice());
+  XLAB = { cfg, goals, L: xlLevel(goals), name: `Run ${(J.experiments || []).length + 1}`, running: true, done: false };
+  const W = XLAB.W = egWorld('lab', { regen: cfg.regen, mut: cfg.mut, repCost: cfg.repCost, temp: cfg.temp, senses: cfg.senses, hidden: cfg.hidden, comm: cfg.comm, inherit: cfg.inherit, popCap: 100, predCap: 14 }, () => XLAB && XLAB.L, {
+    goalEaten: (i, k) => {
+      const dist = Evo.bfsFrom(W.openSet, [k.p]);
+      const cand = [...dist].filter(([key, d]) => d >= 10 && Evo.pocket(key.split(',').map(Number)).every(c => W.openSet.has(c.join(','))));
+      if (cand.length) { XLAB.goals[i] = cand[Math.floor(Math.random() * cand.length)][0].split(',').map(Number); XLAB.L = xlLevel(XLAB.goals); }
+    },
+  });
+  const code = Core.encodeAI(botName, exportWeights(), actS()), ai = Core.decodeAI(code);
+  const fi = egFounder(W, ai.w.map((v, i) => netMasked(i, cfg.hidden) ? 0 : v), ai.s, { explore: exploreRate, curio: J.curio, coop: J.egCoop, share: J.egShare, hue: Math.random() * 360, size: 1, pattern: Math.random() }, cfg.hidden, code);
+  for (let i = 0; i < cfg.pop; i++) egSpawnFounderKid(W, fi, { p: egRandomOpen(W) }, 60);
+  for (let i = 0; i < cfg.preds; i++) egMakePred(W, egRandomOpen(W, W.kids.map(k => k.p), 6), null, EG_PRED_G());
+  for (let i = 0; i < 40; i++) W.food.add(egK(egRandomOpen(W)));
+  W.cfg.immigrate = cfg.preds > 0;
+  xlTab('run'); xlGo();
+}
+function xlStopTimer() { clearInterval(xlTimer); xlTimer = null; }
+function xlGo() { if (!XLAB || XLAB.done) return; XLAB.running = true; xlLast = performance.now(); xlAcc = 0; xlStopTimer(); xlTimer = setInterval(xlPumpTick, 40); $('xlPause').textContent = 'Pause'; }
+function xlPumpTick() {
+  if (!XLAB || !XLAB.running) return;
+  if (!$('xlDlg').classList.contains('open')) { XLAB.running = false; xlStopTimer(); return; }      // closing the lab pauses the run
+  const now = performance.now(), dt = Math.min(400, now - xlLast); xlLast = now;
+  const sp = XLAB_SPEEDS[$('xlSpeed').value] || 1, t0 = performance.now();
+  xlAcc = sp === Infinity ? 1e9 : xlAcc + dt * sp / egTickMs();
+  while (xlAcc >= 1 && performance.now() - t0 < 28) { xlAcc--; egStep(XLAB.W); if (xlEnded()) break; }
+  if (xlAcc > 4 && sp !== Infinity) xlAcc = 4;
+  if (xlEnded()) { xlFinish(); return; }
+  xlDraw(false);
+}
+function xlEnded() { const W = XLAB.W; return W.tick >= XLAB.cfg.length || (W.stats.extinct !== null && W.tick - W.stats.extinct >= 1) ; }
+function xlSummary(W) {
+  const s = W.stats, live = W.kids, avg = (arr, fn) => arr.length ? arr.reduce((t, x) => t + fn(x), 0) / arr.length : null;
+  return { ticks: W.tick, finalKids: live.length, peakKids: s.peakKids, finalPreds: W.preds.length, peakPreds: s.peakPreds, born: s.born, died: s.died, maxGen: s.maxGen,
+    life: s.lifeN ? s.lifeSum / s.lifeN : null, gap: s.gapN ? s.gapSum / s.gapN : null, coop: avg(live, k => k.g.coop), share: avg(live, k => k.g.share), defended: s.defended, attacks: s.attacks, extinct: s.extinct, causes: s.causes };
+}
+function xlFinish() {
+  if (!XLAB || XLAB.done) return;
+  XLAB.done = true; XLAB.running = false; xlStopTimer();
+  const W = XLAB.W, hist = W.hist.length > 160 ? W.hist.filter((_, i) => i % Math.ceil(W.hist.length / 160) === 0) : W.hist;
+  J.experiments = (J.experiments || []).concat([{ name: XLAB.name, at: Date.now(), cfg: XLAB.cfg, hist: hist.map(h => [h.t, h.kids, h.preds, h.food]), sum: xlSummary(W) }]).slice(-12);
+  save(); xlDraw(true);
+  $('xlNow').insertAdjacentHTML('afterbegin', `<p class="note" style="color:var(--sonar)">${XLAB.name} is finished and saved. Compare it with other runs in the Compare tab.</p>`);
+}
+function xlDraw(force) {
+  if (!XLAB || !XLAB.W) { const c = $('xlView'); if (c) { const { g, W, H } = cvSetup(c); g.fillStyle = '#86acab'; g.textAlign = 'center'; g.fillText('Set up an experiment and press Start.', W / 2, H / 2); } return; }
+  const now = performance.now(); if (!force && now - xlDrawAt < 120) return; xlDrawAt = now;
+  const W = XLAB.W, cv = $('xlView'), { g, W: CW, H: CH } = cvSetup(cv), [X, , Z] = EG_SIZE, sc = Math.min(CW / X, CH / Z);
+  if (!XLAB.cols) { XLAB.cols = new Map(); for (const p of W.open) { const key = p[0] + ',' + p[2]; XLAB.cols.set(key, (XLAB.cols.get(key) || 0) + 1); } }
+  g.fillStyle = '#041114'; g.fillRect(0, 0, X * sc, Z * sc);
+  for (const [key, n] of XLAB.cols) { const [x, z] = key.split(',').map(Number); g.fillStyle = `rgba(69,224,196,${0.05 + 0.03 * n})`; g.fillRect(x * sc, z * sc, sc, sc); }
+  g.fillStyle = '#7dffa0'; for (const key of W.food) { const p = key.split(','); g.fillRect(+p[0] * sc + sc * 0.35, +p[2] * sc + sc * 0.35, sc * 0.3, sc * 0.3); }
+  g.strokeStyle = '#ffe27a'; g.lineWidth = 1.5; for (const b of XLAB.L.beacons) { g.strokeRect(b.corner[0] * sc, b.corner[2] * sc, sc * 2, sc * 2); }
+  for (const k of W.kids) { g.fillStyle = `hsl(${Math.round(k.g.hue)},75%,62%)`; g.beginPath(); g.arc((k.p[0] + 0.5) * sc, (k.p[2] + 0.5) * sc, sc * 0.32 * k.g.size, 0, Math.PI * 2); g.fill(); }
+  g.fillStyle = '#ff5a4a'; for (const q of W.preds) { const x = (q.p[0] + 0.5) * sc, z = (q.p[2] + 0.5) * sc, r = sc * 0.45 * q.g.size; g.beginPath(); g.moveTo(x, z - r); g.lineTo(x + r, z + r); g.lineTo(x - r, z + r); g.closePath(); g.fill(); }
+  if (force || now - xlChartAt > 600) {
+    xlChartAt = now; egChart($('xlChart'), egHistSeries(W), 'The chart fills in every 25 turns.');
+    const s = W.stats, sum = xlSummary(W), f1 = v => v === null ? '—' : String(Math.round(v * 10) / 10);
+    $('xlNow').innerHTML = `<b>${XLAB.name}</b> · turn ${W.tick} of ${XLAB.cfg.length}${XLAB.done ? ' · finished' : XLAB.running ? '' : ' · paused'}<br>Offspring ${W.kids.length} (most ${s.peakKids}, born ${s.born}, died ${s.died}, generation up to ${s.maxGen}) · predators ${W.preds.length} · plankton ${W.food.size}<br>Average life ${f1(sum.life)} turns · between meals ${f1(sum.gap)} turns · cooperation ${sum.coop === null ? '—' : Math.round(sum.coop * 100) + '%'} · sharing ${sum.share === null ? '—' : Math.round(sum.share * 100) + '%'} · attacks fought off ${s.defended} of ${s.attacks}`;
+  }
+}
+const EXP_COLORS = ['#45e0c4', '#ffe27a', '#ff9d6b', '#c79bff', '#7fdc8c', '#6fc3ff', '#ff6b9a', '#ffffff', '#b0b05a', '#5a8cff', '#ff5a4a', '#9dffb0'];
+let xlPicked = null;
+function xlCompare() {
+  const runs = J.experiments || [], box = $('xlRuns'); box.textContent = '';
+  if (!runs.length) { box.innerHTML = '<p class="note">No finished runs yet. A run is saved when it reaches its length, when the offspring die out, or when you press Stop and save.</p>'; $('xlCmpTable').textContent = ''; egChart($('xlCmpChart'), [], 'Nothing to compare yet.'); return; }
+  if (!xlPicked) xlPicked = new Set(runs.slice(-3).map(r => r.at));
+  runs.forEach((r, i) => {
+    const l = document.createElement('label'); l.style.marginRight = '12px'; const c = document.createElement('input'); c.type = 'checkbox'; c.checked = xlPicked.has(r.at);
+    c.addEventListener('change', () => { if (c.checked) xlPicked.add(r.at); else xlPicked.delete(r.at); xlCompare(); });
+    const sw = document.createElement('i'); sw.className = 'fishDot'; sw.style.background = EXP_COLORS[i % EXP_COLORS.length]; l.append(c, ' ', sw, ' ' + r.name); box.appendChild(l);
+  });
+  const pick = runs.map((r, i) => [r, i]).filter(([r]) => xlPicked.has(r.at));
+  egChart($('xlCmpChart'), pick.map(([r, i]) => ({ name: r.name, color: EXP_COLORS[i % EXP_COLORS.length], pts: r.hist.map(h => [h[0], h[1]]) })), 'Tick runs above to compare their offspring populations.');
+  const f1 = v => v === null || v === undefined ? '—' : String(Math.round(v * 10) / 10), pct = v => v === null || v === undefined ? '—' : Math.round(v * 100) + '%';
+  const rows = [['Founders / predators', r => `${r.cfg.pop} / ${r.cfg.preds}`], ['Food growth', r => r.cfg.regen], ['Mutation rate', r => r.cfg.mut], ['Reproduction cost', r => r.cfg.repCost], ['Temperature', r => r.cfg.temp + ' °C'],
+    ['Senses', r => ['vibration', 'glow', 'scent', 'salinity'].filter((_, i) => r.cfg.senses[i]).join(', ') || 'none'], ['Neurons per layer', r => r.cfg.hidden], ['Communication', r => ({ none: 'none', alarm: 'alarm calls', food: 'food calls', both: 'alarm and food calls' }[r.cfg.comm])],
+    ['Inheritance', r => ({ copy: 'one parent', pair: 'two parents', culture: 'cultural' }[r.cfg.inherit])], ['Turns run', r => r.sum.ticks + (r.sum.extinct !== null ? ' (died out)' : '')],
+    ['Offspring at the end / most', r => `${r.sum.finalKids} / ${r.sum.peakKids}`], ['Predators at the end / most', r => `${r.sum.finalPreds} / ${r.sum.peakPreds}`], ['Born / died', r => `${r.sum.born} / ${r.sum.died}`], ['Highest generation', r => r.sum.maxGen],
+    ['Average life', r => f1(r.sum.life)], ['Average time between meals', r => f1(r.sum.gap)], ['Cooperation at the end', r => pct(r.sum.coop)], ['Sharing at the end', r => pct(r.sum.share)], ['Attacks fought off', r => `${r.sum.defended} of ${r.sum.attacks}`]];
+  const t = document.createElement('table'), h = t.insertRow(); h.insertCell().textContent = ''; for (const [r] of pick) { const c = h.insertCell(); c.textContent = r.name; c.style.fontWeight = '600'; }
+  for (const [label, fn] of rows) { const tr = t.insertRow(); tr.insertCell().textContent = label; for (const [r] of pick) tr.insertCell().textContent = String(fn(r)); }
+  const tb = $('xlCmpTable'); tb.textContent = ''; if (pick.length) tb.appendChild(t);
+}
+function wireXLab() {
+  $('m-xlab').addEventListener('click', openXLab);
+  for (const b of document.querySelectorAll('#xlTabs button')) b.addEventListener('click', () => xlTab(b.dataset.tab));
+  $('xlGo').addEventListener('click', xlStart);
+  $('xlPause').addEventListener('click', () => { if (!XLAB || XLAB.done) return; if (XLAB.running) { XLAB.running = false; xlStopTimer(); $('xlPause').textContent = 'Go on'; xlDraw(true); } else xlGo(); });
+  $('xlStop').addEventListener('click', () => { if (XLAB && !XLAB.done) xlFinish(); });
+  $('xlTree').addEventListener('click', () => { if (XLAB) { XLAB.running = false; xlStopTimer(); $('xlPause').textContent = 'Go on'; openEgTree(XLAB.W, 'xlDlg'); } });
+  $('xlReset').addEventListener('click', () => xlCfgShow(xlDefaults()));
+  $('xlClose').addEventListener('click', () => { if (XLAB) { XLAB.running = false; xlStopTimer(); $('xlPause').textContent = 'Go on'; } closeDlg('xlDlg'); });
 }
 
 /* ---------- playing ---------- */
@@ -11085,7 +11697,7 @@ function boot() {
   });
   $('f-replay').addEventListener('click', () => { if (S.kind === 'journey') openEvo(); else if (S.server) netLeave(false); else if (S.kind === 'custom') replayCustom(); else startPractice(S.idx); });
   $('fightBtn').addEventListener('click', () => fightPredator(false));
-  wireFish(); wireNet(); wireMapBlocks(); wireRecords(); wireEndgame();
+  wireFish(); wireNet(); wireMapBlocks(); wireRecords(); wireEndgame(); wireXLab();
   $('setNetSize').addEventListener('click', () => setNetSize(NET_SIZES[(NET_SIZES.indexOf(netSize()) + 1) % NET_SIZES.length])); showNetSize();
   const showRev = () => { $('setRevisits').textContent = J.showRevisits ? 'On' : 'Off'; $('setRevisits').setAttribute('aria-pressed', String(!!J.showRevisits)); };
   $('setRevisits').addEventListener('click', () => { J.showRevisits = !J.showRevisits; save(); showRev(); }); showRev();
