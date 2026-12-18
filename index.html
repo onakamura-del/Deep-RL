@@ -1392,7 +1392,7 @@ body.onland #hud{background:rgba(3,15,19,.62);border-radius:8px;padding:6px 9px;
         <label>Length (turns) <input type="number" id="xlLen" min="200" max="20000" step="100"></label>
         <div><span style="font-size:13px">Senses the offspring have</span><br><label style="display:inline"><input type="checkbox" id="xlSense0"> Vibration</label> <label style="display:inline"><input type="checkbox" id="xlSense1"> Glow</label> <label style="display:inline"><input type="checkbox" id="xlSense2"> Scent</label> <label style="display:inline"><input type="checkbox" id="xlSense3"> Salinity</label></div>
       </div>
-      <p class="note" style="margin:8px 0 0">Temperature away from 12 °C makes every animal burn more food; warm water also makes predators quicker. A bigger brain (more neurons) burns more food too. Alarm calls make offspring near a predator warn the others; food calls bring them to a meal. With two parents, each newborn mixes the AIs of two animals; with cultural inheritance it copies the AI of the most successful animal nearby.</p>
+      <p class="note" style="margin:8px 0 0">Temperature away from 12 °C makes every animal burn more food; warm water also makes predators quicker. A bigger brain (more neurons) burns more food too. Alarm calls make offspring near a predator warn the others; with food calls, an animal that finds more plankton than it can eat tells the others nearby where the rest is. With two parents, each newborn mixes the AIs of two animals; with cultural inheritance it copies the AI of the most successful animal nearby.</p>
       <div class="field"><button class="primary" id="xlGo" type="button">Start experiment</button><button id="xlReset" type="button">Default settings</button></div>
     </div>
     <div id="xlRun" hidden>
@@ -9008,7 +9008,6 @@ function egFed(W, k, amt, player) {
     if (near.length) { for (const o of near) o.food += give / near.length; k.food -= give; W.stats.shared += give; }
     else if (player && egMan(player.p, k.p) <= 2 && W.hooks.shareToPlayer) { W.hooks.shareToPlayer(give * 0.6, k); k.food -= give * 0.6; W.stats.shared += give * 0.6; }
   }
-  if (c.comm === 'food' || c.comm === 'both') for (const o of W.kids) if (o !== k && o.alive && egMan(o.p, k.p) <= 6) o.callTo = { p: k.p.slice(), until: W.tick + 8 };
 }
 function egKidStep(W, k, L, goals, player) {
   const c = W.cfg; k.age++; k.n++;
@@ -9023,12 +9022,22 @@ function egKidStep(W, k, L, goals, player) {
     const toward = (target, away) => { let best = null, bd = away ? -1 : 1e9; for (const m of ok) { const d = egMan(Core.applyMove(pose, m).p, target); if (away ? d > bd : d < bd) { bd = d; best = m; } } return best; };
     let move = null;
     if (k.flee && k.flee.until >= W.tick) move = toward(k.flee.from, true);
-    else if (k.callTo && k.callTo.until >= W.tick && egMan(k.p, k.callTo.p) > 1) move = toward(k.callTo.p);
+    else if (k.callTo && k.callTo.until >= W.tick && W.food.has(egK(k.callTo.p))) move = toward(k.callTo.p);      // a call about food that is still there
     else if (Math.random() < k.g.coop * 0.3) { const mate = egNearestKid(W, k, 6); if (mate && egMan(mate.p, k.p) > 2) move = toward(mate.p); }      // cooperative animals keep close to others
     if (!move && Math.random() < 0.8) {      // plankton it can see close by: it goes for it
-      let best = null, bd = 4;
-      for (let dx = -3; dx <= 3; dx++) for (let dy = -2; dy <= 2; dy++) for (let dz = -3; dz <= 3; dz++) { const d = Math.abs(dx) + Math.abs(dy) + Math.abs(dz); if (d && d < bd && W.food.has((k.p[0] + dx) + ',' + (k.p[1] + dy) + ',' + (k.p[2] + dz))) { bd = d; best = [k.p[0] + dx, k.p[1] + dy, k.p[2] + dz]; } }
+      let best = null, bd = 4; const seen = [];
+      for (let dx = -3; dx <= 3; dx++) for (let dy = -2; dy <= 2; dy++) for (let dz = -3; dz <= 3; dz++) { const d = Math.abs(dx) + Math.abs(dy) + Math.abs(dz), q = [k.p[0] + dx, k.p[1] + dy, k.p[2] + dz]; if (d && d <= 3 && W.food.has(egK(q))) { seen.push(q); if (d < bd) { bd = d; best = q; } } }
       if (best) move = toward(best);
+      // food calls: it tells the others about the food it has found and is not going for itself, so nobody is sent to
+      // food that is already eaten. A caller sends each animal nearby to the closest of those to it.
+      if ((c.comm === 'food' || c.comm === 'both') && seen.length > 1) {
+        const spare = seen.filter(q => q !== best);
+        for (const o of W.kids) {
+          if (o === k || !o.alive || egMan(o.p, k.p) > 6 || (o.callTo && o.callTo.until >= W.tick && W.food.has(egK(o.callTo.p)))) continue;
+          let to = null, td = 99; for (const q of spare) { const d = egMan(q, o.p); if (d < td) { td = d; to = q; } }
+          if (to) { o.callTo = { p: to.slice(), until: W.tick + 8 }; W.stats.calls = (W.stats.calls || 0) + 1; }
+        }
+      }
     }
     if (!move) {
       const x = L.signals(k.p, k.n, 0).slice(); for (let i = 0; i < 4; i++) if (!c.senses[i]) x[i] = 0;
